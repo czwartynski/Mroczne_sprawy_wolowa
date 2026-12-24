@@ -1,7 +1,8 @@
 ---
 name: tester
-description: Uruchamia grę w przeglądarce i szuka błędów. Użyj po każdej zmianie w kodzie.
+description: "Uruchamia grę w przeglądarce i szuka błędów. Użyj po każdej zmianie w kodzie."
 model: haiku
+effort: low
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

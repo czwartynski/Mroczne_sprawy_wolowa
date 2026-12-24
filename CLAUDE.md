@@ -22,7 +22,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | akcja.js | broń, ZOMO, złodzieje, szabrownicy, bohaterowie `BOH` | balans |
 | auta.js | paliwo, kable, opony, uszkodzenia, warsztat | auta |
 | swiat.js | trudność `G.trud(k)`, samouczek, gazeta `zdarz(k)`, pory roku i ślady (`W.U.uSnow`), radio, `zlep` | swiat |
-| melina.js | melina `s.mel` (pokój `melina` w rooms.js), garaż, skrytka, ekipa, pies `s.pies`, Lidia `G.lidiaDalej` | melina |
+| melina.js | melina `s.mel` (pokój `melina` w rooms.js), garaż, skrytka, ekipa, pies `s.pies`, Lidia `G.lidiaDalej` | akcje |
 | akcje.js | pociąg, wyścigi, przemyt i `blokada`, dzielnice `s.dz`, kapitan `s.kap` | akcje |
 | wiezienie.js | odsiadka `G.odsiadka(dni)`, znajomości `s.znaj` | fabula |
 | watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta, skrzynka; `scena(kadry)` | misje-poboczne |
@@ -30,11 +30,11 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | zapis.js, sw.js, manifest.webmanifest | zapisy, kod przenoszenia, PWA | wydajnosc |
 | ui.js | okna, dialog `ask`, minigry | zagadki |
 | pojazdy.js | ciężarówka, autobus, motocykl, rower, ciągnik, furmanka (POJ: wymiary, tempo, masa) | auta |
-| taxi.js | kursy taksówką i pasażerowie (PAS) | zlecenia |
+| taxi.js | kursy taksówką i pasażerowie (PAS) | sluzby |
 | graty.js | graty, narzędzia, karta informacji (G.wpis), dziwne wstawki | przedmioty |
-| drobne.js | monety i portfele na chodniku | miasto |
+| drobne.js | monety i portfele na chodniku | przedmioty |
 | wspin.js | skok, krawędzie, rynny, dachy, upadek; akcje na dachu `G.naDachu`, `p.y` | miasto |
-| pokoje.js | wnętrza: mieszkanie, kanał, poczekalnia, remiza; `wPok(id,x,z,o)`, `jestem(id)`, rozkład `ROZK` | miasto |
+| pokoje.js | wnętrza: mieszkanie, kanał, poczekalnia, remiza; `wPok(id,x,z,o)`, `jestem(id)`, rozkład `ROZK` | wnetrza |
 | sasiedzi.js | 12 stałych sąsiadów `SAS`: rozkład dnia, pamięć `pamietaj(id,k)`, plotki, włamania | miasto-zycie |
 | godzina.js | godzina milicyjna `G.godzina()`, noclegi, spisywanie `s.godz`, podróżni, kanały, budki | miasto-zycie |
 | wesele.js | wesele w remizie i kot Protokół | misje-poboczne |
@@ -42,6 +42,9 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | ruch.js | znaki i pasy, `G.przepisy` dla aut, mandaty, światła, kierunkowskazy, uszkodzenia `c.usz` i rysunek auta | auta |
 | kamery.js | widoki w aucie i kabina, kamera za plecami, wybór sterowania `G.ster()` | auta |
 | foto.js, dzwieki.js | tryb foto z albumem (IndexedDB); dźwięk otoczenia i echo | dzwiek |
+| dyzur.js, centrala.js | zlecenia pod J, radio centrali, postoje taksówek | sluzby |
+| straz.js, kogut.js | pożary i wóz strażacki; retro kogut | sluzby |
+| cel.js, ulice.js | trasa do celu, główna kropka, nazwy ulic | nawigacja |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
 
 ## Zasady
@@ -54,6 +57,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - Pora dnia ma działać: sklepy, patrole i zadania zależą od `s.t` (minuty).
 
 ## Oszczędzanie tokenów
+- Agentów (.claude/agents) używaj, gdy praca dotyczy kilku obszarów naraz: jeden agent na obszar, a na koniec `tester`. Drobną zmianę zrób sam.
+- Obciążenie agentów (`model` i `effort` w nagłówku): lekkie tester, balans, wydajnosc, przedmioty, realia, dzwiek; średnie większość; duże auta, miasto, nawigacja, akcje; największe fabula, postacie. Gdy lekki agent utknie, podnieś `effort` o stopień, zamiast ponawiać to samo.
 - Szukaj `grep -n`, czytaj wycinki `sed -n`, linie bywają długie: dodaj `| cut -c1-300`.
 - Nie czytaj map.json, ludzie.bin, glosy/. Zmieniaj tylko swój plik; cudzy zgłoś w raporcie.
 - Raport końcowy: najwyżej 10 zdań: co zrobione, co sprawdzone, co nie działa.

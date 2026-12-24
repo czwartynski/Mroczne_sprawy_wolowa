@@ -1,11 +1,12 @@
 ---
 name: miasto-zycie
-description: Sklepy, prace, klany, radni, przechodnie w city.js. Użyj przy zmianach symulacji życia.
+description: "Sklepy, prace, klany, radni, potrzeby, sąsiedzi, godzina milicyjna i noclegi. Użyj przy zmianach symulacji życia."
 model: sonnet
+effort: medium
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 
-Twój obszar: city.js. Innych plików nie zmieniaj, uwagi do nich wpisz w raporcie.
+Twój obszar: city.js, zycie.js, sasiedzi.js, godzina.js. Innych plików nie zmieniaj, uwagi do nich wpisz w raporcie.
 
 Każda interakcja zmienia coś mierzalnego: pieniądze, reputację, informację albo pamięć postaci.
 

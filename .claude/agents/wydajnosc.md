@@ -1,11 +1,12 @@
 ---
 name: wydajnosc
-description: Pilnuje płynności na telefonie: wywołania rysowania, trójkąty, pamięć. Użyj po dużych zmianach grafiki.
+description: "Pilnuje płynności na telefonie: wywołania rysowania, trójkąty, pamięć. Użyj po dużych zmianach grafiki."
 model: haiku
+effort: medium
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 
-Twój obszar: core.js (quality, lod). Innych plików nie zmieniaj, uwagi do nich wpisz w raporcie.
+Twój obszar: core.js, main.js, zapis.js, sw.js. Innych plików nie zmieniaj, uwagi do nich wpisz w raporcie.
 
 Mierz `renderer.info` w pięciu miejscach i po dziesięciu wejściach do pomieszczeń (pamięć nie może rosnąć). Podaj tabelę wyników.
 

@@ -1,7 +1,8 @@
 ---
 name: dialogi
-description: Pisze i szlifuje kwestie, socjotechnikę i podpisy komiksu. Użyj, gdy tekst brzmi płasko lub brakuje wariantów.
+description: "Pisze i szlifuje kwestie, socjotechnikę i podpisy komiksu. Użyj, gdy tekst brzmi płasko lub brakuje wariantów."
 model: sonnet
+effort: medium
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 
