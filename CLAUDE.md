@@ -72,3 +72,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowiedzi na emulowanym telefonie. Cel pod palcem wybiera `cel()` w core.js, `pilnujCelu` goni idących. Koła, mechanik Tłok, właściciel i przechodnie: auta.js.
 
 Ściany: `node narzedzia/test_mury.js 1 [ulica|sciana]` mierzy wchodzenie aut w obrysy budynków; `wnik` i `gleb` mają być 0. Zderzenia: `Car.rusz`/`bum` w core.js.
+
+## Nawigacja i towarzysze (cel.js, core.js Flow)
+- `ustaw({x,z,n})`, `doWatku()`, `doZlecenia()`, `zMapy(x,z,r)`: droga po ulicach (niebieska na mapach, strzałki na jezdni, napis #cel). `G.glowny()` = czerwona kropka: znacznik misji, inaczej `f.nast`, ostatni znacznik albo „Wróć do fabuły”.
+- `f.prowadz(aktor, 'Stacha')` zamiast `aktor.leader = G.p`: zgubiony (ponad 38 m przez 3 s) czeka, a cel misji to „Odnajdź…”. Areszt i szpital nie kasują wtedy misji (wyjątek: trzeci parametr `lup` i misje z `G.zone`). Po odprowadzeniu `f.esk = null`.
+- Testy: `nawig`, `zgubiony`.

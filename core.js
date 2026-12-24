@@ -214,11 +214,20 @@ export class Flow {
   goal(t, mk) { this.obj = t; this.mk = [].concat(mk || []).filter(Boolean); }
   async go(t, d, r = 3, o = {}) { this.goal(t, d); await this.until(() => dist(G.p, d) < r && (!o.car || G.p.car) && (!o.foot || !G.p.car)); }
   async spot(t, d, label, r = 2.2) { this.goal(t, d); let k = 0; const q = { x: d.x, z: d.z, r, label, pri: 5, fn: () => { k = 1; } }; G.spots.push(q); try { await this.until(() => k); } finally { G.spots.splice(G.spots.indexOf(q), 1); } }
-  tick() { for (const q of [...this.w]) { let ok; try { ok = q.f(); } catch (e) { ok = 0; if (e === 'fail') { this.fail(this.why || 'Nie udało się'); return; } throw e; } if (ok) { this.w.splice(this.w.indexOf(q), 1); q.res(ok); } } }
+  /* towarzysz: gdy się zgubi albo ciebie zamkną, misja czeka, aż go odnajdziesz */
+  prowadz(a, kogo, lup = 0) { a.leader = G.p; a.keep = 1; this.esk = a; this.kogo = kogo; this.lup = lup; this.dal = 0; }
+  zgub(areszt) { if (this.zg) { this.zg.areszt ||= areszt; return; } const a = this.esk, p = G.p; if (a.inCar) { a.inCar = 0; a.m.visible = true;[a.x, a.z] = W.nearFree(p.x - Math.cos(p.yaw) * 1.8, p.z + Math.sin(p.yaw) * 1.8); } else [a.x, a.z] = W.nearFree(a.x, a.z); a.leader = null; a.path = []; a.script = q => { q.v = 0; q.pose.crouch = 1; if (dist(q, G.p) < 12) q.yaw = Math.atan2(G.p.x - q.x, G.p.z - q.z); }; this.zg = { obj: this.obj, mk: this.mk, hold: G.hold, dzien: s.day, areszt }; if (areszt) G.hold = 0; else toast(`${a.name} został w tyle. Wróć po niego`, 5000); }
+  szukaj() {
+    const a = this.esk, p = G.p; if (!a || G.bot) return 0; if (a.dead) { this.esk = null; if (this.zg) { this.zg = null; this.fail('Towarzysz przepadł'); return 1; } return 0; }
+    if (!this.zg) { if (a.leader !== p || p.indoor || a.inCar || dist(a, p) < 38) this.dal = G.time; else if (G.time - this.dal > 3) this.zgub(0); if (!this.zg) return 0; }
+    const z = this.zg; this.obj = `Odnajdź ${this.kogo}. ${z.areszt ? 'Czeka tam, gdzie was rozdzielono' : 'Został w tyle'}`; this.mk = [a]; if (G.areszt || G.dying || p.indoor || p.y > 1.5 || dist(a, p) > 4.5 || ui.open) return 1;
+    a.script = null; a.pose.crouch = 0; a.leader = p; this.dal = G.time; this.zg = null; this.obj = z.obj; this.mk = z.mk; G.hold = z.hold; S.good(); const d = s.day - z.dzien; ask(a.name, z.areszt ? d > 1 ? `Tyle dni czekania. Myślałem, że już po tobie. Kończymy, co zaczęliśmy.` : 'Widziałem, jak cię biorą. Siedziałem cicho i czekałem. Ruszamy.' : 'Następnym razem obejrzyj się za siebie.', ['Idziemy'], a).catch(() => { }); return 1;
+  }
+  tick() { if (this.szukaj()) return; for (const q of [...this.w]) { let ok; try { ok = q.f(); } catch (e) { ok = 0; if (e === 'fail') { this.fail(this.why || 'Nie udało się'); return; } throw e; } if (ok) { this.w.splice(this.w.indexOf(q), 1); q.res(ok); } } }
   fail(why) { this.why = why; const w = this.w; this.w = []; w.forEach(q => q.rej('fail')); }
-  end() { this.clean.splice(0).forEach(f => { try { f(); } catch { } }); this.obj = null; this.mk = []; }
+  end() { this.clean.splice(0).forEach(f => { try { f(); } catch { } }); this.obj = null; this.mk = []; this.esk = this.zg = null; }
 }
-export function failAll(w) { for (const f of [G.story, G.job]) f?.fail(w); ui.cancel?.(); }
+export function failAll(w) { for (const f of [G.story, G.job]) { if (f?.esk && !f.lup && !G.zone && !G.bot && w !== 'Od nowa' && (f.zg || f.esk.leader === G.p)) f.zgub(1); else f?.fail(w); } ui.cancel?.(); }
 
 /* ---------- strażnicy i zachowanie ---------- */
 export function guard(x, z, path, o = {}) { const a = new Actor(o.o || KLAW, x, z, 'guard'); Object.assign(a, { keep: 1, name: 'Strażnik', hp: 60, way: path, wi: 0, honest: Math.random() < .4, range: 21 }, o); return a; }

@@ -50,3 +50,5 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 - **Ruch drogowy**: pasy, znaki, ustępowanie, kierunkowskazy (Z, X), światła (L), mandaty. Krzywa półoś lekko ściąga auto, a rysunek pokazuje stan każdej strony i każdego koła.
 - **Kamera w aucie** (C): z tyłu, ze środka, z przodu, z boków i z góry. Sterowanie do wyboru w Menu, Ustawienia.
 - **Tryb foto** (P) z albumem i **gazeta na koniec**, która zależy od tego, komu pomogłeś.
+
+**Mapa (M):** kliknij albo dotknij miejsca, a gra poprowadzi do niego po ulicach. Czerwona kropka to zawsze główny wątek. Zgubiony towarzysz czeka, aż po niego wrócisz, także po areszcie.

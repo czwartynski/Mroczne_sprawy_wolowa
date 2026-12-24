@@ -55,3 +55,8 @@ body:has(#dlg.on) #menu{display:none}
 .wauto #prompt{bottom:14px}
 @media(pointer:coarse){.wauto #bars{display:none}.wauto #speed{left:50%;right:auto;top:10px;bottom:auto;transform:translateX(-50%);font-size:22px;white-space:nowrap}.wauto #prompt{left:50%;transform:translateX(-50%);bottom:92px;align-items:center}.zgalka #autko{left:170px;bottom:24px}.zgalka:not(.wauto) #prompt{left:170px;bottom:138px}}
 @media(pointer:coarse) and (max-width:600px){.wauto #speed{left:12px;transform:none;top:64px}.zgalka #galka{left:14px}.zgalka #touch,.wauto #touch{max-width:222px;text-align:right}.zgalka #autko{left:136px;bottom:174px}.wauto #prompt{left:auto;right:10px;transform:none;bottom:178px;max-width:50vw}.zgalka:not(.wauto) #prompt{left:auto;right:10px;bottom:250px}.zgalka:not(.wauto) #bars{left:136px!important;bottom:172px!important}}
+.mapb{display:flex;flex-wrap:wrap;gap:8px}.mapb .op{width:auto;margin:0;background:#1c1a17;color:#ece4d2;text-align:center;min-width:46px}
+#cel{position:absolute;left:18px;bottom:204px;font-size:15px;color:#9fd8f5;text-shadow:0 1px 3px #000,0 0 8px #000}#cel:empty{display:none}
+@media(pointer:coarse){#cel{left:12px;bottom:200px;font-size:13px}.mapb .op{min-height:44px}}@media(pointer:coarse) and (max-width:600px){#cel{bottom:282px}}
+.zgalka #cel{bottom:292px}@media(max-height:560px){.zgalka #cel{bottom:200px}}
+@media(max-height:560px){.sheet p:has(+ .mapb){display:none}}
