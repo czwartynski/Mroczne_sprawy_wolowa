@@ -8,7 +8,7 @@ export const POJ = {
   straz: { n: 'Star 20, wóz strażacki', L: 3.1, W: 1.08, sp: 9, vm: 21, m: 2.8, ku: ['#8f1710'], cena: 380, skrz: 4 },
   autobus: { n: 'Autobus San, pusty jak obietnica', L: 4.1, W: 1.15, sp: 7.5, vm: 16, m: 3.2, ku: ['#8a2a20', '#2f5a6a', '#8a6a2a'], cena: 500, skrz: 8 },
   motor: { n: 'Junak M10, pali na dwa kopnięcia', L: 1.05, W: .36, sp: 11, vm: 26, m: .35, ku: ['#1a1a1c', '#5a1614', '#22303a'], cena: 190, skrz: 1, otw: [0, .24, -.12] },
-  rower: { n: 'Rower, damka po cioci', L: .92, W: .3, sp: 4.6, vm: 8.5, m: .15, ku: ['#1c2a22', '#2a2a30', '#5a2a22', '#5a5a4a'], cena: 45, skrz: 1, bez: 1, otw: [0, .4, -.2] },
+  rower: { n: 'Rower, stary jak droga', L: .92, W: .3, sp: 4.6, vm: 8.5, m: .15, ku: ['#1c2a22', '#2a2a30', '#5a2a22', '#5a5a4a'], cena: 45, skrz: 1, bez: 1, otw: [0, .4, -.2] },
   ciagnik: { n: 'Ursus C-45. Jeden cylinder, sześć ulic hałasu', L: 1.6, W: .88, sp: 4.6, vm: 7.5, m: 2.4, ku: ['#5a6a4a', '#6a4a3a', '#4a5a6a'], cena: 360, skrz: 2, otw: [0, .5, -.95] },
   furmanka: { n: 'Furmanka z kobyłą Baśką', L: 2.75, W: .85, sp: 2.9, vm: 6.5, m: 1.3, ku: ['#5a3a22', '#3a2a1e', '#7a5a3a', '#6a6660'], cena: 150, skrz: 6, bez: 1, otw: [0, .52, -.62] },
 };
@@ -77,5 +77,5 @@ export function pojazd(type, color, { beamG, beamMat }) {
   g.userData = { type, front, rear, beam, wheels, roof: null, body: type === 'ciezarowka' || type === 'straz' || type === 'autobus' || type === 'ciagnik' ? body : null, glass, L: D.L, W: D.W, color: c, siren: 0, masa: D.m, sp: D.sp, vm: D.vm, bez: D.bez, otw: D.otw, anim }; return g;
 }
 /* co jedzie ulicą o tej porze */
-export const ruch = h => { const d = h > 5 && h < 20, L = ['warszawa', 'warszawa', 'syrena', 'syrena', 'nysa', 'taxi', 'mo', 'motor', 'ciezarowka']; if (d) L.push('rower', 'rower', 'furmanka', 'ciagnik', 'autobus', 'ciezarowka'); else if (h > 20 || h < 1) L.push('rower', 'autobus'); return L; };
+export const ruch = h => { const d = h > 5 && h < 20, L = ['warszawa', 'warszawa', 'syrena', 'syrena', 'nysa', 'taxi', 'mo', 'motor', 'ciezarowka']; if (d) L.push('rower', 'rower', 'rower', 'rower', 'rower', 'furmanka', 'ciagnik', 'autobus', 'ciezarowka'); else if (h > 20 || h < 1) L.push('rower', 'autobus'); return L; };
 export const LAKIER = { warszawa: ['#2b2a28', '#3b4038', '#4a3a30', '#26303a', '#6a6250', '#5a2a24', '#7a7664'], syrena: ['#6b6148', '#4a6a66', '#8a7a5a', '#6a2f28', '#7f8a86', '#39424a'], nysa: ['#4e5a4c', '#6a5a40', '#4a5a68', '#7a746a'] };

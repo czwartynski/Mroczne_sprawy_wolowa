@@ -48,7 +48,7 @@ body:has(#dlg.on) #menu{display:none}
 .alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.alb figure{margin:0;background:#fff;padding:8px 8px 4px;box-shadow:0 2px 6px #0005;cursor:pointer}.alb img{width:100%;display:block}.alb figcaption{font-size:13px;color:#222;padding:4px 0}
 .op.sel{background:var(--red);color:#fff;outline:2px solid #ece4d2;outline-offset:-2px}.op.sel::before{content:'▸ '}
 #autko{display:none;position:absolute;right:22px;bottom:66px;width:90px;height:125px;filter:drop-shadow(0 1px 4px #000)}
-.au{display:none!important}.wauto .au{display:inline-block!important}.wauto #menu .au{display:block!important}.wauto #touch [data-k=Space],.wauto #touch [data-k=ControlLeft],.wauto #touch [data-h=ShiftLeft],.wauto #touch [data-k=KeyV]{display:none}
+.au{display:none!important}.wauto .au{display:inline-block!important}.wauto #menu .au{display:block!important}.wauto #touch [data-k=Space],.wauto #touch [data-k=ControlLeft],.wauto #touch [data-h=ShiftLeft],.wauto #touch [data-k=KeyV],.wauto #touch .pie{display:none}
 #galka{display:none}.zgalka #galka{display:block;position:fixed;left:24px;bottom:24px;width:130px;height:130px;border-radius:50%;background:#0b0b0c80;border:2px solid #ece4d266;z-index:3;touch-action:none}#galka i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#ece4d2b0}.zgalka #mm{bottom:170px!important}.zgalka #bars{left:170px!important;bottom:24px!important}body:has(.modal) #galka,body:has(#dlg.on) #galka,body:has(#title) #galka,body:has(#foto) #galka{display:none}
 @media(pointer:coarse){#autko{right:auto;left:150px;bottom:92px;width:72px;height:100px}}@media(pointer:coarse) and (max-width:600px){#autko{left:140px;bottom:170px}}
 .wauto .nau{display:none!important}
@@ -66,3 +66,5 @@ body:has(#dlg.on) #menu{display:none}
 .kogb{display:none!important}.zkog #menu .kogb{display:block!important}
 #zlec.nad{animation:nad 1s steps(2) infinite}@keyframes nad{50%{background:#b8291ce6}}@media(prefers-reduced-motion:reduce){#zlec.nad{animation:none}}
 @media(pointer:coarse) and (max-width:600px){.wauto #toast{top:232px}}
+#szuk{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);width:min(320px,70vw);text-align:center;background:#14110ccc;padding:8px 12px;color:var(--paper);pointer-events:none}#szuk i{display:block;height:7px;background:#3a352b;margin-top:6px}#szuk b{display:block;height:100%;background:#c9b88a}@media(pointer:coarse){#szuk{bottom:150px}}
+@media(pointer:coarse) and (max-width:600px){body:not(.zgalka):not(.wauto) #touch{max-width:276px;text-align:right}body:not(.zgalka):not(.wauto) #mm{bottom:158px}body:not(.zgalka):not(.wauto) #bars{bottom:160px}body:not(.zgalka):not(.wauto) #prompt{bottom:296px}}

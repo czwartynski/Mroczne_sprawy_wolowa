@@ -54,3 +54,8 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 **Mapa (M):** kliknij albo dotknij miejsca, a gra poprowadzi do niego po ulicach. Czerwona kropka to zawsze główny wątek. Zgubiony towarzysz czeka, aż po niego wrócisz, także po areszcie.
 
 **Zlecenia (J):** w karetce, radiowozie i straży przyjmij zgłoszenie z radia, w taksówce weź pasażera na postoju, w dostawczym i autobusie albo w stroju roboczym po prostu przyjmij pracę. **K** włącza koguta.
+- **Bójki**: seria ciosów (F), garda (Q), odbicie w ostatniej chwili, zachwianie i odrzut. Broń z epoki leży przy tym, kto ją upuścił.
+- **Dachy**: odbicie od muru, skok w bok z krawędzi, przewrót przy lądowaniu. Złe lądowanie kosztuje rzeczy z kieszeni i ciszę.
+- **Nocne lokale**: pięć miejsc do przeszukania po 21. Torba jest mała, a w środku ktoś może być.
+- **Bar i cela**: siłowanie na rękę, rzutki, kości, rura, gryps i krata.
+- **Rowery**: jeżdżą po mieście i stoją pod murami. Cudze mają właścicieli.

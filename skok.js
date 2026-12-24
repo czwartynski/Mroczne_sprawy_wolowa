@@ -16,7 +16,7 @@ export const SPOS = {
   protest: ['Pod osłoną protestu', 15, () => s().watki?.protest, 'protest z panią Danką', 'Miasto krzyczy na rynku, milicja patrzy na rynek, a na bank nie patrzy nikt.'],
   podkop: ['Podkop z sąsiedniej piwnicy', 3, () => has('saperka') || s().money >= 60, 'saperka albo 60 zł', 'Trzy noce kopania. Żadnego dozorcy, za to rury, sąsiedzi i dużo czasu na myślenie.'],
   romans: ['Klucz Lidii', 22, () => ['zna', 'klucz'].includes(s().fl.lidia), 'klucz od Lidii, spotkasz ją wieczorem przed kinem', 'Klucz i szyfr masz od kasjerki. Wchodzisz jak do siebie, tylko serce bije za głośno.'],
-  ostro: ['Na ostro, w południe', 12, () => has('pistolet'), 'pistolet', 'Drzwi, broń i dwie minuty. Zobaczą cię wszyscy, a całe MO ruszy za tobą.'],
+  ostro: ['Na ostro, w południe', 12, () => G.maBron(), 'broń palna', 'Drzwi, broń i dwie minuty. Zobaczą cię wszyscy, a całe MO ruszy za tobą.'],
 };
 async function worki(f, T, kto = 'Do przyjazdu MO') {
   const t0 = G.time, hole = { x: VX + 34.6, z: 6.2 }; for (let n = 0; n < 3; n++) for (const [a, lb] of [[SEJF, 'Weź worek'], [hole, 'Podaj worek ekipie']]) { let k = 0; const rm = spota(f, { x: a.x, z: a.z, r: 1.7, pri: 5, label: lb, fn: () => { k = 1; } }); f.mk = [a]; await f.until(() => { const l = T - (G.time - t0); if (l < 0) fail(f, 'Za długo. Na schodach już słychać buty'); f.obj = `Worek ${n + 1} z 3. ${kto}: ${l | 0} s`; return k; }); rm(); G.p.carry = lb === 'Weź worek' ? 1 : 0; S.step(); }

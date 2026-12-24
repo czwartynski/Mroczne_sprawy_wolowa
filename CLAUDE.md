@@ -45,6 +45,10 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | dyzur.js, centrala.js | zlecenia pod J, radio centrali, postoje taksówek | sluzby |
 | straz.js, kogut.js | pożary i wóz strażacki; retro kogut | sluzby |
 | cel.js, ulice.js | trasa do celu, główna kropka, nazwy ulic | nawigacja |
+| bar.js, cela.js | siłowanie, rzutki, kości; sprawy pod celą: rura, kipisz, krata, gryps | zagadki |
+| walka.js, bron.js | `G.bij`, `G.zamachnij`, garda, odrzut; broń palna `BRON` i ręczna `RECZNE`, zabieranie broni | balans |
+| lokale.js | nocne przeszukiwanie: `LOKALE`, schowki `SCH`, torba, ludzie w środku, stan `s.lok`; pokój `lokal` w pokoje.js | przedmioty |
+| rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
 
 ## Zasady
@@ -57,8 +61,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - Pora dnia ma działać: sklepy, patrole i zadania zależą od `s.t` (minuty).
 
 ## Oszczędzanie tokenów
-- Agentów (.claude/agents) używaj, gdy praca dotyczy kilku obszarów naraz: jeden agent na obszar, a na koniec `tester`. Drobną zmianę zrób sam.
-- Obciążenie agentów (`model` i `effort` w nagłówku): lekkie tester, balans, wydajnosc, przedmioty, realia, dzwiek; średnie większość; duże auta, miasto, nawigacja, akcje; największe fabula, postacie. Gdy lekki agent utknie, podnieś `effort` o stopień, zamiast ponawiać to samo.
+- Agentów (.claude/agents) używaj, gdy praca dotyczy kilku obszarów naraz: jeden agent na obszar, a na koniec `tester`; po zmianie fabuły, zapisu, aresztu lub walki także `przejscie`. Drobną zmianę zrób sam.
+- Obciążenie agentów (`model` i `effort` w nagłówku): lekkie tester, balans, wydajnosc, przedmioty, realia, dzwiek; średnie większość; duże auta, miasto, nawigacja, akcje; największe fabula, postacie, przejscie. Gdy lekki agent utknie, podnieś `effort` o stopień, zamiast ponawiać to samo.
 - Szukaj `grep -n`, czytaj wycinki `sed -n`, linie bywają długie: dodaj `| cut -c1-300`.
 - Nie czytaj map.json, ludzie.bin, glosy/. Zmieniaj tylko swój plik; cudzy zgłoś w raporcie.
 - Raport końcowy: najwyżej 10 zdań: co zrobione, co sprawdzone, co nie działa.
@@ -67,9 +71,10 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 ## Sprawdzanie
 - `sh narzedzia/skladnia.sh` (składnia wszystkich modułów)
 - `node narzedzia/bot.js 0 16` – przechodzi fabułę
+- `sh narzedzia/test_przejscie.sh 4` – cała gra: rozdziały, trzy drogi z więzienia, siedem sposobów na bank, sześć zakończeń, zapis; ok. 1,5 minuty
 - `node narzedzia/bot.js 12 14 0 0 podkop` – skok wybranym sposobem (cicho, przekret, kupiony, protest, podkop, romans, ostro)
 - `node narzedzia/test_nowe.js protest` – pojedynczy moduł (nazwy w pliku)
-- `SZYBKO=1 node narzedzia/test_nowe.js pociag` – bez rysowania, kilka sekund; też: pociag2, wyscig (WOLNO=1: gracz stoi), przemyt, dzielnica, teczka, pulapka, pamiec, melina, pies, lidia2, samouczek, pora, sasiedzi, wlam, wlam2, nocmo, nocleg, poczek, kanal, wesele, kotr, foto, finalg, znaki, ruchlos, osie_, swiatla, kamauto, wspin, wspinlos
+- `SZYBKO=1 node narzedzia/test_nowe.js pociag` – bez rysowania, kilka sekund; też: walka, bronie, lokal, rowery, cela2, ucieczka, bar, pociag2, wyscig (WOLNO=1: gracz stoi), przemyt, dzielnica, teczka, pulapka, pamiec, melina, pies, lidia2, samouczek, pora, sasiedzi, wlam, wlam2, nocmo, nocleg, poczek, kanal, wesele, kotr, foto, finalg, znaki, ruchlos, osie_, swiatla, kamauto, wspin, wspinlos
 - `sh narzedzia/paczka.sh` składa `wydanie/`; `node narzedzia/test_pwa.js` sprawdza grę bez sieci
 - `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
 - `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu

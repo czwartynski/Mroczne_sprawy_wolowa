@@ -5,7 +5,8 @@ import { ask, toast } from './ui.js';
 import { npc, job } from './city.js';
 import { enter, roomPos } from './rooms.js';
 import { FAKTY, odkryj } from './kronika.js';
-import { takt, poker, kable } from './gry.js';
+import { takt, poker, kable, szew } from './gry.js';
+import { sprawy, setupCela } from './cela.js';
 import { town, Z } from './zycie.js';
 const { G, pickR, clamp, dist, lvl, xp, cash, has, give } = C, s = () => C.s, zn = () => s().znaj ||= {}, SZ = o => ({ coat: '#6a675c', pants: '#6a675c', hat: 'none', long: 0, notie: 1, ...o }), los = v => Math.random() < clamp(v, .05, .95), pc = v => Math.round(clamp(v, .05, .95) * 100) + '%';
 /* id: nazwa, wygląd, sprawa(a) => 1 | -1 | 0, efekt(1) */
@@ -24,25 +25,25 @@ const LUDZ = {
   }, () => { s().fl.p_straz = 1; s().fl.zmiana = 1; return 'Druga w nocy. Zmiana ziewa, stara śpi. Straż z tobą pogada taniej, powiedz, że od Hipolita.'; }],
 };
 export async function odsiadka(dni = 3, powod = '') {
-  if (G.areszt || G.bot) return; G.zdarz?.('areszt'); G.areszt = 1; G.dying = 1; C.setStars(0); G.p.hp = Math.max(60, G.p.hp); const A = []; const konf = Math.min(400, s().money * (Z().kies ? .1 : .3) | 0);
+  if (G.areszt || G.bot) return; G.zdarz?.('areszt'); G.areszt = 1; G.dying = 1; C.setStars(0); G.p.hp = Math.max(60, G.p.hp); let uciekl = 0; const A = []; const konf = Math.min(400, s().money * (Z().kies ? .1 : .3) | 0);
   try {
-    await enter('cela'); for (const k of ['wytrych', 'pistolet', 'scyzoryk', 'pilnik', 'szydlo']) if (has(k)) { (s().depo ||= {})[k] = s().inv[k]; delete s().inv[k]; } if (konf) cash(-konf, 'koszty sądowe'); const R = roomPos('cela'); Object.entries(LUDZ).forEach(([k, L], i) => { const m = R.m[i], a = npc(L[1], m.x, m.z, L[0], { ghost: 1, pose: { sit: m.sit } }); a.x = m.x; a.z = m.z; a.yaw = m.yaw; a.id = k; a.script = () => { a.v = 0; }; A.push(a); });
+    await enter('cela'); for (const k of ['wytrych', 'pistolet', 'tt', 'obrzyn', 'kastet', 'lom', 'scyzoryk', 'pilnik', 'szydlo']) if (has(k)) { (s().depo ||= {})[k] = s().inv[k]; delete s().inv[k]; } if (konf) cash(-konf, 'koszty sądowe'); const R = roomPos('cela'); Object.entries(LUDZ).forEach(([k, L], i) => { const m = R.m[i], a = npc(L[1], m.x, m.z, L[0], { ghost: 1, pose: { sit: m.sit } }); a.x = m.x; a.z = m.z; a.yaw = m.yaw; a.id = k; a.script = () => { a.v = 0; }; A.push(a); });
     await C.comic([{ s: { p: [R.x, R.z], e: [3.4, 2.1, 1.1], l: [-1.5, 1, 0], a: [{ o: C.LOOKS[s().look], x: 0, z: 0, r: -1.4 }], raw: 0 }, cap: powod || 'Drzwi mają dwa głosy. Jeden, gdy się otwierają, i ten drugi.' }]).catch(() => { });
     await ask('Klawisz Nogaj', `Witamy w Wołowie. Dni: ${dni}. Śniadań: ${dni - 1}. Regulamin wisi na ścianie, a kto nie umie czytać, ten też wisi.`, ['Rozgościć się'], { o: C.KLAW });
-    for (let d = 1; d <= dni; d++) {
+    for (let d = 1; d <= dni && !uciekl; d++) {
       let sil = 2; while (sil > 0) {
-        const O = A.map(a => ({ t: `${a.name}${zn()[a.id] === 1 ? ' (swój człowiek)' : zn()[a.id] === -1 ? ' (nie patrzy na ciebie)' : ''}`, off: !!zn()[a.id], a })), P = [{ t: 'Pompki na spacerniaku', s: 'walka' }, { t: 'Praca w szwalni', s: 'lekka ręka i 25 zł' }, { t: 'Prześpij resztę dnia', s: 'sen' }], r = await ask('Cela', `Dzień ${d} z ${dni}. Zostało ci sił na ${sil} ${sil > 1 ? 'rzeczy' : 'rzecz'}. Kto wie, kto się jeszcze przyda na wolności.`, [...O, ...P]); sil--;
+        const O = A.map(a => ({ t: `${a.name}${zn()[a.id] === 1 ? ' (swój człowiek)' : zn()[a.id] === -1 ? ' (nie patrzy na ciebie)' : ''}`, off: !!zn()[a.id], a })), P = [{ t: 'Pompki na spacerniaku', s: 'walka' }, { t: 'Praca w szwalni', s: 'lekka ręka i 25 zł' }, { t: 'Prześpij resztę dnia', s: 'sen' }, { t: 'Sprawy pod celą', s: 'rura, gryps, krata' }], r = await ask('Cela', `Dzień ${d} z ${dni}. Zostało ci sił na ${sil} ${sil > 1 ? 'rzeczy' : 'rzecz'}. Kto wie, kto się jeszcze przyda na wolności.`, [...O, ...P]); sil--;
         if (r < 4) { const a = O[r].a, L = LUDZ[a.id], w = await L[2](a); if (w === 0) toast('Tym razem nic z tego. Jutro też jest dzień, niestety'); else { zn()[a.id] = w; if (w === 1) { await ask(a.name, L[3](), ['Zapamiętam'], a); S(a); } else { toast(`${a.name} zapamięta. W więzieniu nikt się nie spieszy`, 5000); (s().uraz ||= []).push({ o: a.o, n: a.name, d: s().day + 4 }); } } }
-        else if (r === 4) { xp('walka', 22); Z().glod = Math.max(5, Z().glod - 10); } else if (r === 5) { xp('skr', 14); cash(25, 'praca w szwalni'); } else { Z().sen = 100; sil = 0; }
+        else if (r === 4) { xp('walka', 22); Z().glod = Math.max(5, Z().glod - 10); } else if (r === 5) { if (await szew(lvl('skr'))) { xp('skr', 14); cash(25, 'praca w szwalni'); } else { cash(8, 'praca w szwalni'); toast('Majster pruje twój szew bez słowa. Płaci za obecność'); } } else if (r === 7) { const w = await sprawy(); if (w === 0) sil++; if (w === 'karcer') sil = 0; if (w === 'wolny') { sil = 0; uciekl = 1; } } else { Z().sen = 100; sil = 0; }
       }
-      await C.fade(() => { s().day++; s().t = 7 * 60; const z = Z(); z.sen = Math.min(100, z.sen + 55); z.glod = Math.max(45, z.glod - 10); z.kac = 0; });
+      if (uciekl) break; await C.fade(() => { s().day++; s().t = 7 * 60; const z = Z(); z.sen = Math.min(100, z.sen + 55); z.glod = Math.max(45, z.glod - 10); z.kac = 0; });
     }
-    await ask('Klawisz Nogaj', 'Koniec pobytu. Prosimy o ocenę obsługi. Żartowałem. Wypad.', ['Do niezobaczenia'], { o: C.KLAW });
+    if (!uciekl) await ask('Klawisz Nogaj', 'Koniec pobytu. Prosimy o ocenę obsługi. Żartowałem. Wypad.', ['Do niezobaczenia'], { o: C.KLAW });
   } catch (e) { if (e !== 'fail') console.error(e); } finally {
-    A.forEach(a => a.kill()); await C.fade(() => { const [x, z] = W.nearFree(-762, -446, .5); C.tele(x, z); if (s().depo) { for (const k in s().depo) if (k !== 'pistolet') give(k, s().depo[k]); s().depo = null; } G.p.hp = 100; }); G.areszt = 0; G.dying = 0; s().fl.siedzial = 1; toast('Wolność pachnie mokrym asfaltem i cudzym obiadem', 5000); C.save();
+    A.forEach(a => a.kill()); await C.fade(() => { const [x, z] = W.nearFree(-762, -446, .5); C.tele(x, z); if (s().depo) { for (const k in s().depo) if (!['pistolet', 'tt', 'obrzyn', 'kastet'].includes(k)) give(k, s().depo[k]); s().depo = null; } G.p.hp = 100; }); G.areszt = 0; G.dying = 0; s().fl.siedzial = 1; if (uciekl) { s().t = 2 * 60; s().day++; C.setStars(2); toast('Na murze zapala się reflektor. Zniknij, zanim policzą łóżka', 5000); } else toast('Wolność pachnie mokrym asfaltem i cudzym obiadem', 5000); C.save();
   }
 }
 const S = a => { s().town += 1; toast(`Nowa znajomość: ${a.name}. Przyda się`, 4500); };
 export function setupWiezienie() {
-  G.odsiadka = odsiadka; const d = W.places.komenda.door, [x, z] = W.nearFree(d.x - 3, d.z + 3); G.spots.push({ x, z, r: 2.2, label: 'Daj się zamknąć na trzy dni (rozpoznanie)', icon: 'M', ic: '#7fb0ff', name: 'Komenda: dobrowolny areszt', when: () => !G.job && !G.hold && s().m > 1 && Object.keys(zn()).length < 4, fn: async () => { try { if (await ask('Dyżurny', 'Pan się sam zgłasza? Do więzienia? Panie, u nas jest kolejka.', [{ t: 'Zjem tę pieczątkę, jeśli mnie nie zamkniecie', s: '3 dni, poznasz ludzi z celi' }, 'Pomyłka, szukałem poczty'], { o: C.MO }) === 0) await odsiadka(3, 'Do więzienia można trafić za coś albo po coś. Ja miałem listę zakupów.'); } catch { } } });
+  G.odsiadka = odsiadka; setupCela(); const d = W.places.komenda.door, [x, z] = W.nearFree(d.x - 3, d.z + 3); G.spots.push({ x, z, r: 2.2, label: 'Daj się zamknąć na trzy dni (rozpoznanie)', icon: 'M', ic: '#7fb0ff', name: 'Komenda: dobrowolny areszt', when: () => !G.job && !G.hold && s().m > 1 && Object.keys(zn()).length < 4, fn: async () => { try { if (await ask('Dyżurny', 'Pan się sam zgłasza? Do więzienia? Panie, u nas jest kolejka.', [{ t: 'Zjem tę pieczątkę, jeśli mnie nie zamkniecie', s: '3 dni, poznasz ludzi z celi' }, 'Pomyłka, szukałem poczty'], { o: C.MO }) === 0) await odsiadka(3, 'Do więzienia można trafić za coś albo po coś. Ja miałem listę zakupów.'); } catch { } } });
 }

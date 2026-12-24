@@ -11,6 +11,7 @@ const r=await p.evaluate(async([A,Z,WAY,END,SP])=>{const {G,C,W,ui}=__g,log=[];c
   const d=document.querySelector('#dlg');
   if(d.classList.contains('on')){const who=d.querySelector('h3').textContent,O=[...d.querySelectorAll('.op')];let k=0;if(who==='Nie wyszło'){log.push('FAIL '+d.querySelector('p').textContent);if(++fails>2)break}
    if(O.length>1&&O[0].textContent.includes('furtkę'))k=WAY;if(O[0]?.textContent.includes('pięćsetkę'))k=END;if(who==='Kapitan Zaręba')k=O.length>1?({'Rymarz':0}[d.querySelector('p').textContent.split(' ')[0]]??0):0;
+   if(who==='Telefonistka Irena'&&O.length>4){k=1;const los=Math.random;Math.random=()=>.01;setTimeout(()=>{Math.random=los},250)} /* pretekst; los ustalony, bo przekupić jej się nie da */
    if(O.length>1&&who!=='Nie wyszło')log.push(`   ? ${who}: ${O.map(o=>o.textContent).join(' | ')} -> ${k}`);const e=O[k];if(e.disabled)O.find(o=>!o.disabled)?.click();else e.click();await sl(5);continue}
   if(document.querySelector('#comic').classList.contains('on')){await sl(520);document.querySelector('#comic').click();continue}
   if(ui.open){const m=[...document.querySelectorAll('.modal')].at(-1);const b=m?.querySelector('.ok')||m?.querySelector('.op:not(:disabled)')||m?.querySelector('.x');log.push('   okno: '+(m?.querySelector('h2')?.textContent));b?.click();await sl(20);continue}
