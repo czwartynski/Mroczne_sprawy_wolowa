@@ -267,7 +267,7 @@ export function input() {
   c.addEventListener('wheel', e => { if (G.photo) G.photo.fov = clamp(G.photo.fov + Math.sign(e.deltaY) * 4, 14, 55); }, { passive: true });
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (!ui.open) key(b.dataset.k); }); document.querySelectorAll('[data-h]').forEach(b => { b.onpointerdown = () => G.keys[b.dataset.h] = 1; b.onpointerup = b.onpointerleave = () => G.keys[b.dataset.h] = 0; });
 }
-export const KEYS = {}; function key(k) { if (k === 'KeyE') interact(); else if (k === 'KeyF') punch(); else if (k === 'ControlLeft' || k === 'KeyX') { if (!G.p.car) G.p.cr = !G.p.cr; } else KEYS[k]?.(); }
+export const KEYS = {}; function key(k) { if (k === 'KeyE') interact(); else if (k === 'KeyF') G.p.car ? KEYS.KeyH?.() : punch(); else if (k === 'ControlLeft' || k === 'KeyX') { if (!G.p.car) G.p.cr = !G.p.cr; } else KEYS[k]?.(); }
 export const dotyk = matchMedia('(pointer:coarse)').matches;
 /* cel pod palcem: cała sylwetka od butów po kapelusz, okno na swojej wysokości */
 function cel(x, y) {
