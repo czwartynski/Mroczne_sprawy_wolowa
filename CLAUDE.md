@@ -1,0 +1,53 @@
+# Sekrety Wołowa – mapa projektu (czytaj to zamiast całego kodu)
+Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES, bez bundlera). Język gry: polski.
+
+## Pliki
+| Plik | Co jest w środku | Właściciel (agent) |
+|---|---|---|
+| world.js, map.json | miasto z danych Overture, kolizje, ścieżki, mapa światła, `places` | miasto |
+| rooms.js | pomieszczenia: każde budowane przy wejściu, usuwane przy wyjściu | wnetrza |
+| people.js, ludzie.bin | postacie: siatka ze szkieletem, ubrania, twarze, `person`, `animate` | postacie |
+| models.js | samochody (`car`, `lights`), wspólne materiały | auta |
+| core.js | stan `s`, pętla, kamera, `Flow`, strażnicy, gwiazdki, kadry `shot`, komiks | wydajnosc |
+| city.js | sklepy, przedmioty, rozmowy, klany, radni, prace, menu | miasto-zycie |
+| ulica.js | zadania od przechodniów, pamięć ludzi | misje-poboczne |
+| targ.js | targowisko: giełda plotek o ludziach, patrolach i robocie | misje-poboczne |
+| okna.js | „miejski monitoring”: starsi ludzie w oknach, świadkowie, donosy na MO | misje-poboczne |
+| story.js | 16 rozdziałów `MS`, obsada `O`, plan skoku, zakończenia | fabula |
+| skok.js | siedem sposobów na bank `SPOS`, `skok(f,P)`, skutki u kapitana `slady` | fabula |
+| zycie.js | głód, sen, zaufanie, rzemieślnicy (`G.fach`), kartki, ksiądz, browar; progi `G.bramka` | miasto-zycie |
+| rozmowy.js | typy przechodniów, noc, ufność; `rozmowa(a)` | misje-poboczne |
+| kronika.js | `FAKTY` z Wikipedii, tabliczki, quiz | realia |
+| tlum.js | hałas `G.halas`, krzyk, gapie, wielka bójka | balans |
+| akcja.js | broń, ZOMO, złodzieje, szabrownicy, bohaterowie `BOH` | balans |
+| auta.js | paliwo, kable, opony, uszkodzenia, warsztat | auta |
+| wiezienie.js | odsiadka `G.odsiadka(dni)`, znajomości `s.znaj` | fabula |
+| watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta, skrzynka; `scena(kadry)` | misje-poboczne |
+| gry.js | minigry ręczne, karty, kubki, pojedynek | zagadki |
+| zapis.js, sw.js, manifest.webmanifest | zapisy, kod przenoszenia, PWA | wydajnosc |
+| ui.js | okna, dialog `ask`, minigry | zagadki |
+| audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
+
+## Zasady
+- Sceny: miasto ALBO jedno pomieszczenie. Nigdy oba naraz. Pomieszczenie zwalnia geometrię i tekstury przy wyjściu.
+- Budżet klatki: do 150 wywołań rysowania i 450 tys. trójkątów w mieście, 120 tys. w pomieszczeniu. Bohater do 20 tys., przechodzień do 6 tys.
+- Misja to `async run(f)`: `f.goal/go/spot/until`, rzut `'fail'` = powtórka; sprzątanie w `f.clean`.
+- Ton: krótkie, suche zdania noir, humor bez wulgaryzmów. Postacie zmyślone; prawdziwe fakty tylko w wycinkach `CLIPS`.
+- Humor z groteską: rok 1962 zderzony z dzisiejszością (babcie w oknach to „miejski monitoring” z abonamentem na plotki, centrala działa jak infolinia, urzędnik prosi o „ocenę obsługi”). Noir zostaje tłem, postać mówi to z kamienną twarzą. Sprzęt i ubrania są z epoki, nowoczesna jest logika sytuacji.
+- Bez brutalnych egzekucji: ogłuszenie, ucieczka, przekupstwo. Świadka też można tylko ogłuszyć, związać, zamknąć albo wywieźć; ma to skutki.
+- Pora dnia ma działać: sklepy, patrole i zadania zależą od `s.t` (minuty).
+
+## Oszczędzanie tokenów
+- Szukaj `grep -n`, czytaj wycinki `sed -n`, linie bywają długie: dodaj `| cut -c1-300`.
+- Nie czytaj map.json, ludzie.bin, glosy/. Zmieniaj tylko swój plik; cudzy zgłoś w raporcie.
+- Raport końcowy: najwyżej 10 zdań: co zrobione, co sprawdzone, co nie działa.
+- Zrzuty 960×540, najwyżej kilka na zadanie, najlepiej sklejone w jeden arkusz.
+
+## Sprawdzanie
+- `sh narzedzia/skladnia.sh` (składnia wszystkich modułów)
+- `node narzedzia/bot.js 0 16` – przechodzi fabułę
+- `node narzedzia/bot.js 12 14 0 0 podkop` – skok wybranym sposobem (cicho, przekret, kupiony, protest, podkop, romans, ostro)
+- `node narzedzia/test_nowe.js protest` – pojedynczy moduł (nazwy w pliku)
+- `sh narzedzia/paczka.sh` składa `wydanie/`; `node narzedzia/test_pwa.js` sprawdza grę bez sieci
+- `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
+- `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu

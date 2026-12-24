@@ -1,0 +1,78 @@
+// Postacie: siatka MakeHuman (CC0) ze szkieletem, ubrania dopasowane do sylwetki (narzedzia/ludzie.py -> ludzie.bin).
+import * as THREE from 'three';
+import { lit } from './world.js';
+let H, B, env = null; const cache = new Map();
+export async function loadPeople(u = 'ludzie.bin') { const b = await (await fetch(u)).arrayBuffer(), n = new DataView(b).getUint32(0, true); H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))); B = { b, o: n + 4 }; }
+/* mapa otoczenia: noc, ciepła latarnia z boku, zimne niebo; daje połysk skórze, oczom i tkaninie */
+export function setupPeopleEnv(R) {
+  const s = new THREE.Scene(), a = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: 1, vertexShader: 'varying float y;void main(){y=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float y;void main(){gl_FragColor=vec4(mix(vec3(.05,.042,.036),vec3(.07,.1,.17),smoothstep(-.2,.5,y)),1.);}' })));
+  a(4, 6, 7, 5, 4, '#ffb066', 7); a(3, 8, -8, 3, -3, '#6f94d8', 3.2); a(10, 2, 0, 9, 0, '#8fa4cc', .8); const p = new THREE.PMREMGenerator(R); env = p.fromScene(s, .02).texture; mats.forEach(m => { m.envMap = env; m.needsUpdate = true; }); p.dispose();
+}
+const mats = [];
+/* jeden materiał; aK: x = rodzaj (0 skóra, 1 tkanina, 2 skóra licowa/metal, 3 włosy, 4 oko), y = połysk */
+function mk(o) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide, envMapIntensity: .55, ...o }); lit(m, { key: 'czl', k: '1.35' }); const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev?.call(m, s, r); s.vertexShader = 'attribute vec2 aK;varying vec2 vK;varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=aK;vB=position;');
+    s.fragmentShader = `varying vec2 vK;varying vec3 vB;
+float hh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float hn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float bmp(vec3 p,float k){return k<.5?hn(p*700.)*.00022+hn(p*220.)*.0002:k<1.5?(hn(p*vec3(15.,7.,15.))*.011+hn(p*vec3(38.,16.,38.)+3.)*.0035+(sin(p.y*1900.)*sin((p.x+p.z)*1900.))*.00004):k>2.5&&k<3.5?hn(p*vec3(420.,34.,420.))*.0014:0.;}
+` + s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vK.y;if(vK.x<.5)roughnessFactor+=hn(vB*160.)*.16-.05;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{if(!(dot(normal,normal)>.01))normal=normalize(vViewPosition+1e-4);float dz=length(vViewPosition);if(dz<14.){vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float b0=bmp(vB,vK.x),bx=bmp(vB+dFdx(vB),vK.x)-b0,by=bmp(vB+dFdy(vB),vK.x)-b0;vec3 r1=cross(dy,normal),r2=cross(normal,dx);float d=dot(dx,r1);vec3 g=sign(d)*(bx*r1+by*r2);vec3 nb=abs(d)*normal-g;if(dot(nb,nb)>1e-16)normal=normalize(mix(normal,normalize(nb),smoothstep(14.,5.,dz)*(vK.x<1.5&&vK.x>.5?.85:1.)));}}`)
+      .replace('#include <opaque_fragment>', `{float fr=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.);if(vK.x<.5)outgoingLight+=diffuseColor.rgb*vec3(.9,.22,.12)*fr*.12*(outgoingLight+.02);else if(vK.x<1.5)outgoingLight+=(diffuseColor.rgb*.5+.02)*fr*(outgoingLight*2.+.012);}
+#include <opaque_fragment>`);
+  }; m.customProgramCacheKey = () => 'czl4'; if (env) m.envMap = env; mats.push(m); return m;
+}
+let mat; const col = c => new THREE.Color(c);
+const A = (T, o, n) => new T(B.b, B.o + o, n);
+const RND = s => () => { s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0; return ((s ^ s >>> 13) >>> 0) / 4294967296; };
+/* wersja uproszczona: co druga krawędź sklejona (dla dali) liczona raz na zestaw części */
+function decim(pos, ix, cell) { const m = new Map(), r = new Uint32Array(pos.length / 3); for (let i = 0; i < r.length; i++) { const y = pos[i * 3 + 1], c = y > 1.42 ? cell * .62 : cell, k = Math.round(pos[i * 3] / c) + ',' + Math.round(y / c) + ',' + Math.round(pos[i * 3 + 2] / c); if (!m.has(k)) m.set(k, i); r[i] = m.get(k); } const o = []; for (let i = 0; i < ix.length; i += 3) { const a = r[ix[i]], b = r[ix[i + 1]], c = r[ix[i + 2]]; if (a !== b && b !== c && a !== c) o.push(a, b, c); } return o; }
+function build(o) {
+  const { coat = '#3a3630', pants = '#1d1e22', skin = '#a87f66', hat = 'fedora', hatC = '#26231f', woman = 0, scarf, hair = '#2a1c12', long = 1, must = 0, fat = 1, face = 0, age = 0, up = 0 } = o, r = RND(face * 7919 + 13), P = [];
+  const V = woman ? { w: 1 - age, wo: age } : { m: 1, mf: 0, mo: 0 }; if (!woman) { const f = Math.max(-.12, Math.min(1.25, (fat - 1) * 4)); V.mf = f * (1 - age * .5); V.mo = age; V.m = 1 - V.mf - V.mo; }
+  const wh = hat !== 'none' && hat !== 'szpital', C = col(coat), shirt = hat === 'mo' ? C.clone().multiplyScalar(1.25) : col(o.shirt || ['#c9c4b6', '#b9bcc0', '#bfae92', '#8f9aa6'][r() * 4 | 0]), tie = col(o.tie || scarf || ['#5a1414', '#1e2a3c', '#3a3326', '#23382c'][r() * 4 | 0]), hr = col(hair).lerp(col('#77736c'), age * .75), sk = col(skin).lerp(col('#c79a80'), .45), leather = col('#15100c'), dk = C.clone().multiplyScalar(.82);
+  const a = (n, c, k, s) => P.push([n, c, k, s]);
+  a('head', sk, 0, .54); a('eyes', col('#fff'), 4, .06); a('handR', hat === 'mo' ? leather : sk, hat === 'mo' ? 2 : 0, .55); a('handL', hat === 'mo' ? leather : sk, hat === 'mo' ? 2 : 0, .55); a('top', C, 1, .92);
+  if (woman) { a('dress', C, 1, .92); a('legs', sk.clone().multiplyScalar(.8), 0, .5); a('heelR', leather, 2, .3); a('heelL', leather, 2, .3); a('stilts', leather, 2, .3); a('dressC', scarf ? col(scarf) : dk, 1, .85); a('belt', dk.clone().multiplyScalar(.6), 2, .45); if (hat !== 'chusta') { a('hairW', hr, 3, .5); a('bob', hr, 3, .5); } }
+  else { a('trousers', col(pants), 1, .94); a('shoeR', leather, 2, .42); a('shoeL', leather, 2, .42); a(long ? 'coatL' : 'coatS', C, 1, .92); a('buttons', col('#1a1512'), 2, .3); a('pocketR', dk, 1, .92); a('pocketL', dk, 1, .92); a('hairM', hr, 3, .55); a('shirtC', shirt, 1, .85); if (long || hat === 'mo') a('belt', long && hat !== 'mo' ? C.clone().multiplyScalar(.7) : leather, 2, .5); if (scarf && !o.tie) a('scarf', col(scarf), 1, .95); a('shirt', shirt, 1, .85); if (o.notie !== 1) { a('tie', tie, 1, .6); a('knot', tie, 1, .6); } a('lapelR', dk, 1, .9); a('lapelL', dk, 1, .9); a(long && (up || face % 3 === 0) ? 'collarUp' : 'collar', dk, 1, .9); if (must) a('must', hr.clone().multiplyScalar(.8), 3, .6); }
+  if (hat === 'fedora') { a('fedora', col(hatC), 1, .88); a('bandF', col('#0c0b0a'), 1, .5); } if (hat === 'mo') { a('mo', col('#33404c'), 1, .85); a('bandM', col('#5c1a18'), 1, .8); a('visorM', col('#0a0a0b'), 2, .16); a('badge', col('#c9c4b4'), 2, .25); } if (hat === 'kaszkiet') { a('kaszkiet', col(hatC), 1, .95); a('visorK', col(hatC).multiplyScalar(.8), 1, .9); } if (hat === 'chusta') a('chusta', col(scarf || '#6a2a2a'), 1, .9);
+  let nv = 0, nt = 0; P.forEach(([n]) => { nv += H.parts[n].n; nt += H.parts[n].t; }); const pos = new Float32Array(nv * 3), cl = new Float32Array(nv * 3), kk = new Float32Array(nv * 2), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), ix = new Uint32Array(nt * 3); let v = 0, t = 0;
+  const fw = H.faceO.map((_, i) => { const q = r(); return q < .45 ? 0 : (q - .45) * (woman ? .9 : 1.7) * (i > 14 ? .8 : 1); }), clip = wh && hat !== 'chusta' ? .064 : 9; let eyeY = 0; { const q = H.parts.eyes; for (const k in V) if (V[k]) { const p = A(Int16Array, q.p[k], 3); eyeY += p[1] / 16000 * V[k]; } }
+  for (const [n, c, k, sh] of P) {
+    const g = H.parts[n], T = A(Uint16Array, g.T, g.t * 3), I = A(Uint8Array, g.si, g.n * 4), Sw = A(Uint8Array, g.sw, g.n * 4); const CC = [0, 0, 0, 0], L = Object.keys(V).filter(q => V[q]).map(q => [A(Int16Array, g.p[q], g.n * 3), A(Uint8Array, g.c[q], g.n * 4), V[q]]);
+    for (let i = 0; i < g.n; i++) { const j = v + i; for (const [p, , w] of L) for (let d = 0; d < 3; d++) pos[j * 3 + d] += p[i * 3 + d] * w / 16000; CC.fill(0); for (const [, q, w] of L) for (let d = 0; d < 4; d++) CC[d] += q[i * 4 + d] * w; const br = CC[3] / 127 - 1; cl[j * 3] = CC[0] / 80 * c.r; cl[j * 3 + 1] = CC[1] / 80 * c.g; cl[j * 3 + 2] = CC[2] / 80 * c.b; let kd = k; if (n === 'head' && br > .02) { const b = Math.min(1, br); cl[j * 3] += (hr.r * .6 - cl[j * 3]) * b; cl[j * 3 + 1] += (hr.g * .6 - cl[j * 3 + 1]) * b; cl[j * 3 + 2] += (hr.b * .6 - cl[j * 3 + 2]) * b; } kk[j * 2] = kd; kk[j * 2 + 1] = sh; }
+    if (n === 'head') H.faceO.forEach((o_, f) => { if (!fw[f]) return; const d = A(Int16Array, o_, g.n * 3); for (let i = 0; i < g.n * 3; i++) pos[v * 3 + i] += d[i] / 60000 * fw[f]; });
+    si.set(I, v * 4); sw.set(Sw, v * 4); if (n === 'hairM' || n === 'hairW') { for (let i = 0; i < T.length; i += 3) { if (pos[(v + T[i]) * 3 + 1] - eyeY > clip && pos[(v + T[i + 1]) * 3 + 1] - eyeY > clip) continue; ix[t++] = T[i] + v; ix[t++] = T[i + 1] + v; ix[t++] = T[i + 2] + v; } } else if (n === 'head' && wh) { for (let i = 0; i < T.length; i += 3) { if (pos[(v + T[i]) * 3 + 1] - eyeY > .088) continue; ix[t++] = T[i] + v; ix[t++] = T[i + 1] + v; ix[t++] = T[i + 2] + v; } } else { const hem = (n === 'trousers' && long) || n === 'legs' ? (woman ? .58 : .5) : 9; for (let i = 0; i < T.length; i += 3) { if (pos[(v + T[i]) * 3 + 1] > hem) continue; ix[t++] = T[i] + v; ix[t++] = T[i + 1] + v; ix[t++] = T[i + 2] + v; } }
+    v += g.n;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(cl, 3)); g.setAttribute('aK', new THREE.BufferAttribute(kk, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(new THREE.BufferAttribute(ix.slice(0, t), 1)); g.computeVertexNormals();
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.6); g.boundingBox = new THREE.Box3(new THREE.Vector3(-1, -.2, -1), new THREE.Vector3(1, 2, 1));
+  const lod = c => { const lo = new THREE.BufferGeometry(); for (const k in g.attributes) lo.setAttribute(k, g.attributes[k]); lo.setIndex(decim(pos, g.index.array, c)); lo.boundingSphere = g.boundingSphere; lo.boundingBox = g.boundingBox; return lo; }, lo = lod(.036), mid = lod(.016);
+  const J = new Float32Array(45); for (const k in V) for (let i = 0; i < 45; i++) J[i] += (H.joints[k][i] || 0) * V[k]; g.userData.tr = [g, mid, lo].map(q => q.index.count / 3 | 0); return { g, lo, mid, J, use: 0 };
+}
+const PAR = [-1, 0, 1, 1, 3, 4, 1, 6, 7, 0, 9, 10, 0, 12, 13];
+let seed = 1;
+export function person(o = {}) {
+  mat ||= mk(); if (o.face === undefined) o = { ...o, face: o.fid ??= 1 + (seed = (seed * 48271) % 2147483647) % 24 }; const k = JSON.stringify(o); let d = cache.get(k); if (d) { cache.delete(k); cache.set(k, d); } else { cache.set(k, d = build(o)); if (cache.size > 70) for (const [q, e] of cache) if (e.use <= 0) { e.g.dispose(); e.lo.dispose(); e.mid.dispose(); cache.delete(q); if (cache.size <= 60) break; } }
+  const root = new THREE.Group(), J = d.J, b = PAR.map(() => new THREE.Bone()), p = i => new THREE.Vector3(J[i * 3], J[i * 3 + 1], J[i * 3 + 2]); PAR.forEach((q, i) => { if (q >= 0) { b[i].position.copy(p(i).sub(p(q))); b[q].add(b[i]); } else b[i].position.copy(p(i)); }); root.add(b[0]); b[2].scale.setScalar(1.06); root.updateMatrixWorld(true);
+  const sk = new THREE.Skeleton(b), m = new THREE.SkinnedMesh(d.g, mat), l = new THREE.SkinnedMesh(d.lo, mat), n = new THREE.SkinnedMesh(d.mid, mat), L = new THREE.LOD(); L.addLevel(m, 0); L.addLevel(n, 5); L.addLevel(l, 14); root.add(L); m.bind(sk, new THREE.Matrix4()); l.bind(sk, new THREE.Matrix4()); n.bind(sk, new THREE.Matrix4()); n.castShadow = n.receiveShadow = true; m.castShadow = l.castShadow = true; m.receiveShadow = l.receiveShadow = true; for (const q of [m, n, l]) { q.boundingSphere = d.g.boundingSphere; q.boundingBox = d.g.boundingBox; } d.use++; root.addEventListener('removed', () => { d.use--; }); root.addEventListener('added', () => { if (root.userData.rm) d.use++; root.userData.rm = 1; });
+  root.userData = { hips: b[0], chest: b[1], hd: b[2], hy: b[0].position.y, L: [[b[9], b[10], b[11]], [b[12], b[13], b[14]]], A: [[b[3], b[4], b[5]], [b[6], b[7], b[8]]], t: Math.random() * 6, blend: 0, sk }; root.scale.setScalar(o.sc || (o.woman ? 1.0 : .97 + (o.face * 37 % 10) * .007)); return root;
+}
+const R = (b, x, y = 0, z = 0) => b.rotation.set(x, y, z);
+/* pose: walk (domyślnie), sit, down, fight, talk, crouch, smoke, photo, drive, sleep */
+export function animate(m, dt, v = 0, st = {}) {
+  const u = m.userData, k = Math.min(1, v / 5); u.t += dt * (2.2 + v * 1.62); u.punch = Math.max(0, (u.punch || 0) - dt * 3.2); const e = r => Math.min(1, dt * r), br = Math.sin(u.t * .8) * .012, y0 = u.hy, D = y0 / .93;
+  u.blend += ((v > .15 ? 1 : 0) - u.blend) * e(9); const b = u.blend, s = Math.sin(u.t), c = Math.cos(u.t), amp = (.4 + .42 * k) * b, cr = u.cr = (u.cr || 0) + ((st.crouch ? 1 : 0) - (u.cr || 0)) * e(10);
+  if (st.sit) { m.rotation.x = 0; u.hips.position.y = .5 * D; R(u.hips, 0); R(u.chest, st.sleep ? .22 : .04 + br); for (const i of [0, 1]) { const q = i ? 1 : -1; R(u.L[i][0], -1.5, q * .1, q * .06); R(u.L[i][1], 1.5); R(u.L[i][2], 0); R(u.A[i][0], st.drive ? -1.1 : -.55, 0, q * .06); R(u.A[i][1], st.drive ? -.5 : -.75, q * -.2); R(u.A[i][2], 0); } R(u.hd, st.sleep ? .5 : 0, Math.sin(u.t * .2) * .15); return; }
+  const d = u.dn = (u.dn || 0) + ((st.down ? 1 : 0) - (u.dn || 0)) * e(7); m.rotation.x = -d * 1.5; m.position.y = d * .16;
+  u.hips.position.y = y0 - cr * .27 * D - b * (.018 + .03 * k) + Math.abs(c) * .034 * b * (1 + k) - (1 - b) * .004; R(u.hips, .02 * b + k * .1 * b + cr * .35, s * .09 * b, c * .03 * b + (1 - b) * .025); R(u.chest, k * .08 * b + cr * .2 + br - .02, -s * .15 * b, -c * .025 * b - (1 - b) * .03); R(u.hd, -cr * .42 - k * .1 * b + (st.talk ? Math.sin(u.t * 1.1) * .05 : 0) + d * .2, (v < .1 ? Math.sin(u.t * .13) * .3 : s * .06), (1 - b) * .015);
+  for (const i of [0, 1]) { const q = i ? -1 : 1, z = i ? 1 : -1, f = s * q, lift = Math.max(0, -c * q); R(u.L[i][0], -f * amp - cr * .95 - lift * .12 * b, z * .05, z * (.02 + (1 - b) * .035)); R(u.L[i][1], lift * (.62 + .85 * k) * b + cr * 1.35 + .05); R(u.L[i][2], (f * .22 - lift * .15) * b - cr * .4 - .03); R(u.A[i][0], f * amp * .8 - cr * .3 - .02, 0, z * (.02 + d * .5)); R(u.A[i][1], -.14 - k * 1.05 * b - cr * .4 - Math.max(0, -f) * .25 * b, 0, 0); R(u.A[i][2], -.05); }
+  if (st.fight || u.punch) { R(u.A[0][0], -.95, .2); R(u.A[0][1], -1.7, .3); const p = Math.sin(Math.min(1, u.punch) * Math.PI); R(u.A[1][0], -.9 - p * .65, -.2); R(u.A[1][1], -1.7 + p * 1.55, -.3); u.chest.rotation.y = p * .6; u.hips.rotation.y += p * .2; }
+  if (st.talk) { R(u.A[1][0], -.45 - Math.sin(u.t) * .12, 0, .1); R(u.A[1][1], -1.05 + Math.sin(u.t * 1.7) * .15, .3); R(u.A[1][2], 0, 0, -.2); }
+  if (st.photo) for (const i of [0, 1]) { const z = i ? 1 : -1; R(u.A[i][0], -1.05, 0, z * .15); R(u.A[i][1], -1.9, z * -.5); }
+  if (st.smoke) { const q = Math.max(0, Math.sin(u.t * .35)); R(u.A[1][0], -.3 - q * .62, 0, .12 - q * .1); R(u.A[1][1], -.7 - q * 1.45, -.25 * q); }
+}

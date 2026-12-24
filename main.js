@@ -1,0 +1,56 @@
+// Start gry, HUD, mapa, menu.
+import * as THREE from 'three';
+import * as W from './world.js';
+import * as C from './core.js';
+import { $, ui, toast, modal } from './ui.js';
+import { loadPeople, setupPeopleEnv } from './people.js';
+import * as Snd from './audio.js';
+import { setupCity, openMenu, openInv } from './city.js';
+import { setupUlica } from './ulica.js';
+import { setupOkna } from './okna.js';
+import { setupTarg } from './targ.js';
+import { pwa } from './zapis.js';
+import { setupZycie } from './zycie.js';
+import { setupKronika } from './kronika.js';
+import { setupTlum } from './tlum.js';
+import { setupAuta } from './auta.js';
+import { setupAkcja } from './akcja.js';
+import { setupRozmowy } from './rozmowy.js';
+import { setupWiezienie } from './wiezienie.js';
+import { setupWatki } from './watki.js';
+import { setupRooms } from './rooms.js';
+import { setupStory, runStory, setPrison } from './story.js';
+const { G } = C;
+let mm; const data = d => new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(1962, 7, d)).replace(' r.', '');
+function drawMap(x, w, h, cx, cz, k, rot, big) {
+  x.save(); x.fillStyle = '#121211'; x.fillRect(0, 0, w, h); x.translate(w / 2, h / 2); x.rotate(rot); x.scale(k, k); x.translate(-(cx - W.X0), -(cz - W.Z0)); x.drawImage(W.mapCv, 0, 0);
+  const dot = (a, b, c, r = 5) => { x.fillStyle = c; x.beginPath(); x.arc(a - W.X0, b - W.Z0, r / k, 0, 7); x.fill(); };
+  for (const q of G.spots) if (q.icon && (!q.when || q.when())) { x.save(); x.translate(q.x - W.X0, q.z - W.Z0); x.rotate(-rot); x.scale(1 / k, 1 / k); x.fillStyle = q.ic || '#e9b44c'; x.beginPath(); x.arc(0, 0, big ? 11 : 13, 0, 7); x.fill(); x.fillStyle = '#111'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.icon, 0, 1); if (big) { x.textAlign = 'left'; x.font = '13px "Courier Prime",monospace'; x.lineWidth = 3; x.strokeStyle = '#121211'; x.strokeText(q.name || '', 15, 1); x.fillStyle = '#ece4d2'; x.fillText(q.name || '', 15, 1); } x.restore(); }
+  for (const a of G.actors) if (!a.down && (a.kind === 'mo' || a.kind === 'guard') && (big ? G.reveal > G.time : Math.hypot(a.x - G.p.x, a.z - G.p.z) < 70)) { x.save(); x.translate(a.x - W.X0, a.z - W.Z0); x.rotate(-a.yaw); x.fillStyle = a.bribed ? '#6b9a5a44' : a.al > .5 || a.hostile ? '#ff4a3a66' : '#7fb0ff44'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 18, Math.PI / 2 - .9, Math.PI / 2 + .9); x.fill(); x.restore(); dot(a.x, a.z, a.bribed ? '#8fd06a' : '#7fb0ff', 6); }
+  for (const c of G.cars) if (c.ai === 'chase') dot(c.x, c.z, '#4a80ff', 8); for (const a of G.actors) if (a.kind === 'gang' && a.hostile) dot(a.x, a.z, '#e9b44c', 5);
+  for (const q of G.oczy || []) if (big ? q.met || !q.far : !q.far) { dot(q.x, q.z, '#0b0b0c', q.r + 2); dot(q.x, q.z, q.c, q.r); if (big && q.n) { x.save(); x.translate(q.x - W.X0, q.z - W.Z0); x.rotate(-rot); x.scale(1 / k, 1 / k); x.fillStyle = q.c; x.font = '12px "Courier Prime",monospace'; x.textAlign = 'left'; x.fillText(q.n, 9, 4); x.restore(); } }
+  const mk = [...(G.story?.mk || []).map(m => [m, '#ff3b2f']), ...(G.job?.mk || []).map(m => [m, '#e9b44c'])]; for (const [m, c] of mk) { let a = m.x, b = m.z; if (!big) { const R = w / 2 / k - 14 / k, d = Math.hypot(a - cx, b - cz); if (d > R) { a = cx + (a - cx) * R / d; b = cz + (b - cz) * R / d; } } dot(a, b, '#0b0b0c', 12); dot(a, b, c, 9); }
+  x.save(); x.translate(cx * (big ? 0 : 1) + (big ? G.p.x : 0) - W.X0, (big ? G.p.z : cz) - W.Z0); x.rotate(-(G.p.car ? G.p.car.yaw : G.p.yaw)); x.scale(1 / k, 1 / k); x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 15); x.lineTo(9, -9); x.lineTo(0, -4); x.lineTo(-9, -9); x.closePath(); x.fill(); x.stroke(); x.restore(); x.restore();
+}
+G.hud = () => {
+  const p = G.p; $('#hud').classList.toggle('off', !G.on || ui.open > 0 || !!G.cine); $('#menu').hidden = !G.on || !!G.photo; if (!G.on) return;
+  const o = $('#obj'); const t = [G.story?.obj, G.job?.obj, G.story?.title || '']; if (o._ !== t.join()) { o._ = t.join(); o.innerHTML = ''; if (t[0]) { const b = document.createElement('b'); b.textContent = t[2]; const q = document.createElement('p'); q.textContent = t[0]; o.append(b, q); } if (t[1]) { const q = document.createElement('p'); q.className = 'job'; q.textContent = t[1]; o.append(q); } }
+  const st = $('#stars'); st.innerHTML = G.stars ? '★'.repeat(G.stars) + '<i>' + '★'.repeat(5 - G.stars) + '</i>' : ''; st.classList.toggle('bl', G.stars > 0 && G.time - G.seen > 3); $('#cash').textContent = Math.floor(C.s.money).toLocaleString('pl-PL') + ' zł'; $('#clock').textContent = `${String(C.s.t / 60 | 0).padStart(2, '0')}:${String(C.s.t % 60 | 0).padStart(2, '0')}, ${data(C.s.day)}`;
+  $('#hp').style.width = Math.max(0, p.hp) + '%'; const zy = C.s.zyc; if (zy) for (const k of ['glod', 'sen']) { const q = $('#' + k); q.style.width = zy[k] + '%'; q.style.background = zy[k] < 20 ? '#c8281e' : ''; } $('#vis').style.width = p.vis * 100 + '%'; $('#eye').textContent = p.cr ? (p.vis < .3 ? 'Ukryty w cieniu' : 'Skradasz się') : p.vis < .3 ? 'W cieniu' : 'Widoczny'; $('#speed').textContent = p.car ? Math.abs(p.car.v * 3.6 | 0) + ' km/h' + (p.car.pal !== undefined ? `, bak ${Math.ceil(p.car.pal)}%` : '') : '';
+  const c = C.candidates()[0], pr = $('#prompt'); const tx = G.photo ? '' : c ? c.label : ''; if (pr._ !== tx) { pr._ = tx; pr.innerHTML = tx ? '<b>E</b>' : ''; pr.append(tx); }
+  const x = mm.getContext('2d'); drawMap(x, 352, 352, p.x, p.z, p.car ? 1.5 : 2.3, 0, false);
+};
+C.KEYS.KeyM = () => {
+  const o = modal('<button class="x">Zamknij</button><h2>Wołów</h2><canvas width="1240" height="780" style="width:100%;touch-action:none;display:block;background:#121211;cursor:grab"></canvas><p style="margin:8px 0 0">Przeciągnij, żeby przesunąć; kółkiem przybliżysz.</p>'); const c = o.s.querySelector('canvas'), x = c.getContext('2d'); let k = 1.1, cx = G.p.indoor ? 400 : G.p.x, cz = G.p.indoor ? 0 : G.p.z, d = null; const r = () => drawMap(x, 1240, 780, cx, cz, k, 0, true); r();
+  c.onpointerdown = e => { d = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }; c.onpointerup = () => d = null; c.onpointermove = e => { if (!d) return; const f = 1240 / c.clientWidth / k; cx -= (e.clientX - d[0]) * f; cz -= (e.clientY - d[1]) * f; d = [e.clientX, e.clientY]; r(); }; c.onwheel = e => { e.preventDefault(); k = C.clamp(k * (e.deltaY < 0 ? 1.18 : .85), .5, 4); r(); };
+};
+C.KEYS.KeyI = () => openInv(); C.KEYS.Escape = () => G.photo ? C.KEYS.KeyC() : openMenu(); C.KEYS.KeyR = () => { if (G.focus > 10) G.slowOn = G.slowOn ? 0 : 1; };
+async function boot() {
+  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); W.build.finishLight();
+  const d = W.places.dworzec.door; const had = C.load(); C.spawnPlayer(d.x, d.z); if (had && C.s.pos) C.tele(...C.s.pos); C.input();
+  let a = 0; const orbit = (cam, dt) => { a += dt * .035; const r = W.places.ratusz.door, q = Math.sin(a) * .5; cam.position.set(r.x + r.nx * 24 + r.nz * (q * 26 + 6), 2.4 + q, r.z + r.nz * 24 - r.nx * (q * 26 + 6)); cam.lookAt(r.x - r.nz * 9, 8.5, r.z + r.nx * 9); }; G.cine = orbit; if (new URLSearchParams(location.search).get('q')) { C.quality(+new URLSearchParams(location.search).get('q')); G.autoQ = 0; } C.startLoop();
+  const play = $('#play'), ng = $('#newg'); const go = async nw => { Snd.start(); if (nw && !G.keep) { C.reset(); C.dress('plaszcz'); C.tele(d.x, d.z); } $('#title').remove(); G.cine = null; G.on = true; G.p.hp = C.s.hp || 100; window.claude?.hot?.snapshot?.(() => ({ s: C.s, on: 1 })); runStory(); }; play.textContent = had && C.s.m + (C.s.fl.started ? 1 : 0) > 0 ? 'Graj dalej' : 'Graj'; play.disabled = false; play.onclick = () => go(!had); if (had) { ng.hidden = false; ng.onclick = () => go(true); }
+  const hot = h => { if (h?.on && h.s) { C.setS(h.s); C.dress(C.s.look); if (C.s.pos) C.tele(...C.s.pos); play.textContent = 'Graj dalej'; play.onclick = () => go(false); } }; window.claude?.hot?.ready ? window.claude.hot.ready(hot) : hot(window.claude?.hot?.data);
+  setInterval(() => { if (G.on && !G.p.indoor) { C.s.pos = [G.p.x, G.p.z]; C.save(); } }, 5000); G.ready = true; pwa();
+}
+window.__g = { G, C, W, THREE, ui }; boot().catch(e => { console.error(e); const b = $('#play'); if (b) b.textContent = 'Nie udało się uruchomić 3D (WebGL)'; });

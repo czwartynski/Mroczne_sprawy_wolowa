@@ -1,0 +1,32 @@
+# Sekrety Wołowa
+
+Gra 3D noir w przeglądarce. Wołów, rok 1962: prawdziwy plan ulic, zmyślona fabuła, w tle prawdziwy napad na bank.
+
+16 rozdziałów, siedem sposobów na bank, trzy drogi z więzienia i sześć zakończeń. Do tego prace, karty, bójki, wątki poboczne i kronika miasta.
+
+## Uruchomienie na GitHub Pages
+
+1. W repozytorium wejdź w **Settings → Pages**.
+2. W **Source** wybierz **Deploy from a branch**, gałąź **main**, folder **/ (root)** i zapisz.
+3. Po chwili gra działa pod adresem `https://<konto>.github.io/<nazwa-repo>/`. W menu przeglądarki albo w grze (Menu → Zapis) można ją zainstalować jako aplikację.
+
+## Własny serwer
+
+Wgraj pliki gry, bez `narzedzia/` i `.claude/`. Ścieżki są względne, więc podfolder też działa. Instalacja i gra bez sieci wymagają HTTPS. Otwarcie `index.html` prosto z dysku nie zadziała, bo przeglądarka blokuje moduły.
+
+## Zapis gry
+
+Gra zapisuje się sama w przeglądarce. W Menu → Zapis są trzy dodatkowe miejsca i kod do przeniesienia postępu na inne urządzenie. Wyczyszczenie danych strony usuwa zapisy.
+
+## Zmiany w grze
+
+Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/` i wpisze nową wersję do `sw.js`. Bez tego gracze z zainstalowaną grą zobaczą starą wersję.
+
+## Źródła i licencje
+
+- Mapa: Overture Maps, © autorzy OpenStreetMap (ODbL). Wysokości i wygląd budynków są przybliżone, układ ulic współczesny.
+- three.js (MIT), czcionki Anton i Courier Prime (SIL OFL 1.1), postacie z MakeHuman (CC0).
+- Głosy: syntezator Piper, polskie modele darkman, gosia i mc_speech. Zostały dostrojone z modelu lessac, którego dane mają ograniczenia licencyjne; przed użyciem komercyjnym trzeba to sprawdzić albo wymienić głosy.
+- Fakty w Kronice: głównie hasło [Wołów w Wikipedii](https://pl.wikipedia.org/wiki/Wołów), częściowo bez przypisów.
+
+Świadome odstępstwa: kartek na żywność w 1962 roku nie było, a browar, postacie i zdarzenia poza opisami w Kronice i wycinkach są zmyślone.

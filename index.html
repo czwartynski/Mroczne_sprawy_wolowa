@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Sekrety Wołowa</title>
+<meta name="claude:search" content="Gra 3D noir z otwartym światem w przeglądarce, na prawdziwym planie ulic Wołowa. Rok 1962: gracz zbiera ekipę, zarabia, je i śpi, zdobywa zaufanie mieszkańców i napada na bank na jeden z siedmiu sposobów. Walka, ucieczki, karty, więzienie, fakty z historii miasta. Deszcz, latarnie, komiksowe plansze; klimat podobny do Mafii i Maxa Payne'a. Gangster open world, point and click, heist game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="theme-color" content="#0b0b0c"><link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="c"></canvas><div id="hurt"></div>
+<div id="hud" class="off"><div id="obj"></div><div id="stat"><div id="stars"></div><div id="cash"></div><div id="clock"></div></div><canvas id="mm" width="352" height="352"></canvas><div id="bars"><span>Zdrowie</span><div class="bar"><i id="hp"></i></div><span>Sytość</span><div class="bar l"><i id="glod"></i></div><span>Sen</span><div class="bar l"><i id="sen"></i></div><span id="eye">Cień</span><div class="bar l"><i id="vis"></i></div></div><div id="speed"></div><div id="prompt"></div><div id="toast"></div></div>
+<div id="vf"><p></p></div>
+<nav id="menu" hidden><button data-k="KeyI">Ekwipunek<i> (I)</i></button><button data-k="KeyM">Mapa<i> (M)</i></button><button data-k="KeyC">Aparat<i> (C)</i></button><button data-k="KeyT">Bohater<i> (T)</i></button><button data-k="Escape">Menu<i> (Esc)</i></button></nav>
+<div id="touch"><button data-k="KeyE">Akcja</button><button data-k="KeyF">Cios</button><button data-k="KeyV">Strzał</button><button data-k="ControlLeft">Skradaj</button><button data-h="ShiftLeft">Biegnij</button></div>
+<div id="dlg" role="dialog"><canvas width="300" height="380"></canvas><div class="b"></div></div>
+<div id="fade"></div><div id="comic"></div><div id="ui"></div>
+<div id="title"><h1>Sekrety <br>Wołowa</h1><p>Sierpień 1962. W skarbcu przy placu Sobieskiego leży dwanaście i pół miliona. Ty wysiadasz z ostatniego pociągu z pustymi kieszeniami.</p><div class="row"><button id="play" disabled>Buduję miasto…</button><button id="newg" hidden>Od nowa</button></div><p style="font-size:14px;opacity:.8">Fabuła i postacie są zmyślone, tłem jest prawdziwy napad z 1962 r. Plan miasta: Overture Maps, © autorzy OpenStreetMap.</p></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>
