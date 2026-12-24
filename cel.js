@@ -12,7 +12,7 @@ export function ustaw(c, cicho) { cel = c; T = 0; droga = []; gdzie = null; cons
 export const wybrany = () => cel;
 G.cel = { ustaw, wybrany, pkt, droga: () => droga };
 export const doWatku = () => ustaw({ n: 'główny wątek', stale: 1, ruch: () => G.glowny() });
-export const doZlecenia = () => ustaw({ n: 'zlecenie', ruch: () => G.job?.mk[0] || null });
+export const doZlecenia = cicho => ustaw({ n: 'zlecenie', get stale() { return !!G.job; }, ruch: () => G.job?.mk[0] || null }, cicho);
 /* punkt z mapy: przyciągnij do ikony, jeśli palec trafił obok niej */
 export function zMapy(x, z, r) { let b = null, d = r; const g = G.glowny(); if (g && Math.hypot(g.x - x, g.z - z) < r) return doWatku(); const j = G.job?.mk[0]; if (j && Math.hypot(j.x - x, j.z - z) < r) return doZlecenia(); for (const q of G.spots) if (q.icon && q.x < 1340 && (!q.when || q.when())) { const e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; b = q; } } if (b) return ustaw({ x: b.x, z: b.z, n: b.name || 'wybrane miejsce' }); const [a, c] = W.nearFree(clamp(x, W.X0 + 5, W.X0 + W.GW - 5), clamp(z, W.Z0 + 5, W.Z0 + W.GH - 5)); ustaw({ x: a, z: c, n: ulicaPrzy(a, c, 40) || 'zaznaczony punkt' }); }
 function licz(p, t) {

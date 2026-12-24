@@ -52,3 +52,5 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 - **Tryb foto** (P) z albumem i **gazeta na koniec**, która zależy od tego, komu pomogłeś.
 
 **Mapa (M):** kliknij albo dotknij miejsca, a gra poprowadzi do niego po ulicach. Czerwona kropka to zawsze główny wątek. Zgubiony towarzysz czeka, aż po niego wrócisz, także po areszcie.
+
+**Zlecenia (J):** w karetce, radiowozie i straży przyjmij zgłoszenie z radia, w taksówce weź pasażera na postoju, w dostawczym i autobusie albo w stroju roboczym po prostu przyjmij pracę. **K** włącza koguta.

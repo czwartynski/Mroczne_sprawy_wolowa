@@ -61,3 +61,8 @@ body:has(#dlg.on) #menu{display:none}
 .zgalka #cel{bottom:292px}@media(max-height:560px){.zgalka #cel{bottom:200px}}
 @media(max-height:560px){.sheet p:has(+ .mapb){display:none}}
 #cel b{display:block;color:#ece4d2;font-weight:400}
+#zlec{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);pointer-events:auto;background:#7a1c14e6;color:#f6eeda;border:0;font:inherit;padding:8px 14px;cursor:pointer;max-width:92vw}#zlec[hidden]{display:none}#zlec i{font-style:normal;background:#f6eeda;color:#14110c;padding:0 7px;margin-right:4px}
+@media(pointer:coarse){#zlec{left:136px;bottom:12px;transform:none;min-height:44px;font-size:14px;max-width:calc(100vw - 500px);text-align:left}#zlec i{display:none}.wauto #menu{grid-template-columns:auto auto auto}.wauto #menu button{padding:4px 7px;font-size:12px}.zgalka #zlec{left:250px}}@media(pointer:coarse) and (max-width:600px){#zlec,.zgalka #zlec{left:12px;bottom:326px;max-width:64vw}}
+.kogb{display:none!important}.zkog #menu .kogb{display:block!important}
+#zlec.nad{animation:nad 1s steps(2) infinite}@keyframes nad{50%{background:#b8291ce6}}@media(prefers-reduced-motion:reduce){#zlec.nad{animation:none}}
+@media(pointer:coarse) and (max-width:600px){.wauto #toast{top:232px}}

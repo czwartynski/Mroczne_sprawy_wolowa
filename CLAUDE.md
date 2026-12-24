@@ -78,3 +78,10 @@ Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowied
 - `f.prowadz(aktor, 'Stacha')` zamiast `aktor.leader = G.p`: zgubiony (ponad 38 m przez 3 s) czeka, a cel misji to „Odnajdź…”. Areszt i szpital nie kasują wtedy misji (wyjątek: trzeci parametr `lup` i misje z `G.zone`). Po odprowadzeniu `f.esk = null`.
 - Testy: `nawig`, `zgubiony`.
 - ulice.js: nazwy ulic z `W.roads[].name` (skracane w `skrot`), `rysujNazwy` na mapach, `ulicaPrzy(x,z)` = ulica pod nogami w #cel.
+
+## Służby (dyzur.js, centrala.js, straz.js, kogut.js)
+- J (`przyjmij`): zlecenie wg auta (`AUTA`) albo stroju (`STROJ`); przy zajętym `G.job` pyta o rezygnację. Przycisk `#zlec` robi to samo na dotyk.
+- Karetka, radiowóz, straż: zgłoszenia nadaje `radio()` z centrala.js; tablice RKAR/RMIL/RSTR mają tę samą kolejność co CHO/INT/POZ. Taksówka: tylko `POSTOJE`.
+- kogut.js: klosz i obrotowe lustro dla mo, sanit, straz; świeci przy `c.siren` albo `c.blysk` (bez dźwięku). K włącza.
+- straz.js: typ auta `straz` w pojazdy.js; ogniska `{x,z,h}` gasną, gdy gracz stoi do 8 m, a wóz do 42 m. Wóz i karetka czekają pod remizą i szpitalem.
+- Testy: `dyzur`, `stroj`.

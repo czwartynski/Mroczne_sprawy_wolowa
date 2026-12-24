@@ -31,6 +31,10 @@ import { setupRuch } from './ruch.js';
 import { setupKamery } from './kamery.js';
 import { setupCel, rysujDroge, zMapy, doWatku, doZlecenia, ustaw, wybrany } from './cel.js';
 import { rysujNazwy } from './ulice.js';
+import { setupKogut } from './kogut.js';
+import { setupStraz } from './straz.js';
+import { setupCentrala } from './centrala.js';
+import { setupDyzur } from './dyzur.js';
 import { setupFoto } from './foto.js';
 import { setupDzwieki } from './dzwieki.js';
 import { setupDrobne } from './drobne.js';
@@ -67,7 +71,7 @@ C.KEYS.KeyM = () => {
 };
 C.KEYS.KeyI = () => openInv(); C.KEYS.Escape = () => G.foto ? G.trybFoto() : G.photo ? C.KEYS.KeyC() : openMenu(); C.KEYS.KeyR = () => { if (G.focus > 10) G.slowOn = G.slowOn ? 0 : 1; };
 async function boot() {
-  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); wybierzMeline(); wybierzRemize(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); setupSwiat(); G.ustawienia = ustawienia; setupMelina(); setupAkcje(M); G.taksowka = taksowka; setupDrobne(); setupWspin(); G.wspin = wspin; setupGraty(); G.karta = karta; setupSasiedzi(); setupGodzina(); setupWesele(); setupRuch(); setupFoto(); setupKamery(); setupCel(); setupDzwieki(); W.build.finishLight();
+  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); wybierzMeline(); wybierzRemize(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); setupSwiat(); G.ustawienia = ustawienia; setupMelina(); setupAkcje(M); G.taksowka = taksowka; setupDrobne(); setupWspin(); G.wspin = wspin; setupGraty(); G.karta = karta; setupSasiedzi(); setupGodzina(); setupWesele(); setupRuch(); setupFoto(); setupKamery(); setupCel(); setupCentrala(); setupDyzur(); setupKogut(); setupStraz(); setupDzwieki(); W.build.finishLight();
   const d = W.places.dworzec.door; const had = C.load(); wyborTrud(); C.spawnPlayer(d.x, d.z); if (had && C.s.pos) C.tele(...C.s.pos); C.input();
   let a = 0; const orbit = (cam, dt) => { a += dt * .035; const r = W.places.ratusz.door, q = Math.sin(a) * .5; cam.position.set(r.x + r.nx * 24 + r.nz * (q * 26 + 6), 2.4 + q, r.z + r.nz * 24 - r.nx * (q * 26 + 6)); cam.lookAt(r.x - r.nz * 9, 8.5, r.z + r.nx * 9); }; G.cine = orbit; if (new URLSearchParams(location.search).get('q')) { C.quality(+new URLSearchParams(location.search).get('q')); G.autoQ = 0; } C.startLoop();
   const play = $('#play'), ng = $('#newg'); const go = async nw => { Snd.start(); if (nw && !G.keep) { C.reset(); C.dress('plaszcz'); C.tele(d.x, d.z); } $('#title').remove(); G.cine = null; G.on = true; G.p.hp = C.s.hp || 100; window.claude?.hot?.snapshot?.(() => ({ s: C.s, on: 1 })); runStory(); }; play.textContent = had && C.s.m + (C.s.fl.started ? 1 : 0) > 0 ? 'Graj dalej' : 'Graj'; play.disabled = false; play.onclick = () => go(!had); if (had) { ng.hidden = false; ng.onclick = () => go(true); }

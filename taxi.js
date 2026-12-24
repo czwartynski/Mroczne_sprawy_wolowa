@@ -6,6 +6,7 @@ import { S } from './audio.js';
 import { PL, job, inH, roadNear, npc } from './city.js';
 import { drzwi } from './ulica.js';
 import { serce } from './akcje.js';
+import { postoj } from './centrala.js';
 const { G, pickR, clamp, dist, lvl, xp, cash, give, rnd } = C, s = () => C.s;
 /* nazwa, zagajenie, w trakcie, gdy dobrze, gdy źle, odpowiedzi, dobra odpowiedź, rodzaj, wygląd */
 const PAS = [
@@ -19,12 +20,12 @@ const PAS = [
   ['Organista Miech', 'Pod kościół, a jeśli można, w rytmie na trzy czwarte.', 'Pan słyszy ten silnik? To jest czyste es. No, prawie czyste.', 'Pięknie, z wyczuciem. Na zakrętach słychać było amen.', 'Gdybym tak grał, jak pan jeździ, wierni by wyszli.', ['Na zakrętach daje w fis', 'To jest panewka'], 0, 'ostroznie', { coat: '#1a1a1c', hat: 'none', hair: '#8a8478', age: .7, fat: .9 }],
 ];
 const ok_ = c => c && !c.dead && c.hp > 0; let kol = [];
-export async function taksowka() {
+export async function taksowka(auto, gdzie) {
   await job(async f => {
-    const st0 = inH(22, 5) ? 1.5 : inH(6, 9) || inH(14, 18) ? 1.2 : 1; let car = G.cars.find(c => c.type === 'taxi' && c.owned && dist(c, PL.taxi) < 28 && ok_(c)), swoje = !!car; if (!car) { const [x, y] = roadNear(PL.taxi.x, PL.taxi.z); car = new C.Car('taxi', x[0], x[1], y, { keep: 1, owned: 1, parked: 1 }); } const k0 = car.keep; car.keep = 1; f.clean.push(() => { car.keep = swoje ? k0 : 0; }); toast(st0 > 1.3 ? 'Nocna taryfa: stawka razy półtora' : st0 > 1 ? 'Godziny szczytu: klienci płacą lepiej' : 'Zwykła zmiana. Wozisz, dopóki chcesz'); f.goal('Wsiądź do taksówki', car); await f.until(() => G.p.car === car);
+    const st0 = inH(22, 5) ? 1.5 : inH(6, 9) || inH(14, 18) ? 1.2 : 1; let car = auto?.type === 'taxi' ? auto : G.cars.find(c => c.type === 'taxi' && c.owned && dist(c, gdzie || PL.taxi) < 28 && ok_(c)), swoje = !!car; if (!car) { const [x, y] = roadNear((gdzie || PL.taxi).x, (gdzie || PL.taxi).z); car = new C.Car('taxi', x[0], x[1], y, { keep: 1, owned: 1, parked: 1 }); } const k0 = car.keep; car.keep = 1; f.clean.push(() => { car.keep = swoje ? k0 : 0; }); toast(st0 > 1.3 ? 'Nocna taryfa: stawka razy półtora' : st0 > 1 ? 'Godziny szczytu: klienci płacą lepiej' : 'Zwykła zmiana. Wozisz, dopóki chcesz'); f.goal('Wsiądź do taksówki', car); await f.until(() => G.p.car === car);
     const inn = () => { if (!ok_(car)) { f.why = `Taksówka rozbita. Zostaje to, co zarobione`; throw 'fail'; } return G.p.car === car; }, stoi = d => inn() && dist(car, d) < 12 && Math.abs(car.v) < 1.6; let n = 0, suma = 0;
     for (; ;) {
-      if (!kol.length) kol = G.taxiKol?.slice() || PAS.map((_, i) => i).sort(() => Math.random() - .5); const P = PAS[kol.pop()], [im, hi, sr, dob, zle, odp, dobra, typ, o] = P, d = drzwi(G.p, 90, 330), a = npc(o, d.x, d.z, im, { friend: 1 }); f.clean.push(() => a.kill()); f.mk = [d]; await f.until(() => { inn(); f.obj = car.zgas ? 'Zgaszony kogut, nikt nie macha. Zapal go (L)' : `Podjedź po klienta: ${im}`; return stoi(d) && !car.zgas; }); S.click();
+      if (!kol.length) kol = G.taxiKol?.slice() || PAS.map((_, i) => i).sort(() => Math.random() - .5); const P = PAS[kol.pop()], [im, hi, sr, dob, zle, odp, dobra, typ, o] = P, P0 = postoj(G.p, 1e9), d = { x: P0.x, z: P0.z }, a = npc(o, d.x - Math.cos(P0.y) * 3.6, d.z + Math.sin(P0.y) * 3.6, im, { friend: 1 }); f.clean.push(() => a.kill()); f.mk = [d]; await f.until(() => { inn(); f.obj = car.zgas ? 'Zgaszony kogut, nikt nie macha. Zapal go (K)' : `${P0.n}: czeka ${im}`; return stoi(d) && !car.zgas; }); S.click();
       const w = await ask(im, hi, [{ t: 'Wsiadać, jedziemy' }, { t: 'Zajęte, następny proszę' }, { t: 'Kończę zmianę', s: suma ? `zarobione ${suma} zł` : '' }], a); if (w === 2) { a.kill(); break; } a.kill(); if (w === 1) continue;
       let cel = typ === 'szybko' ? W.places.dworzec.door : im === 'Organista Miech' ? W.places.wawrzyniec.door : drzwi(d, 230, 620); if (dist(cel, d) < 150) cel = drzwi(d, 230, 620); let D = dist(cel, d), T = D / (typ === 'szybko' ? 9 : 6) + 35, humor = 0, hp = car.hp, traf = 0, pol = 0, post = 0, t0 = G.time, zg = 0; T *= G.trud?.('czas') || 1;
       if (typ === 'sledz') {

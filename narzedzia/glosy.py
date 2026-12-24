@@ -11,7 +11,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 GRA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WYJ = os.path.join(GRA, 'glosy')
 MODELE = os.environ.get('GLOSY_MODELE', 'tts')
-PLIKI = ['story.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js']
+PLIKI = ['story.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'dyzur.js', 'straz.js', 'centrala.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js']
 NA_PACZKE = 60
 HZ = 22050
 
@@ -41,7 +41,7 @@ OBSADA = {
     'Klawisz Nogaj': 'milicjant', 'Dyżurny': 'milicjant', 'Dziadek Hipolit': 'sedzia', 'Hrabia Łom': 'boss', 'Grubszy': 'boss',
     'Bufetowa': 'matka', 'Pani Danka': 'kobieta', 'Pani Danka od kolejek': 'kobieta', 'Pani Marcjanna': 'matka', 'Pani Aniela, detektyw': 'matka',
     'Krawcowa Pelagia': 'sowa', 'Naczelnik Wrzos': 'sowa', 'Kasjerka': 'irena', 'Szewc Kopytko': 'lampa', 'Kasjer Mucha': 'teofil',
-    'Spiker radiowy': 'radio', 'Radio milicyjne': 'milicjant', 'Milicjant z lizakiem': 'milicjant', 'Dama Pik': 'sowa', 'Baron z Zamkowej': 'kapitan', 'Kowal Wiesiek': 'boss',
+    'Spiker radiowy': 'radio', 'Radio pogotowia': 'irena', 'Radio straży': 'boss', 'Siostra dyżurna': 'sowa', 'Magazynier': 'boss', 'Bagażowy': 'lampa', 'Adresat': 'sedzia', 'Kierownik': 'radny', 'Radio milicyjne': 'milicjant', 'Milicjant z lizakiem': 'milicjant', 'Dama Pik': 'sowa', 'Baron z Zamkowej': 'kapitan', 'Kowal Wiesiek': 'boss',
     'Ekipa': 'narrator', 'Wagon pocztowy': 'narrator', 'Ogłoszenie na drzwiach': 'narrator', 'Własne łóżko': 'narrator', 'Garaż': 'narrator', 'Paragraf': 'narrator', 'Bezpański pies': 'narrator',
     'Pani z jajkami': 'matka', 'Pan do pociągu': 'teofil', 'Pan po weselu': 'boss', 'Zdradzona pani': 'halina', 'Człowiek z workiem': 'cwaniak', 'Pan w szarym płaszczu': 'kapitan', 'Dziewczyna z walizką': 'irena', 'Organista Miech': 'sedzia',
     'Dozorca Maliniak': 'lampa', 'Pani Rozalia': 'matka', 'Pastor Heyer': 'sedzia', 'Ksiądz Walenty': 'radny', 'Młody Iskra': 'cwaniak', 'Leon Gwiazdowski': 'teofil',
