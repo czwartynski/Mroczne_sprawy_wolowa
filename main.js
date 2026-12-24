@@ -30,6 +30,7 @@ import { setupWesele } from './wesele.js';
 import { setupRuch } from './ruch.js';
 import { setupKamery } from './kamery.js';
 import { setupCel, rysujDroge, zMapy, doWatku, doZlecenia, ustaw, wybrany } from './cel.js';
+import { rysujNazwy } from './ulice.js';
 import { setupFoto } from './foto.js';
 import { setupDzwieki } from './dzwieki.js';
 import { setupDrobne } from './drobne.js';
@@ -42,7 +43,7 @@ function drawMap(x, w, h, cx, cz, k, rot, big) {
   x.save(); x.fillStyle = '#121211'; x.fillRect(0, 0, w, h); x.translate(w / 2, h / 2); x.rotate(rot); x.scale(k, k); x.translate(-(cx - W.X0), -(cz - W.Z0)); x.drawImage(W.mapCv, 0, 0);
   const dot = (a, b, c, r = 5) => { x.fillStyle = c; x.beginPath(); x.arc(a - W.X0, b - W.Z0, r / k, 0, 7); x.fill(); };
   if (big) for (const q of G.strefy?.() || []) { x.fillStyle = q.c + '26'; x.strokeStyle = q.c; x.lineWidth = 2 / k; x.beginPath(); x.arc(q.x - W.X0, q.z - W.Z0, q.r, 0, 7); x.fill(); x.stroke(); x.save(); x.translate(q.x - W.X0, q.z - W.Z0 - q.r); x.rotate(-rot); x.scale(1 / k, 1 / k); x.fillStyle = q.c; x.font = 'bold 13px "Courier Prime",monospace'; x.textAlign = 'center'; x.fillText(q.n, 0, -5); x.restore(); }
-  rysujDroge(x, k, big);
+  rysujDroge(x, k, big); { const c = x.canvas, sk = c.width / (c.clientWidth || c.width); if (big || sk < 2.2) rysujNazwy(x, k, Math.round((big ? 12 : 11) * sk), cx, cz, w, h); }
   for (const q of G.spots) if (q.icon && (!q.when || q.when())) { x.save(); x.translate(q.x - W.X0, q.z - W.Z0); x.rotate(-rot); x.scale(1 / k, 1 / k); x.fillStyle = q.ic || '#e9b44c'; x.beginPath(); x.arc(0, 0, big ? 11 : 13, 0, 7); x.fill(); x.fillStyle = '#111'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.icon, 0, 1); if (big) { x.textAlign = 'left'; x.font = '13px "Courier Prime",monospace'; x.lineWidth = 3; x.strokeStyle = '#121211'; x.strokeText(q.name || '', 15, 1); x.fillStyle = '#ece4d2'; x.fillText(q.name || '', 15, 1); } x.restore(); }
   for (const a of G.actors) if (!a.down && (a.kind === 'mo' || a.kind === 'guard') && (big ? G.reveal > G.time : Math.hypot(a.x - G.p.x, a.z - G.p.z) < 70)) { x.save(); x.translate(a.x - W.X0, a.z - W.Z0); x.rotate(-a.yaw); x.fillStyle = a.bribed ? '#6b9a5a44' : a.al > .5 || a.hostile ? '#ff4a3a66' : '#7fb0ff44'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 18, Math.PI / 2 - .9, Math.PI / 2 + .9); x.fill(); x.restore(); dot(a.x, a.z, a.bribed ? '#8fd06a' : '#7fb0ff', 6); }
   for (const c of G.cars) if (c.ai === 'chase') dot(c.x, c.z, '#4a80ff', 8); for (const a of G.actors) if (a.kind === 'gang' && a.hostile) dot(a.x, a.z, '#e9b44c', 5);

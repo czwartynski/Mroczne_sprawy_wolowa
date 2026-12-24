@@ -60,3 +60,4 @@ body:has(#dlg.on) #menu{display:none}
 @media(pointer:coarse){#cel{left:12px;bottom:200px;font-size:13px}.mapb .op{min-height:44px}}@media(pointer:coarse) and (max-width:600px){#cel{bottom:282px}}
 .zgalka #cel{bottom:292px}@media(max-height:560px){.zgalka #cel{bottom:200px}}
 @media(max-height:560px){.sheet p:has(+ .mapb){display:none}}
+#cel b{display:block;color:#ece4d2;font-weight:400}

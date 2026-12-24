@@ -77,3 +77,4 @@ Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowied
 - `ustaw({x,z,n})`, `doWatku()`, `doZlecenia()`, `zMapy(x,z,r)`: droga po ulicach (niebieska na mapach, strzałki na jezdni, napis #cel). `G.glowny()` = czerwona kropka: znacznik misji, inaczej `f.nast`, ostatni znacznik albo „Wróć do fabuły”.
 - `f.prowadz(aktor, 'Stacha')` zamiast `aktor.leader = G.p`: zgubiony (ponad 38 m przez 3 s) czeka, a cel misji to „Odnajdź…”. Areszt i szpital nie kasują wtedy misji (wyjątek: trzeci parametr `lup` i misje z `G.zone`). Po odprowadzeniu `f.esk = null`.
 - Testy: `nawig`, `zgubiony`.
+- ulice.js: nazwy ulic z `W.roads[].name` (skracane w `skrot`), `rysujNazwy` na mapach, `ulicaPrzy(x,z)` = ulica pod nogami w #cel.
