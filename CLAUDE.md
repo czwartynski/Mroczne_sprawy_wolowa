@@ -21,6 +21,9 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | tlum.js | hałas `G.halas`, krzyk, gapie, wielka bójka | balans |
 | akcja.js | broń, ZOMO, złodzieje, szabrownicy, bohaterowie `BOH` | balans |
 | auta.js | paliwo, kable, opony, uszkodzenia, warsztat | auta |
+| swiat.js | trudność `G.trud(k)`, samouczek, gazeta `zdarz(k)`, pory roku i ślady (`W.U.uSnow`), radio, `zlep` | swiat |
+| melina.js | melina `s.mel` (pokój `melina` w rooms.js), garaż, skrytka, ekipa, pies `s.pies`, Lidia `G.lidiaDalej` | melina |
+| akcje.js | pociąg, wyścigi, przemyt i `blokada`, dzielnice `s.dz`, kapitan `s.kap` | akcje |
 | wiezienie.js | odsiadka `G.odsiadka(dni)`, znajomości `s.znaj` | fabula |
 | watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta, skrzynka; `scena(kadry)` | misje-poboczne |
 | gry.js | minigry ręczne, karty, kubki, pojedynek | zagadki |
@@ -48,6 +51,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - `node narzedzia/bot.js 0 16` – przechodzi fabułę
 - `node narzedzia/bot.js 12 14 0 0 podkop` – skok wybranym sposobem (cicho, przekret, kupiony, protest, podkop, romans, ostro)
 - `node narzedzia/test_nowe.js protest` – pojedynczy moduł (nazwy w pliku)
+- `SZYBKO=1 node narzedzia/test_nowe.js pociag` – bez rysowania, kilka sekund; też: pociag2, wyscig (WOLNO=1: gracz stoi), przemyt, dzielnica, teczka, pulapka, pamiec, melina, pies, lidia2, samouczek, pora
 - `sh narzedzia/paczka.sh` składa `wydanie/`; `node narzedzia/test_pwa.js` sprawdza grę bez sieci
 - `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
 - `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu

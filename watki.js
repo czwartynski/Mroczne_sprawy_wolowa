@@ -23,7 +23,7 @@ const wok = (p, r, h, a, dr = 0) => [p.x + Math.cos(a) * (r + dr), h, p.z + Math
 
 /* ---------- protest: miasto zajmuje milicję, ty zajmujesz się magazynem ---------- */
 const HAS = ['„Kiełbasa tak, kolejki nie!”', '„Precz z suchą bułką!”', '„Oddajcie nam niedzielę!”', '„My chcemy cukru i trochę szacunku!”'];
-async function protest(a) {
+async function protest(a) { G.zdarz?.('protest');
   await job(async f => {
     if (await ask(a.name, 'W magazynie na tyłach Delikatesów leży szynka. Cała. Konserwowa. Dla kogo? No właśnie. Milicja pilnuje jej lepiej niż banku.', [{ t: 'To dajmy milicji inne zajęcie', s: 'wywołaj protest' }, 'Wolę salceson'], a)) fail(f, 'Szynka poczeka'); await C.comic([{ s: { p: [PL.mhd.door.x, PL.mhd.door.z], e: [PL.mhd.door.nx * 9, 1.6, PL.mhd.door.nz * 9 + 3], l: [0, 1.4, 0], a: [{ o: a.o, x: PL.mhd.door.nx * 3, z: PL.mhd.door.nz * 3 + 1, r: .4, pose: { talk: 1 } }] }, cap: 'Rewolucje zaczynają się od wielkich idei. Nasza zaczęła się od szynki.' }]);
     const P = [{ ...at(PL.mhd.door, 4, 3), n: 'kolejkę przed Delikatesami', q: 'Podobno od jutra nawet chleb na kartki. Na te kartki też będą kartki.' }, { ...at(PL.targ, -4, -4), n: 'targowisko', q: 'Słyszeliście? Marchew ma być reglamentowana według wzrostu.' }, { ...at(PL.browar.door, 3, 4), n: 'robotników pod browarem', q: 'Panowie, normę podnieśli, a piwo rozcieńczyli. Czy może odwrotnie.' }]; let sila = 0; if (etap('kibice') && has('piwo', 2) && await ask('Wrona', 'Huragan stoi za rogiem i już śpiewa. Zaprosić ich?', [{ t: 'Zaproś kibiców (2 piwa)', s: 'siła +5, ale może przyjechać ZOMO' }, 'Niech śpiewają gdzie indziej']) === 0) { give('piwo', -2); sila = 5; }
@@ -77,6 +77,7 @@ async function lidia(a) {
     if (r === 2) { w.lidia = 3; town(6); s().fl.lidia = 'kocha'; await ask(a.name, 'Nikt mnie nigdy nie odprowadził, nie pytając o pożyczkę. Dobranoc, Zenku.', ['Dobranoc, Lidio'], a); }
     return;
   }
+  if (await G.lidiaDalej?.(a)) return;
   await ask(a.name, { zna: 'Udaję, że cię nie znam. Dobrze mi idzie? Ćwiczyłam przed lustrem.', klucz: 'Zniknęło mi mydło. Dziwne, prawda? Nic więcej, samo mydło.', kocha: 'Jutro grają coś, na czym można płakać. Przyjdziesz?' }[s().fl.lidia] || 'Okienko nieczynne. Dla pana na zawsze.', ['Do zobaczenia'], a);
 }
 

@@ -4,6 +4,8 @@ Gra 3D noir w przeglądarce. Wołów, rok 1962: prawdziwy plan ulic, zmyślona f
 
 16 rozdziałów, siedem sposobów na bank, trzy drogi z więzienia i sześć zakończeń. Do tego prace, karty, bójki, wątki poboczne i kronika miasta.
 
+Poza fabułą: własna melina z garażem i warsztatem, napad na pociąg z wypłatą, nocne wyścigi, przemyt z blokadami na drogach, pięć dzielnic do przejęcia, kapitan Zaręba, który pamięta auta, pies Paragraf, dalszy ciąg z Lidią, gazeta z opisem wczorajszych wyczynów, radio w aucie (N) i cztery pory roku. Samouczek można wyłączyć, a trudność i porę roku zmienić w Menu → Ustawienia.
+
 ## Uruchomienie na GitHub Pages
 
 1. W repozytorium wejdź w **Settings → Pages**.

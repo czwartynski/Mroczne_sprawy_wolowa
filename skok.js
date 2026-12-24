@@ -54,7 +54,7 @@ const JAK = {
     await srodek(f); await ask('Kasjer Mucha', 'Sejf jest otwarty, bo o dwunastej liczymy. Panowie to mają wyczucie.', ['Mamy'], { o: { coat: '#4a4a44', hat: 'none', hair: '#3a3028', long: 0, age: .4 } }); await worki(f, T); xp('walka', 40); s().fl.widzieli = 1; return l;
   },
 };
-export async function skok(f, P) {
+export async function skok(f, P) { G.zdarz?.('bank');
   const d = W.places.bank.door; G.hold = 1; s().t = (SPOS[P.spos][1] || 12) * 60; f.clean.push(() => { G.noCops = 0; G.p.carry = 0; if (G.p.indoor) C.tele(...W.nearFree(d.x + d.nx * 4, d.z + d.nz * 4)); }); if (C.dist(G.p, d) < 45 || G.p.indoor) C.tele(...W.nearFree(d.x + d.nx * 55, d.z + d.nz * 55));
   G.noCops = 1; const l = await JAK[P.spos](f, d); await C.fade(() => C.tele(...W.nearFree(d.x + d.nx * 3, d.z + d.nz * 3))); s().fl.loud = l; s().fl.lup = 1; C.crewXp(70); xp('skr', 40); xp('wlam', 40);
 }

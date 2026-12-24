@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 export const X0 = -1150, Z0 = -840, GW = 2640, GH = 1680;
 export const solid = new Uint8Array(GW * GH);     // 0 = wolne, inaczej wysokość w metrach
+export let leafMat = null;
 export let light = null;                          // jasność latarni 0..255 na metr
 export const U = {                                // wspólne uniformy
   uLM: { value: null }, uLamp: { value: 1 }, uTime: { value: 0 }, uWin: { value: .2 },
-  uRef: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefOn: { value: 1 }, uDay: { value: 0 },
+  uRef: { value: null }, uRM: { value: new THREE.Matrix4() }, uRefOn: { value: 1 }, uDay: { value: 0 }, uSnow: { value: 0 }, uFall: { value: 1 },
 };
 export const idx = (x, z) => { const i = (x - X0) | 0, j = (z - Z0) | 0; return i < 0 || j < 0 || i >= GW || j >= GH ? -1 : j * GW + i; };
 export const solidAt = (x, z) => { const k = idx(x, z); return k < 0 ? 99 : solid[k]; };
@@ -40,12 +41,13 @@ q=instanceMatrix*q;
 #endif
 vWP=(modelMatrix*q).xyz;}${opt.attr ? 'vA=aW;vS=aS;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vWP;uniform sampler2D uLM;uniform float uLamp,uTime,uWin,uDay,uRefOn;uniform sampler2D uRef;uniform mat4 uRM;
+varying vec3 vWP;uniform sampler2D uLM;uniform float uLamp,uTime,uWin,uDay,uRefOn,uSnow;uniform sampler2D uRef;uniform mat4 uRM;
 ${opt.attr ? 'varying vec4 vA;varying float vS;' : ''}vec3 gEmi=vec3(0.);float gWet=0.,gPud=0.;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${opt.color || ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${opt.rough || ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {vec3 wn=inverseTransformDirection(normal,viewMatrix);
+${opt.snow ? 'if(uSnow>.01){float sq=smoothstep(.25,.75,wn.y)*uSnow*(.72+.4*fbm(vWP.xz*.45));'+(opt.key==='gnd'?'sq*=int(vS+.5)==4?.35:int(vS+.5)==0?1.:.55+.45*smoothstep(.35,.6,fbm(vWP.xz*.3+3.));gPud*=1.-min(1.,sq);gWet*=1.-.7*min(1.,sq);':'')+'sq=min(sq,.94);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.55,.63)*(.9+.14*vn(vWP.xz*5.)),sq);}' : ''}
 vec2 lu=(vWP.xz+wn.xz*1.6-vec2(${X0}.,${Z0}.))/vec2(${GW}.,${GH}.);
 vec3 L=texture2D(uLM,lu).rgb;
 totalEmissiveRadiance+=diffuseColor.rgb*L*uLamp*${opt.k || '2.1'}*exp(-max(0.,vWP.y-4.)*.24)*(.72+.28*wn.y)+gEmi;}
@@ -96,7 +98,7 @@ else{
   if(st==1){vec2 g=abs(vec2(fract(u/w)-.5,fract(y/fh)-.5));diffuseColor.rgb*=1.-.35*smoothstep(.485,.495,max(g.x,g.y));}
  }
 }`;
-export const facadeMat = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), { attr: 1, key: 'fac', color: FACADE, rough: 'roughnessFactor=mix(roughnessFactor,.32,gWet);' });
+export const facadeMat = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), { attr: 1, snow: 1, key: 'fac', color: FACADE, rough: 'roughnessFactor=mix(roughnessFactor,.32,gWet);' });
 const GROUND = `
 int k=int(vS+.5);vec2 p=vWP.xz;float aa=max(length(dFdx(p)),length(dFdy(p)));float n=fbm(p*.6),n2=vn(p*7.);
 if(k==0){diffuseColor.rgb*=.45+1.1*n;diffuseColor.rgb*=.8+.4*n2;gWet=.12;gPud=smoothstep(.66,.74,fbm(p*.22+9.))*.55;}
@@ -109,8 +111,8 @@ const GREF = `{vec4 rp=uRM*vec4(vWP,1.);vec2 ru=rp.xy/rp.w;float V=clamp(dot(nor
 float rip=vn(vWP.xz*9.+uTime*3.)-vn(vWP.xz*9.-uTime*2.7+5.);float rr=(1.-gPud);vec2 dis=vec2(vn(vWP.xz*vec2(6.))-.5,vn(vWP.xz*6.+31.)-.5)*(.012+.05*rr)+rip*.006;
 vec3 c=vec3(0.);for(int i=0;i<5;i++){float t=(float(i)-1.)*(.006+.035*rr);c+=min(texture2D(uRef,ru+dis+vec2(0.,t)).rgb,vec3(4.));}c*=.2;
 totalEmissiveRadiance=totalEmissiveRadiance*(1.-.35*gPud)+c*uRefOn*fr*(gWet*.5+gPud*.75);}`;
-export const groundMat = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, depthWrite: false, depthTest: false }), { attr: 1, key: 'gnd', color: GROUND, emi: GREF, k: '1.7', rough: 'roughnessFactor=mix(.95,.28,clamp(gWet*.6+gPud*.6,0.,1.));' });
-export const propMat = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), { key: 'prop' });
+export const groundMat = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, depthWrite: false, depthTest: false }), { attr: 1, snow: 1, key: 'gnd', color: GROUND, emi: GREF, k: '1.7', rough: 'roughnessFactor=mix(.95,.28,clamp(gWet*.6+gPud*.6,0.,1.));' });
+export const propMat = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), { key: 'prop', snow: 1 });
 
 /* ---------- budowniczy geometrii ---------- */
 class Geo {
@@ -334,7 +336,7 @@ function lampsMesh(scene) {
 }
 function treesMesh(M, scene) {
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.strokeStyle = '#2a2118'; for (let i = 0; i < 26; i++) { const a = R() * 6.28, l = 120 + R() * 110; x.lineWidth = 1.5 + R() * 2; x.beginPath(); x.moveTo(256, 256); x.quadraticCurveTo(256 + Math.cos(a + .3) * l * .5, 256 + Math.sin(a + .3) * l * .5, 256 + Math.cos(a) * l, 256 + Math.sin(a) * l); x.stroke(); for (let k = 0; k < 46; k++) { const f = .25 + R() * .85, w = (R() - .5) * 74 * f, px = 256 + Math.cos(a) * l * f - Math.sin(a) * w, py = 256 + Math.sin(a) * l * f + Math.cos(a) * w, v = 46 + R() * 74, s = 6 + R() * 6; if (Math.hypot(px - 256, py - 256) > 246) continue; x.fillStyle = `rgb(${v * .78 | 0},${v | 0},${v * .42 | 0})`; x.save(); x.translate(px, py); x.rotate(R() * 6); x.beginPath(); x.moveTo(-s, 0); x.quadraticCurveTo(0, -s * .75, s, 0); x.quadraticCurveTo(0, s * .75, -s, 0); x.fill(); x.restore(); } }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const lm = lit(new THREE.MeshStandardMaterial({ map: t, alphaTest: .38, side: THREE.DoubleSide, roughness: .85 }), { key: 'leaf', k: '1.6' });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const lm = lit(new THREE.MeshStandardMaterial({ map: t, alphaTest: .38, side: THREE.DoubleSide, roughness: .85 }), { key: 'leaf', k: '1.6', snow: 1 }); leafMat = lm;
   const pos = [], nor = [], uv = [], ind = [], nv = new THREE.Vector3(); for (let i = 0; i < 17; i++) { const ph = i * 2.4, cy = 1 - 2 * (i + .5) / 17, cr = Math.sqrt(1 - cy * cy), o = new THREE.Vector3(Math.cos(ph) * cr * 1.55, 6 + cy * 1.9, Math.sin(ph) * cr * 1.55), r = 1.45 + R() * .5, u = new THREE.Vector3(R() - .5, (R() - .5) * .8, R() - .5).normalize(), v = new THREE.Vector3(R() - .5, R() + .2, R() - .5); v.addScaledVector(u, -v.dot(u)).normalize(); const b = pos.length / 3; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { nv.copy(o).addScaledVector(u, p * r).addScaledVector(v, q * r); pos.push(nv.x, nv.y, nv.z); nv.y -= 5.2; nv.normalize(); nor.push(nv.x, nv.y, nv.z); uv.push((p + 1) / 2, (q + 1) / 2); } ind.push(b, b + 1, b + 2, b, b + 2, b + 3); }
   const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); cg.setIndex(ind);
   const tg = new Geo(); tg.cone(0, 0, .26, 0, 5, 6, col('#2a221b'), 0, .13, 7); const trunk = tg.mesh(propMat).geometry, bk = new Map();
@@ -346,7 +348,7 @@ export let rainMesh;
 function rain(scene) {
   const n = 4200, p = [], e = []; for (let i = 0; i < n; i++) { const a = R(), b = R(), c = R(); p.push(a, b, c, a, b, c); e.push(0, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('e', new THREE.Float32BufferAttribute(e, 1));
-  rainMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, c: { value: new THREE.Vector3() }, k: { value: 1 } }, vertexShader: `attribute float e;uniform vec3 c;uniform float uTime,uLamp;uniform sampler2D uLM;varying float a;void main(){vec3 S=vec3(34.,16.,34.);vec3 q=position*S;q.y-=uTime*17.*(.85+.3*position.x);q.x-=uTime*2.;vec3 o=c-S*.5;q=mod(q-o,S)+o;q.y+=e*.55;q.x+=e*.07;vec3 L=texture2D(uLM,(q.xz-vec2(${X0}.,${Z0}.))/vec2(${GW}.,${GH}.)).rgb;a=.1+L.r*uLamp*.55*exp(-abs(q.y-3.)*.2);if(q.y<0.)a=0.;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fragmentShader: 'varying float a;uniform float k;void main(){gl_FragColor=vec4(vec3(.62,.66,.75)*a*k,1.);}' });
+  rainMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, c: { value: new THREE.Vector3() }, k: { value: 1 } }, vertexShader: `attribute float e;uniform vec3 c;uniform float uTime,uLamp,uSnow;uniform sampler2D uLM;varying float a;void main(){vec3 S=vec3(34.,16.,34.);vec3 q=position*S;q.y-=uTime*mix(17.,1.5,uSnow)*(.85+.3*position.x);q.x-=uTime*mix(2.,.4,uSnow);q.x+=uSnow*sin(uTime*.9+position.z*40.)*.35;vec3 o=c-S*.5;q=mod(q-o,S)+o;q.y+=e*mix(.55,.045,uSnow);q.x+=e*mix(.07,.045,uSnow);vec3 L=texture2D(uLM,(q.xz-vec2(${X0}.,${Z0}.))/vec2(${GW}.,${GH}.)).rgb;a=.1+L.r*uLamp*.55*exp(-abs(q.y-3.)*.2);a*=1.+uSnow*2.2;if(q.y<0.)a=0.;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`, fragmentShader: 'varying float a;uniform float k;void main(){gl_FragColor=vec4(vec3(.62,.66,.75)*a*k,1.);}' });
   rainMesh = new THREE.LineSegments(g, rainMat); rainMesh.frustumCulled = false; rainMesh.layers.set(1); scene.add(rainMesh);
 }
 /* ---------- napisy, wnętrza ---------- */

@@ -24,7 +24,7 @@ const LUDZ = {
   }, () => { s().fl.p_straz = 1; s().fl.zmiana = 1; return 'Druga w nocy. Zmiana ziewa, stara śpi. Straż z tobą pogada taniej, powiedz, że od Hipolita.'; }],
 };
 export async function odsiadka(dni = 3, powod = '') {
-  if (G.areszt || G.bot) return; G.areszt = 1; G.dying = 1; C.setStars(0); G.p.hp = Math.max(60, G.p.hp); const A = []; const konf = Math.min(400, s().money * (Z().kies ? .1 : .3) | 0);
+  if (G.areszt || G.bot) return; G.zdarz?.('areszt'); G.areszt = 1; G.dying = 1; C.setStars(0); G.p.hp = Math.max(60, G.p.hp); const A = []; const konf = Math.min(400, s().money * (Z().kies ? .1 : .3) | 0);
   try {
     await enter('cela'); for (const k of ['wytrych', 'pistolet', 'scyzoryk', 'pilnik', 'szydlo']) if (has(k)) { (s().depo ||= {})[k] = s().inv[k]; delete s().inv[k]; } if (konf) cash(-konf, 'koszty sądowe'); const R = roomPos('cela'); Object.entries(LUDZ).forEach(([k, L], i) => { const m = R.m[i], a = npc(L[1], m.x, m.z, L[0], { ghost: 1, pose: { sit: m.sit } }); a.x = m.x; a.z = m.z; a.yaw = m.yaw; a.id = k; a.script = () => { a.v = 0; }; A.push(a); });
     await C.comic([{ s: { p: [R.x, R.z], e: [3.4, 2.1, 1.1], l: [-1.5, 1, 0], a: [{ o: C.LOOKS[s().look], x: 0, z: 0, r: -1.4 }], raw: 0 }, cap: powod || 'Drzwi mają dwa głosy. Jeden, gdy się otwierają, i ten drugi.' }]).catch(() => { });

@@ -18,6 +18,9 @@ import { setupAkcja } from './akcja.js';
 import { setupRozmowy } from './rozmowy.js';
 import { setupWiezienie } from './wiezienie.js';
 import { setupWatki } from './watki.js';
+import { setupSwiat, ustawienia, wyborTrud } from './swiat.js';
+import { setupMelina, wybierzMeline } from './melina.js';
+import { setupAkcje } from './akcje.js';
 import { setupRooms } from './rooms.js';
 import { setupStory, runStory, setPrison } from './story.js';
 const { G } = C;
@@ -25,6 +28,7 @@ let mm; const data = d => new Intl.DateTimeFormat('pl-PL', { day: 'numeric', mon
 function drawMap(x, w, h, cx, cz, k, rot, big) {
   x.save(); x.fillStyle = '#121211'; x.fillRect(0, 0, w, h); x.translate(w / 2, h / 2); x.rotate(rot); x.scale(k, k); x.translate(-(cx - W.X0), -(cz - W.Z0)); x.drawImage(W.mapCv, 0, 0);
   const dot = (a, b, c, r = 5) => { x.fillStyle = c; x.beginPath(); x.arc(a - W.X0, b - W.Z0, r / k, 0, 7); x.fill(); };
+  if (big) for (const q of G.strefy?.() || []) { x.fillStyle = q.c + '26'; x.strokeStyle = q.c; x.lineWidth = 2 / k; x.beginPath(); x.arc(q.x - W.X0, q.z - W.Z0, q.r, 0, 7); x.fill(); x.stroke(); x.save(); x.translate(q.x - W.X0, q.z - W.Z0 - q.r); x.rotate(-rot); x.scale(1 / k, 1 / k); x.fillStyle = q.c; x.font = 'bold 13px "Courier Prime",monospace'; x.textAlign = 'center'; x.fillText(q.n, 0, -5); x.restore(); }
   for (const q of G.spots) if (q.icon && (!q.when || q.when())) { x.save(); x.translate(q.x - W.X0, q.z - W.Z0); x.rotate(-rot); x.scale(1 / k, 1 / k); x.fillStyle = q.ic || '#e9b44c'; x.beginPath(); x.arc(0, 0, big ? 11 : 13, 0, 7); x.fill(); x.fillStyle = '#111'; x.font = 'bold 15px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.icon, 0, 1); if (big) { x.textAlign = 'left'; x.font = '13px "Courier Prime",monospace'; x.lineWidth = 3; x.strokeStyle = '#121211'; x.strokeText(q.name || '', 15, 1); x.fillStyle = '#ece4d2'; x.fillText(q.name || '', 15, 1); } x.restore(); }
   for (const a of G.actors) if (!a.down && (a.kind === 'mo' || a.kind === 'guard') && (big ? G.reveal > G.time : Math.hypot(a.x - G.p.x, a.z - G.p.z) < 70)) { x.save(); x.translate(a.x - W.X0, a.z - W.Z0); x.rotate(-a.yaw); x.fillStyle = a.bribed ? '#6b9a5a44' : a.al > .5 || a.hostile ? '#ff4a3a66' : '#7fb0ff44'; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 18, Math.PI / 2 - .9, Math.PI / 2 + .9); x.fill(); x.restore(); dot(a.x, a.z, a.bribed ? '#8fd06a' : '#7fb0ff', 6); }
   for (const c of G.cars) if (c.ai === 'chase') dot(c.x, c.z, '#4a80ff', 8); for (const a of G.actors) if (a.kind === 'gang' && a.hostile) dot(a.x, a.z, '#e9b44c', 5);
@@ -46,8 +50,8 @@ C.KEYS.KeyM = () => {
 };
 C.KEYS.KeyI = () => openInv(); C.KEYS.Escape = () => G.photo ? C.KEYS.KeyC() : openMenu(); C.KEYS.KeyR = () => { if (G.focus > 10) G.slowOn = G.slowOn ? 0 : 1; };
 async function boot() {
-  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); W.build.finishLight();
-  const d = W.places.dworzec.door; const had = C.load(); C.spawnPlayer(d.x, d.z); if (had && C.s.pos) C.tele(...C.s.pos); C.input();
+  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); wybierzMeline(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); setupSwiat(); G.ustawienia = ustawienia; setupMelina(); setupAkcje(M); W.build.finishLight();
+  const d = W.places.dworzec.door; const had = C.load(); wyborTrud(); C.spawnPlayer(d.x, d.z); if (had && C.s.pos) C.tele(...C.s.pos); C.input();
   let a = 0; const orbit = (cam, dt) => { a += dt * .035; const r = W.places.ratusz.door, q = Math.sin(a) * .5; cam.position.set(r.x + r.nx * 24 + r.nz * (q * 26 + 6), 2.4 + q, r.z + r.nz * 24 - r.nx * (q * 26 + 6)); cam.lookAt(r.x - r.nz * 9, 8.5, r.z + r.nx * 9); }; G.cine = orbit; if (new URLSearchParams(location.search).get('q')) { C.quality(+new URLSearchParams(location.search).get('q')); G.autoQ = 0; } C.startLoop();
   const play = $('#play'), ng = $('#newg'); const go = async nw => { Snd.start(); if (nw && !G.keep) { C.reset(); C.dress('plaszcz'); C.tele(d.x, d.z); } $('#title').remove(); G.cine = null; G.on = true; G.p.hp = C.s.hp || 100; window.claude?.hot?.snapshot?.(() => ({ s: C.s, on: 1 })); runStory(); }; play.textContent = had && C.s.m + (C.s.fl.started ? 1 : 0) > 0 ? 'Graj dalej' : 'Graj'; play.disabled = false; play.onclick = () => go(!had); if (had) { ng.hidden = false; ng.onclick = () => go(true); }
   const hot = h => { if (h?.on && h.s) { C.setS(h.s); C.dress(C.s.look); if (C.s.pos) C.tele(...C.s.pos); play.textContent = 'Graj dalej'; play.onclick = () => go(false); } }; window.claude?.hot?.ready ? window.claude.hot.ready(hot) : hot(window.claude?.hot?.data);

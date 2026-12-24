@@ -15,8 +15,12 @@ export function wyjscie() { return C && { C, out }; }
 export function przycisz(v) { if (C) mus.gain.setTargetAtTime(v ? .17 : .5, C.currentTime, v ? .08 : .5); }
 export function mute(v) { A.on = v; if (out) out.gain.value = v ? .7 : 0; }
 const CH = [[50, 'm'], [50, 'm'], [55, 'm'], [50, 'm'], [58, 'M'], [57, '7'], [50, 'm'], [57, '7']], Q = { m: [0, 3, 7, 10, 14], M: [0, 4, 7, 11, 14], '7': [0, 4, 8, 10, 13] }, SC = [62, 65, 67, 68, 69, 72, 74, 77], hz = m => 440 * 2 ** ((m - 69) / 12); let next = 0, bt = 0, tp = null;
+const TAN = [[60, 'M'], [65, 'M'], [67, '7'], [60, 'M']];
 function sched() {
-  if (!C || C.state !== 'running') return; const sp = A.tense ? .27 : .56;
+  if (!C || C.state !== 'running') return; const st = A.st ?? 1; if (st === 0) { next = C.currentTime + .1; return; }
+  if (st === 2) { const sp = .3; while (next < C.currentTime + .5) { const [r, q] = TAN[(bt >> 3) % 4], b = bt % 4, t = next, N = Q[q]; if (b % 2 === 0) no(hz(r - (b ? 17 : 24)), t, 'triangle', .28, .5, 600, mus); else { for (const n of [0, 4, 7]) no(hz(r + n), t, 'square', .12, .045, 1800, mus); ns(t, .06, .06, 6000, 1, mus); } if (Math.random() < .72) no(hz(r + 12 + N[Math.random() * 4 | 0]), t, 'square', .24, .05, 2600, mus, .015); next += sp; bt++; } return; }
+  if (st >= 3) { while (next < C.currentTime + .5) { ns(next, .55, st === 4 ? .035 : .014, st === 4 ? 2400 : 1500, .6, mus); if (st === 3 && bt % 14 === 0) for (const [i, m] of [67, 72, 76].entries()) no(hz(m), next + i * .16, 'sine', .7, .06, 2500, mus); if (st === 4 && bt % 9 === 0) no(1250, next, 'square', .07, .03, 3000, mus); next += .5; bt++; } return; }
+  const sp = A.tense ? .27 : .56;
   while (next < C.currentTime + .5) {
     const [r, q] = CH[(bt >> 2) % 8], b = bt % 4, t = next, N = Q[q];
     const bn = b === 0 ? r : b === 3 ? r + (Math.random() < .5 ? -1 : 2) : r + N[1 + (Math.random() * 3 | 0)]; no(hz(bn - 12), t, 'triangle', .7, .5, 500, mus);
@@ -27,6 +31,7 @@ function sched() {
   }
 }
 export const S = {
+  hau() { if (C) for (const d of [0, .22]) { no(330, C.currentTime + d, 'sawtooth', .13, .14, 1100); ns(C.currentTime + d, .1, .22, 900, 1.2); } },
   step(q = 1) { if (C) ns(C.currentTime, .07, .16 * q, 420 + Math.random() * 200, 1.4); }, hit() { if (C) { ns(C.currentTime, .14, .7, 300, .7, out, 'lowpass'); no(90, C.currentTime, 'sine', .15, .5); } }, click() { if (C) ns(C.currentTime, .03, .3, 2600, 3); }, good() { if (C) { no(587, C.currentTime, 'sine', .5, .14); no(880, C.currentTime + .1, 'sine', .8, .14); } }, bad() { if (C) no(110, C.currentTime, 'sawtooth', .5, .22, 500); }, cash() { if (C) for (const [i, f] of [1500, 2100, 2600].entries()) no(f, C.currentTime + i * .05, 'square', .14, .05, 5000); },
   crash(v = 1) { if (C) { ns(C.currentTime, .4, .8 * v, 700, .5); ns(C.currentTime, .25, .5 * v, 3000, 1); } }, shutter() { if (C) { ns(C.currentTime, .03, .5, 3500, 2); ns(C.currentTime + .07, .04, .4, 2400, 2); } }, bell(v = .3) { if (C && v > .01) for (const [f, a] of [[196, 1], [235, .6], [392, .5], [523, .3], [784, .2]]) no(f, C.currentTime, 'sine', 4.5, a * v * .5, 4000); }, whistle() { if (C) for (let i = 0; i < 3; i++) no(2300, C.currentTime + i * .18, 'square', .15, .05, 6000); }, thud() { if (C) { no(55, C.currentTime, 'sine', .35, .8); ns(C.currentTime, .25, .4, 200, .6, out, 'lowpass'); } }, tick(v = 1) { if (C) ns(C.currentTime, .02, .5 * v, 1800, 6); }, thunder() { if (C) ns(C.currentTime + 1, 3.5, .5, 120, .4, out, 'lowpass'); },
 };

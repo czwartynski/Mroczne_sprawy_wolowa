@@ -32,7 +32,7 @@ G.onCios = a => {
   if (a.nerve > .75 && !a.pam) { a.pam = 1; (s().uraz ||= []).push({ o: a.o, n: 'Ktoś, kogo pobiłeś', d: s().day + 1 }); }
   if (licz.length >= 3 && !B) return bojka(a.x, a.z); let k = 0; for (const b of G.actors) if (b !== a && b.kind === 'ped' && !b.down && !b.keep && !b.friend && !b.o.woman && dist(a, b) < 11 && b.nerve > .55 && k < 2 && Math.random() < .5) { if (b.gap) pusc(b); b.script = null; b.st = 'fight'; k++; } if (k) toast(k > 1 ? 'Dwóch przechodniów staje w jego obronie' : 'Ktoś staje w jego obronie');
 };
-function bojka(x, z) {
+function bojka(x, z) { G.zdarz?.('bojka');
   T?.L.forEach(pusc); T = null; const L = G.actors.filter(a => a.kind === 'ped' && !a.down && !a.keep && !a.friend && !a.o.woman && !a.wit && dist(a, { x, z }) < 24).slice(0, 9); if (L.length < 3) return; B = { x, z, t: 0, L, mo: 0 }; toast('Zaczęło się od jednego. Teraz bije się cała ulica i nikt nie wie o co', 5000); S.crash(.4);
   for (const a of L) { a.st = 'idle'; a.hp = Math.max(a.hp, 40); a.cel = null; a.bc = rnd(1); a.script = (q, dt) => { if (!B) { q.pose.fight = 0; return pusc(q); } if (!q.cel || q.cel.down || q.cel.dead || Math.random() < dt * .12) q.cel = Math.random() < .28 ? G.p : pickR(L.filter(b => b !== q && !b.down)) || G.p; const d = dist(q, q.cel); q.pose.fight = d < 3; q.bc -= dt; if (d > 1.35) q.chase(q.cel, 3.6, dt); else { q.v = 0; q.yaw = Math.atan2(q.cel.x - q.x, q.cel.z - q.z); if (q.bc < 0) { q.bc = rnd(.9, 1.7); q.m.userData.punch = 1; q.cel === G.p ? !G.p.car && C.damage(G.keys.KeyQ ? 2 : 5) : q.cel.hurt(rnd(4, 10)); } } }; }
 }

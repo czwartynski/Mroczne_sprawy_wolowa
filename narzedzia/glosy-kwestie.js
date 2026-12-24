@@ -56,6 +56,9 @@ for (const plik of process.argv.slice(2)) {
       default: return [];
     }
   };
+  /* tablice kwestii odtwarzanych poza zwykłym dialogiem: [rozmówca albo nr kolumny, nr kolumny tekstu] */
+  const TAB = { SPIK: ['Spiker radiowy'], EXT: ['Spiker radiowy'], MIL: ['Radio milicyjne'], POSC: ['Radio milicyjne'], ROZ: [0, 1], RYW: [0, 4] };
+  for (const d of wszystkie) if (d.type === 'VariableDeclarator' && TAB[d.id.name] && d.init?.type === 'ArrayExpression' && /swiat|melina|akcje/.test(plik)) { const [k, c] = TAB[d.id.name]; for (const e of d.init.elements) { const tekst = c === undefined ? e.value : e.elements?.[c]?.value, kto = c === undefined ? k : e.elements?.[k]?.value; if (tekst && kto) wynik.push({ kto, tekst, plik: path.basename(plik) }); } }
   /* kto mówi: nazwy z obiektu {name|boss|n}, npc(…), cast(…) */
   const mowca = (e, od, g = 0) => {
     if (!e || g > 8) return [];
