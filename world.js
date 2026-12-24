@@ -202,6 +202,8 @@ export function build(M, scene) {
   // przejazdy: ulice muszą być przejezdne (bramy w murach)
   x.globalCompositeOperation = 'destination-out'; x.lineWidth = 4.5; for (const [c, , , P] of M.r) if (CARS[c]) { path(P); x.stroke(); }
   x.globalCompositeOperation = 'source-over';
+  /* budynek jest twardszy od ulicy: przejazd nie może wyciąć mu ściany */
+  for (const [k, h, , P] of M.b) { x.fillStyle = `rgb(${Math.max(3, Math.round(h))},0,0)`; path(P, 1); x.fill(); }
   const D = x.getImageData(0, 0, GW, GH).data; for (let i = 0; i < solid.length; i++) solid[i] = D[i * 4 + 3] > 127 ? Math.max(1, D[i * 4]) : 0;
   for (let i = 0; i < M.trees.length; i += 2) { const k = idx(M.trees[i], M.trees[i + 1]); if (k >= 0 && !solid[k]) solid[k] = 1; }
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (i > 2480 || i < 4 || j < 4 || j > GH - 5) solid[j * GW + i] = 99;
