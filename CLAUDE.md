@@ -51,3 +51,5 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - `sh narzedzia/paczka.sh` składa `wydanie/`; `node narzedzia/test_pwa.js` sprawdza grę bez sieci
 - `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
 - `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu
+
+Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowiedzi na emulowanym telefonie. Cel pod palcem wybiera `cel()` w core.js, `pilnujCelu` goni idących. Koła, mechanik Tłok, właściciel i przechodnie: auta.js.

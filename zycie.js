@@ -17,7 +17,7 @@ export const minie = m => C.fade(() => { s().t += m; while (s().t >= 1440) { s()
 /* ---------- przedmioty ---------- */
 Object.assign(ITEMS, {
   kartka: ['Kartka na towar', 0, 'Zniesiono je w 1953, ale w Wołowie „tymczasowo” wróciły. Bez niej mięsa nie ma. Z nią też nie zawsze.'], kielbasa: ['Kiełbasa zwyczajna', 24, 'Zwyczajna, więc niezwykle rzadka.'], cukier: ['Cukier, kilogram', 14, 'Do herbaty. Albo do drożdży.'], kawa: ['Kawa plujka', 9, 'Fusy gratis. Stawia na nogi.'], drozdze: ['Drożdże', 6, 'Rosną szybciej niż plan pięcioletni.'], bimber: ['Bimber', 0, 'Księżycówka z dobrego domu. Ludzie robią się po niej rozmowni.'], piwo: ['Piwo z Browarnej', 8, 'Butelka z pałąkiem. Uspokaja świadków pod sklepem.'], bigos: ['Słoik bigosu', 16, 'Od wczoraj lepszy.'],
-  pistolet: ['Stary pistolet', 420, 'Z demobilu. Klawisz V. Zacina się w najgorszym momencie, czyli zwykle.'], naboje: ['Naboje', 8, 'Pakowane po jednym, jak cukierki.'], kanister: ['Pusty kanister', 40, 'Dziesięć litrów nadziei.'], wezyk: ['Gumowy wężyk', 8, 'Do akwarium. Oczywiście.'], paliwo: ['Pełny kanister', 0, 'Wlej do baku. Kucnij przy aucie.'], narzedzia: ['Skrzynka z narzędziami', 85, 'Młotek, klucze i słownictwo.'], opona: ['Koło zapasowe', 70, 'Prawie okrągłe.'], szydlo: ['Szydło', 12, 'Rymarskie. Opony go nie lubią.'], lupy: ['Odzyskane łupy', 0, 'Zegar, srebrna łyżka, czyjeś zdjęcie ślubne.'], skrzynka: ['Skrzynka z Wilna', 0, 'Zamknięta. Coś w niej szeleści.'],
+  pistolet: ['Stary pistolet', 420, 'Z demobilu. Klawisz V. Zacina się w najgorszym momencie, czyli zwykle.'], naboje: ['Naboje', 8, 'Pakowane po jednym, jak cukierki.'], kanister: ['Pusty kanister', 40, 'Dziesięć litrów nadziei.'], wezyk: ['Gumowy wężyk', 8, 'Do akwarium. Oczywiście.'], paliwo: ['Pełny kanister', 0, 'Wlej do baku. Kucnij przy aucie.'], narzedzia: ['Skrzynka z narzędziami', 85, 'Młotek, klucze i słownictwo.'], opona: ['Koło zapasowe', 70, 'Prawie okrągłe.'], kolomo: ['Koło z radiowozu', 0, 'Ma pieczątkę na każdej śrubie. Mechanik Tłok nie pyta.'], kluczkol: ['Klucz do kół', 60, 'Krzyżak. Jedyny krzyż, przy którym się klęka po ciemku.'], szydlo: ['Szydło', 12, 'Rymarskie. Opony go nie lubią.'], lupy: ['Odzyskane łupy', 0, 'Zegar, srebrna łyżka, czyjeś zdjęcie ślubne.'], skrzynka: ['Skrzynka z Wilna', 0, 'Zamknięta. Coś w niej szeleści.'],
 });
 REC.push(['cukier', 'drozdze', 'bimber'], ['pistolet', 'olej', 'pistolet']);
 const JE = { chleb: 26, czekolada: 12, kielbasa: 45, bigos: 40, ziemniak: 5, opatrunek: 0 };
@@ -43,11 +43,11 @@ export function lokal(x, z, nazwa, o = {}) { let b = null, d = 1e9; const T = Ob
 export function osoba(n, o, p, q) { const [x, z] = W.nearFree(p.x, p.z), a = npc(o, x, z, n, { ghost: 1 }); a.x = x; a.z = z; const w = q.when || (() => 1); const sp = { x, z, r: 2.6, label: `Pogadaj: ${n}`, name: n, ic: '#c9b88a', ...q, when: () => !a.dead && w() }; sp.fn = async () => { if (a.zaj) return; a.zaj = 1; a.pose.talk = 1; try { await q.fn(a); } catch (e) { if (e !== 'fail') console.error(e); } finally { a.zaj = 0; a.pose.talk = 0; } }; G.spots.push(sp); ludz.push([a, w]); return a; }
 const ludz = [];
 const STOPIEN = ['uczeń', 'pomocnik', 'czeladnik', 'mistrz'], stop = k => Math.min(3, (Z().zaw[k] || 0) / 4 | 0);
-async function robota(k, b, gra, um, uczy) {
+export async function robota(k, b, gra, um, uczy) {
   if (!raz('pr_' + k, 3)) return toast('Na dziś roboty nie ma. Jutro też trzeba z czegoś żyć.'); const q = await gra(lvl(um)); await minie(75); Z().sen = Math.max(0, Z().sen - 4); const st = stop(k);
   if (!q) { toast('Fuszerka. Płacą połowę, i to z westchnieniem'); return cash(b / 2 | 0, 'fucha'); } Z().zaw[k] = (Z().zaw[k] || 0) + 1; cash(b + st * 15, 'dniówka'); xp(um, uczy); s().town = Math.min(100, s().town + 1); if (stop(k) > st) { toast(`Awans: ${STOPIEN[stop(k)]}. Dyplom na odwrocie paragonu`, 5000); town(3); }
 }
-const oferta = (a, k, txt, praca, extra = []) => ask(a.name, txt, [{ t: praca, s: `${STOPIEN[stop(k)]}, dziś ${bylo('pr_' + k)} z 3` }, ...extra, 'Innym razem'], a);
+export const oferta = (a, k, txt, praca, extra = []) => ask(a.name, txt, [{ t: praca, s: `${STOPIEN[stop(k)]}, dziś ${bylo('pr_' + k)} z 3` }, ...extra, 'Innym razem'], a);
 
 /* ---------- kieszonkowcy ---------- */
 export async function okradnij(a, o = {}) {
@@ -133,3 +133,4 @@ export function setupZycie() {
   };
   G.kronika = rysujKronike;
 }
+export { stop };
