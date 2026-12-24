@@ -74,5 +74,8 @@ export function animate(m, dt, v = 0, st = {}) {
   if (st.fight || u.punch) { R(u.A[0][0], -.95, .2); R(u.A[0][1], -1.7, .3); const p = Math.sin(Math.min(1, u.punch) * Math.PI); R(u.A[1][0], -.9 - p * .65, -.2); R(u.A[1][1], -1.7 + p * 1.55, -.3); u.chest.rotation.y = p * .6; u.hips.rotation.y += p * .2; }
   if (st.talk) { R(u.A[1][0], -.45 - Math.sin(u.t) * .12, 0, .1); R(u.A[1][1], -1.05 + Math.sin(u.t * 1.7) * .15, .3); R(u.A[1][2], 0, 0, -.2); }
   if (st.photo) for (const i of [0, 1]) { const z = i ? 1 : -1; R(u.A[i][0], -1.05, 0, z * .15); R(u.A[i][1], -1.9, z * -.5); }
+  if (st.wisi) { for (const i of [0, 1]) { const z = i ? 1 : -1; R(u.A[i][0], -2.95, 0, z * .12); R(u.A[i][1], -.25); R(u.L[i][0], -.25 + z * .1); R(u.L[i][1], .5 - z * .15); } R(u.hd, -.35); }
+  if (st.wspin) { const w = st.faza || 0; for (const i of [0, 1]) { const z = i ? 1 : -1, q = Math.sin(w + (i ? Math.PI : 0)); R(u.A[i][0], -2.2 - q * .55, 0, z * -.1); R(u.A[i][1], -.7 + q * .45); R(u.L[i][0], -.85 + q * .55, 0, z * .2); R(u.L[i][1], 1.25 - q * .55); } R(u.hd, -.4); }
+  if (st.skok) { for (const i of [0, 1]) { const z = i ? 1 : -1; R(u.A[i][0], st.skok > 0 ? -1.9 : -1.1, 0, z * .35); R(u.A[i][1], -.35); R(u.L[i][0], i ? -.95 : .25); R(u.L[i][1], i ? 1.1 : .75); } }
   if (st.smoke) { const q = Math.max(0, Math.sin(u.t * .35)); R(u.A[1][0], -.3 - q * .62, 0, .12 - q * .1); R(u.A[1][1], -.7 - q * 1.45, -.25 * q); }
 }

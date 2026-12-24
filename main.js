@@ -22,6 +22,15 @@ import { setupSwiat, ustawienia, wyborTrud } from './swiat.js';
 import { setupMelina, wybierzMeline } from './melina.js';
 import { setupAkcje } from './akcje.js';
 import { setupGraty, karta } from './graty.js';
+import { setupWspin, ruch as wspin } from './wspin.js';
+import { wybierzRemize } from './pokoje.js';
+import { setupSasiedzi } from './sasiedzi.js';
+import { setupGodzina } from './godzina.js';
+import { setupWesele } from './wesele.js';
+import { setupRuch } from './ruch.js';
+import { setupKamery } from './kamery.js';
+import { setupFoto } from './foto.js';
+import { setupDzwieki } from './dzwieki.js';
 import { setupDrobne } from './drobne.js';
 import { taksowka } from './taxi.js';
 import { setupRooms } from './rooms.js';
@@ -51,9 +60,9 @@ C.KEYS.KeyM = () => {
   const o = modal('<button class="x">Zamknij</button><h2>Wołów</h2><canvas width="1240" height="780" style="width:100%;touch-action:none;display:block;background:#121211;cursor:grab"></canvas><p style="margin:8px 0 0">Przeciągnij, żeby przesunąć; kółkiem przybliżysz.</p>'); const c = o.s.querySelector('canvas'), x = c.getContext('2d'); let k = 1.1, cx = G.p.indoor ? 400 : G.p.x, cz = G.p.indoor ? 0 : G.p.z, d = null; const r = () => drawMap(x, 1240, 780, cx, cz, k, 0, true); r();
   c.onpointerdown = e => { d = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }; c.onpointerup = () => d = null; c.onpointermove = e => { if (!d) return; const f = 1240 / c.clientWidth / k; cx -= (e.clientX - d[0]) * f; cz -= (e.clientY - d[1]) * f; d = [e.clientX, e.clientY]; r(); }; c.onwheel = e => { e.preventDefault(); k = C.clamp(k * (e.deltaY < 0 ? 1.18 : .85), .5, 4); r(); };
 };
-C.KEYS.KeyI = () => openInv(); C.KEYS.Escape = () => G.photo ? C.KEYS.KeyC() : openMenu(); C.KEYS.KeyR = () => { if (G.focus > 10) G.slowOn = G.slowOn ? 0 : 1; };
+C.KEYS.KeyI = () => openInv(); C.KEYS.Escape = () => G.foto ? G.trybFoto() : G.photo ? C.KEYS.KeyC() : openMenu(); C.KEYS.KeyR = () => { if (G.focus > 10) G.slowOn = G.slowOn ? 0 : 1; };
 async function boot() {
-  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); wybierzMeline(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); setupSwiat(); G.ustawienia = ustawienia; setupMelina(); setupAkcje(M); G.taksowka = taksowka; setupDrobne(); setupGraty(); G.karta = karta; W.build.finishLight();
+  mm = $('#mm'); const M = await (await fetch('map.json')).json(); await loadPeople(); await document.fonts?.load('64px Anton').catch(() => { }); C.initScene(); setupPeopleEnv(C.R); W.build(M, C.scene); setupCity(); setPrison(M.prison); setupStory(); wybierzMeline(); wybierzRemize(); setupRooms(); setupUlica(); setupTarg(); setupOkna(); setupZycie(); setupKronika(); setupTlum(); setupAuta(); setupAkcja(); setupRozmowy(); setupWiezienie(); setupWatki(); setupSwiat(); G.ustawienia = ustawienia; setupMelina(); setupAkcje(M); G.taksowka = taksowka; setupDrobne(); setupWspin(); G.wspin = wspin; setupGraty(); G.karta = karta; setupSasiedzi(); setupGodzina(); setupWesele(); setupRuch(); setupFoto(); setupKamery(); setupDzwieki(); W.build.finishLight();
   const d = W.places.dworzec.door; const had = C.load(); wyborTrud(); C.spawnPlayer(d.x, d.z); if (had && C.s.pos) C.tele(...C.s.pos); C.input();
   let a = 0; const orbit = (cam, dt) => { a += dt * .035; const r = W.places.ratusz.door, q = Math.sin(a) * .5; cam.position.set(r.x + r.nx * 24 + r.nz * (q * 26 + 6), 2.4 + q, r.z + r.nz * 24 - r.nx * (q * 26 + 6)); cam.lookAt(r.x - r.nz * 9, 8.5, r.z + r.nx * 9); }; G.cine = orbit; if (new URLSearchParams(location.search).get('q')) { C.quality(+new URLSearchParams(location.search).get('q')); G.autoQ = 0; } C.startLoop();
   const play = $('#play'), ng = $('#newg'); const go = async nw => { Snd.start(); if (nw && !G.keep) { C.reset(); C.dress('plaszcz'); C.tele(d.x, d.z); } $('#title').remove(); G.cine = null; G.on = true; G.p.hp = C.s.hp || 100; window.claude?.hot?.snapshot?.(() => ({ s: C.s, on: 1 })); runStory(); }; play.textContent = had && C.s.m + (C.s.fl.started ? 1 : 0) > 0 ? 'Graj dalej' : 'Graj'; play.disabled = false; play.onclick = () => go(!had); if (had) { ng.hidden = false; ng.onclick = () => go(true); }

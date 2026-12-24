@@ -36,9 +36,17 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 ## Nowsze dodatki
 
 - **Taksówka** (T na mapie): wozisz, dopóki chcesz. Ośmioro pasażerów, każdy chce czegoś innego, napiwki za dobrą jazdę.
-- **Pojazdy z epoki**: Star, San, Junak, rower, Ursus i furmanka. Każdym możesz pojechać. H trąbi, L gasi koguta.
+- **Pojazdy z epoki**: Star, San, Junak, rower, Ursus i furmanka. Każdym możesz pojechać. H trąbi, K włącza koguta.
 - **Papierosy i wódka**: zjednują i rozwiązują języki. Pijany zdradza sekrety, ale też zmyśla.
 - **Karta informacji** w ekwipunku (I): hasła, liczby i sekrety, z podanym źródłem.
 - **Graty** z rupieci (? na mapie) łączysz w narzędzia, na przykład parasol z magnesem w wędkę na klucze.
 - **Rozmowy bez głosów**: Menu, Ustawienia, „Rozmowy: sam tekst”.
-
+- **Dachy i kanały**: skok, łapanie krawędzi, rynny, przeskakiwanie między dachami. Siedem włazów łączy najważniejsze miejsca.
+- **Sąsiedzi**: dwanaście stałych osób z rozkładem dnia, pamięcią i plotkami. Do ich mieszkań można się włamać, gdy wyjdą.
+- **Godzina milicyjna** od 22 do 5: wcześniej ostrzeżenie i możliwość przeniesienia do łóżka. Patrole upominają, spisują i dopiero potem zamykają.
+- **Poczekalnia na dworcu**: podróżni i pijani, jedni mówią prawdę, inni zmyślają. Kłamcę zdradza rozkład jazdy.
+- **Budki telefoniczne**: ekipa, fałszywy alarm, podszywanie się pod komendanta. Czasem dzwonią same.
+- **Wesele w remizie** i **kot przewodniczącego rady**, oba z kilkoma wyjściami.
+- **Ruch drogowy**: pasy, znaki, ustępowanie, kierunkowskazy (Z, X), światła (L), mandaty. Krzywa półoś lekko ściąga auto, a rysunek pokazuje stan każdej strony i każdego koła.
+- **Kamera w aucie** (C): z tyłu, ze środka, z przodu, z boków i z góry. Sterowanie do wyboru w Menu, Ustawienia.
+- **Tryb foto** (P) z albumem i **gazeta na koniec**, która zależy od tego, komu pomogłeś.

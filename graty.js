@@ -43,7 +43,7 @@ G.uzyjGrat = k => {
 /* ---------- dziwne wstawki ---------- */
 export const DZIWNE = ['Gołąb na parapecie patrzy na ciebie, jakby znał twój numer buta.', 'Ktoś w bramie szepcze: „Śledź wie”. Nikogo tam nie ma. Śledzia też.', 'Mijasz kota w kapeluszu. Kot mija ciebie bez komentarza.', 'Na murze ktoś napisał: „Tu nic nie ma”. Pod spodem ktoś dopisał: „Było”.', 'Z rynny dobiega czyjś śmiech. Rynna ma długą historię.', 'Latarnia mruga. Alfabetem Morse’a. Zamawia pierogi.', 'Przez ulicę idzie szafa. Pod szafą widać cztery buty, każdy z innej pary.', 'Studzienka mówi „dzień dobry”. Odpowiadasz. Grzeczność nic nie kosztuje.', 'Z otwartego okna słychać, jak ktoś kłóci się z radiem. Radio wygrywa.', 'Na ławce leży list zaadresowany do ciebie. W środku: „Nie czytaj”.', 'Zegar na ratuszu przez chwilę szedł do tyłu. Zrobiło ci się młodziej o minutę.', 'Pan z wiadrem pyta, czy to ty zgubiłeś jezioro.', 'Pies bez pana prowadzi pana bez psa. Wyglądają na zadowolonych.', 'Coś w twojej kieszeni zachrapało. Udajesz, że to nie twoja kieszeń.', 'Kałuża pokazuje inne niebo. Tamto ma lepszą pogodę.', 'Dwie wrony liczą przechodniów. Przy tobie robią przerwę i naradzają się.', 'W witrynie manekin zmienił pozę. Teraz to on ogląda ciebie.', 'Czujesz zapach świeżych bułek. Najbliższa piekarnia spłonęła w 1911.', 'Dziecko pokazuje cię palcem: „Mamo, ten pan jest z czcionki”.', 'Ktoś zostawił na schodach jedną ósmą kontrabasu. Pewnie wróci po resztę.', 'Wiatr przynosi kartkę: „Zadanie wykonane”. Nie wiesz, jakie. Czujesz dumę.', 'Skrzynka pocztowa jest dziś jakaś smutna. Poklepałeś. Pomogło, tobie.'];
 const DOP = ['Pachnie lekko sobotą.', 'W świetle księżyca wygląda jak radny.', 'Raz odpowiedziało na pytanie. Źle.', 'Zimą bywa większe.', 'Nie pokazywać gołębiom.', 'Ktoś wydrapał na spodzie: „przepraszam”.', 'Wujek Mietek miał takie samo. Do dziś go szukają.', 'Według metki prać osobno od wspomnień.'];
-G.dopisek = k => Math.random() < .3 ? ' ' + wor('dop', DOP) : '';
+G.dopisek = k => Math.random() < .07 ? ' ' + wor('dop', DOP) : '';
 
 /* ---------- karta informacji ---------- */
 const info = () => s().info ||= [];
@@ -73,9 +73,9 @@ export function setupGraty() {
       const br = GRATY.filter(k => !has(k)), para = br.filter(k => REC.some(r => r[0] === k && has(r[1]) || r[1] === k && has(r[0]))), k = para.length && Math.random() < .55 ? pickR(para) : pickR(br.length ? br : GRATY); give(k); xp('skr', 4); const w = await ask('Rupiecie', `Znalazłeś: ${ITEMS[k][0]}. ${ITEMS[k][2]}`, ['Do kieszeni', { t: 'Pogrzeb głębiej', s: 'ubrudzisz się' }]);
       if (w === 1) { if (Math.random() < .5) { const j = pickR(GRATY); give(j); toast(`I jeszcze: ${ITEMS[j][0]}`); } else { G.p.hp = Math.max(5, G.p.hp - 6); toast('Coś ugryzło. Albo ktoś'); } } toast('Połącz graty w ekwipunku (I)'); } catch { } } });
   }
-  let w = 0, nast = 150; const old = G.each; G.each = dt => {
+  let w = 0, nast = 700; const old = G.each; G.each = dt => {
     old?.(dt); for (const e of [...PAR]) { e.t += dt; const k = e.t / 17; e.q.scale.setScalar(2.2 + Math.max(0, k) * 4); e.q.material.opacity = e.t < 0 ? 0 : Math.min(.5, e.t) * Math.max(0, 1 - k); e.q.position.y += dt * .05; if (k > 1) { C.scene.remove(e.q); e.q.material.dispose(); PAR.splice(PAR.indexOf(e), 1); } }
     if (G.bot || (w += dt) < .7) return; const f = s().fl, L = info(); for (const [k, t, z] of FL) if (f[k] && !L.some(q => q.id === k)) G.wpis(k, t, { od: ui.kto || '', zad: z, cicho: w > 1e3 });
-    if ((nast -= w) < 0) { if (!ui.open && !G.p.indoor && !G.p.car && !G.stars && !G.hold && G.on) { nast = rnd(170, 330); toast(wor('dz', DZIWNE), 6000); } } w = 0;
+    if ((nast -= w) < 0) { if (!ui.open && !G.p.indoor && !G.p.car && !G.stars && !G.hold && G.on) { nast = rnd(900, 1600); toast(wor('dz', DZIWNE), 6000); } } w = 0;
   };
 }

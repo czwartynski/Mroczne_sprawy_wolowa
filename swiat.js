@@ -59,6 +59,10 @@ const NAG = {
   dzielnica: ['ZMIANA OPIEKUNA DZIELNICY', 'Kupcy chwalą nową opiekę. Pytani, przed czym chroni, wskazywali na opiekuna.'],
   areszt: ['MIESZKANIEC WYPOCZYWAŁ NA KOSZT PAŃSTWA', 'Pobyt ocenił na trzy gwiazdki z pięciu. Odjął za widok i za materac.'],
   kapitan: ['TECZKA KAPITANA ZAGINĘŁA', 'Kapitan Zaręba zaprzecza, jakoby jakakolwiek teczka istniała. Znalazcę prosi o zwrot.'],
+  wlam: ['SEZON NA OTWARTE DRZWI', 'Milicja prosi, by zamykać mieszkania. Mieszkańcy odpowiadają, że zamykali.'],
+  wesele: ['ŚLUB Z PRZERWĄ TECHNICZNĄ', 'Pan młody wrócił z powietrza po trzech godzinach. Orkiestra przez cały czas grała ten sam walc.'],
+  wesele2: ['WESELE BEZ PANA MŁODEGO', 'Goście dotrwali do rana. Tort podzielono, prezenty wróciły do domów.'],
+  kot: ['KURTYNA NAD SPRAWĄ PROTOKOŁA', 'Zaginiony kot z ratusza się odnalazł. Urząd wznowił podpisywanie.'],
   pies: ['BEZPAŃSKI PIES ZNALAZŁ PANA', 'Rzeźnik wspomina go czule, a kiełbasy wspomina dokładnie.'],
 }, ZAP = [
   ['BABCIA Z OKNA ODEBRAŁA MEDAL', 'Za dwadzieścia lat nieprzerwanej obserwacji ulicy. Dyplom wręczono przez parapet.'], ['BROWARNA PACHNIE JAK DAWNIEJ', 'Mieszkańcy głosowali, czy to zaleta. Frekwencja była bardzo wysoka i lekko chwiejna.'], ['LEON GWIAZDOWSKI ZNOWU PATRZY W GÓRĘ', 'Maturzysta ogłosił, że kosmos zaczyna się za szkołą. Dyrekcja prosi, żeby zaczynał się po lekcjach.'], ['DZIURA W JEZDNI OBCHODZI URODZINY', 'Ma już dziesięć lat. Delegacja złożyła kwiaty. Kwiaty wpadły.'], ['ZGINĄŁ PARASOL. CZARNY. MOKRY.', 'Uczciwego znalazcę prosi się o suchy.'], ['SPÓŁDZIELNIA WYKONAŁA PLAN W 104 PROCENTACH', 'Czego dotyczył plan, ustala komisja.']],

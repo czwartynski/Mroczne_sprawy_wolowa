@@ -268,9 +268,9 @@ function parts(o, type) {
   const fl = van ? .52 : .36, W2 = K.wx * 2 - .06, zs = van ? .92 : sy ? -.12 : .02, zd = van ? 1.52 : sy ? .5 : .66, yd = van ? 1.14 : sy ? .93 : .97, wh = van ? 1.42 : 1.3; l.push(T(box(W2 - .3, .05, L * 1.8), ['#0d0c0b', 0, 1], M4(0, .3, 0)));
   const sofa = (z, h, w = wh * (sy ? .86 : .92)) => l.push(T(pad(w, .2, .52), LE, M4(0, h, z)), T(pad(w, .56, .15), LE, M4(0, h + .3, z - .3, -.2))); sofa(zs, fl + .2); if (!van) sofa(sy ? -.68 : -.8, fl + (sy ? .14 : .2), sy ? .98 : 1.12); else if (type === 'nysa') { sofa(.05, fl + .2); sofa(-.85, fl + .2); } else l.push(T(pad(.6, .1, 1.8), ['#d8d4c6', 0, .8], M4(-.35, fl + .35, -.75)));
   l.push(T(pad(wh * (sy ? .84 : .9), .17, .16), ['#2c2a26', .1, .4], M4(0, yd, zd)), T(new THREE.PlaneGeometry(.34, .1), ['#ffffff', 0, .5], M4(.34, yd + .01, zd - .083, 0, Math.PI), [0, 0, .5, .28]));
-  { const y = yd + .05, z = zd - .24, a = van ? 1.05 : .62; l.push(T(new THREE.TorusGeometry(.19, .012, 4, 16), ['#17120d', 0, .35], M4(.34, y, z, a)), T(box(.37, .014, .014), ['#17120d', .3, .35], M4(.34, y, z, a)), T(new THREE.CylinderGeometry(.015, .015, .34, 5, 1, true), RB, M4(.34, y - .1, z + .13, a + Math.PI / 2)), T(sph(.032, 7, 5), CH, M4(.34, y, z, 0))); }
   if (type === 'taxi') l.push(T(box(.12, .05, .07), CH, M4(0, 1.605, .02)));
   l.push(T(new THREE.CylinderGeometry(.022, .022, .16, 6), ['#3a332c', .7, .6], M4(-.45, .29, -L - .02, Math.PI / 2)));
+  { const y = yd + .05, z = zd - .24, a = van ? 1.05 : .62; const kl = [T(new THREE.TorusGeometry(.19, .012, 4, 16), ['#17120d', 0, .35], M4(.34, y, z, a)), T(box(.37, .014, .014), ['#17120d', .3, .35], M4(.34, y, z, a)), T(new THREE.CylinderGeometry(.015, .015, .34, 5, 1, true), RB, M4(.34, y - .1, z + .13, a + Math.PI / 2)), T(sph(.032, 7, 5), CH, M4(.34, y, z, 0))]; o.kier = [.34, y, z, a]; o.kierN = kl.reduce((n, g) => n + (g.index ? g.index.count : g.attributes.position.count), 0); l.push(...kl); /* na końcu bryły, żeby widok ze środka mógł ją schować */ }
   o.trim = mergeGeometries(l); o.front = mergeGeometries(fr); o.rear = mergeGeometries(re.map(g => { g.deleteAttribute('uv'); return g; }));
 }
 
@@ -286,13 +286,13 @@ export function car(type = 'warszawa', color) {
   for (const s of [-1, 1]) for (const z of K.wz) { const w = new THREE.Group(), a = new THREE.Object3D(); a.rotation.x = z + s; w.add(a); w.position.set(s * K.wx, .335, z); w.userData.f = z > 0; g.add(w); wheels.push(w); }
   const im = new THREE.InstancedMesh(wheelG(), trimM, 4), sync = () => { wheels.forEach((w, i) => { w.updateMatrix(); w.children[0].updateMatrix(); const m = tmpM.multiplyMatrices(w.matrix, w.children[0].matrix); if (i < 2) m.multiply(FLIP); im.setMatrixAt(i, m); }); im.instanceMatrix.needsUpdate = true; };
   sync(); im.boundingSphere = new THREE.Sphere(V3(0, .335, 0), 2.2); im.castShadow = true; let last = 1e9; const up = im.updateMatrixWorld; im.updateMatrixWorld = function (f) { const h = wheels[0].children[0].rotation.x * 7 + wheels[1].rotation.y + wheels[0].rotation.y * 3 + (wheels[0].scale.x + wheels[1].scale.x * 2 + wheels[2].scale.x * 4 + wheels[3].scale.x * 8) * 1000 + wheels.reduce((a, w) => a + w.position.z * 37 + w.rotation.z * 53, 0); if (h !== last) { last = h; sync(); } up.call(this, f); }; g.add(im);
-  const body = add(S0.body, paint(type, c), 1); add(S0.trim, trimM, 1); const glass = add(S0.glass, glasM); glass.renderOrder = 2;
+  const body = add(S0.body, paint(type, c), 1); const trimO = add(S0.trim, trimM, 1); const glass = add(S0.glass, glasM); glass.renderOrder = 2;
   const front = new THREE.MeshBasicMaterial({ color: '#fff', vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }), rear = lit(new THREE.MeshStandardMaterial({ color: '#5a0503', roughness: .18 }), { key: 'rear', k: '1.' });
   const lam = add(S0.front, front); lam.renderOrder = 1; add(S0.rear, rear);
   const beam = new THREE.Mesh(beamG, beamMat); beam.position.set(0, .75, L - .1); beam.layers.set(1); g.add(beam);
   let roof; if (type === 'taxi') roof = add(signG, new THREE.MeshBasicMaterial({ map: sign(), color: new THREE.Color(1.8, 1.1, .35) }));
   if (type === 'mo' || type === 'sanit') { roof = add(beacG, new THREE.MeshBasicMaterial({ color: '#113' })); roof.position.set(0, K.van ? 1.97 : 1.585, K.van ? .95 : 0); }
-  g.userData = { type, front, rear, beam, wheels, roof, body, glass, L, W: .88, color: c, siren: 0 }; lights(g, 0); return g;
+  g.userData = { type, front, rear, beam, wheels, roof, body, glass, L, W: .88, color: c, siren: 0, kier: S0.kier, kierN: S0.kierN, trimO }; lights(g, 0); return g;
 }
 const tmpM = new THREE.Matrix4();
 const beamG = new THREE.ConeGeometry(2.3, 9, 16, 1, true); beamG.translate(0, -4.5, 0); beamG.rotateX(-Math.PI / 2 + .06);

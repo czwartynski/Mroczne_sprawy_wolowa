@@ -11,7 +11,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 GRA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WYJ = os.path.join(GRA, 'glosy')
 MODELE = os.environ.get('GLOSY_MODELE', 'tts')
-PLIKI = ['story.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js']
+PLIKI = ['story.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js']
 NA_PACZKE = 60
 HZ = 22050
 

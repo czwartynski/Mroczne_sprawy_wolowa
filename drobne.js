@@ -27,7 +27,7 @@ async function portfel(q) {
 }
 export function setupDrobne() {
   let w = 0, nast = 8; const old = G.each; G.each = dt => {
-    old?.(dt); if (G.bot || G.p.indoor) return; for (const q of [...L]) { const d = dist(q, G.p); q.bl.scale.setScalar(.14 + Math.max(0, Math.sin(G.time * 3 + q.x)) ** 6 * .5); if (q.typ !== 'portfel' && !G.p.car && d < 1.15) wez(q); else if (G.time > q.t || d > 170) zdejmij(q); }
+    old?.(dt); if (G.bot || G.p.indoor) return; for (const q of [...L]) { const d = dist(q, G.p); q.bl.scale.setScalar(.14 + Math.max(0, Math.sin(G.time * 3 + q.x)) ** 6 * .5); if (q.typ !== 'portfel' && !G.p.car && !(G.p.y > .5) && d < 1.15) wez(q); else if (G.time > q.t || d > 170) zdejmij(q); }
     if ((w += dt) < 1) return; nast -= w; w = 0; if (nast > 0 || L.length > 3 || G.p.car) return; nast = rnd(35, 70); if (s().zyc.grD !== s().day) { s().zyc.grD = s().day; s().zyc.grN = 0; } if (s().zyc.grN >= 14) return;
     for (let i = 0; i < 12; i++) { const n = W.nodes[W.nearNode(G.p.x + rnd(-45, 45), G.p.z + rnd(-45, 45))], e = n?.e[0]; if (!e) continue; const m = W.nodes[e.to], l = Math.hypot(m.x - n.x, m.z - n.z) || 1, t = Math.random(), b = (e.w / 2 + .9) * pickR([1, -1]), x = n.x + (m.x - n.x) * t - (m.z - n.z) / l * b, z = n.z + (m.z - n.z) * t + (m.x - n.x) / l * b, d = Math.hypot(x - G.p.x, z - G.p.z); if (d < 9 || d > 60 || !W.free(x, z, .4)) continue; s().zyc.grN++; const r = Math.random(); poloz(r < .68 ? 'moneta' : r < .84 ? 'guzik' : r < .92 ? 'banknot' : 'portfel', x, z); break; }
   };

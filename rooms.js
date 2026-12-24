@@ -413,6 +413,7 @@ export const roomAt = (x, z) => x > 1340 ? ROOMS.find(r => inR(r, x, z)) : null;
 const angTo = (x, z, a, b) => Math.atan2(a - x, b - z);
 /* środek (wolne miejsce) i ustawienia dla postaci: m = [{x,z,yaw,sit}] */
 export function roomPos(id) { const r = byId(id); if (!r) return null; const [x, z] = r.mid || [r.w / 2, r.d / 2], q = W.nearFree(r.x + x, r.z + z, .4); return { id, x: q[0], z: q[1], out: { x: r.x + r.out[0], z: r.z + r.out[1] }, m: (r.m || []).map(m => ({ x: r.x + m[0], z: r.z + m[1], yaw: m[2], sit: m[3] || 0 })) }; }
+export { basic, bed, wardrobe, radio, armchair, PLAK, winL, noc, clock, txt, old };
 let back = null, busy = 0;
 export async function enter(id, v = 0) { const r = byId(id); if (!r || busy) return; busy = 1; if (!G.p.indoor) back = { id, v, x: G.p.x, z: G.p.z }; try { S.click(); await C.fade(() => { C.tele(r.x + r.out[0], r.z + r.out[1]); see(G.p); }); } finally { busy = 0; } }
 export async function leave() { if (busy || !G.p.indoor) return; busy = 1; const r = roomAt(G.p.x, G.p.z), h = back && (!r || back.id === r.id) ? back : (r?.hubs?.[0][0] || r?.hub)?.() || W.places.dworzec.door; back = null; try { S.click(); await C.fade(() => { C.tele(h.x, h.z); see(G.p); }); } finally { busy = 0; } }

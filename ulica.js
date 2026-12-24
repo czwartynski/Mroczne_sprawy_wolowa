@@ -37,7 +37,7 @@ async function pretensje(z, txt, kwota, kara) {
 const osilek = n => () => { const a = npc(m('#231d1d', { fat: 1.2 }), G.p.x + 5, G.p.z + 4, n, { still: 0, safe: 0, friend: 0, keep: 0, kind: 'gang', hp: 45 }); a.hostile = 1; toast(`${n} ma do ciebie sprawę`); }, donos = () => { toast('Dziesięć minut później komenda ma twój rysopis. Z oceną.'); C.setStars(Math.max(G.stars, 1)); }, obmowa = () => { town(-3); toast('Do wieczora wie o tym cała ulica. Łącznie z oknami.'); };
 
 /* ---------- kot ---------- */
-function kot(f, p, c1, c2) {
+export function kot(f, p, c1, c2) {
   const ms = W.prop(C.scene, (g, c) => { const b = c(c1), k = c(c2); g.cone(0, -.02, .1, .13, .3, 8, b, 0, .07, 7); g.box(0, -.02, .15, .36, .14, .29, 0, b, 7); g.box(0, .19, .13, .12, .24, .37, 0, b, 7); g.box(0, .26, .06, .04, .25, .3, 0, k, 7); g.box(0, .165, .1, .02, .14, .25, 0, k, 7); for (const x of [-.045, .045]) { g.cone(x, .19, .03, .37, .43, 4, b, 0, 0, 7); g.box(x, .1, .04, .04, 0, .16, 0, k, 7); g.box(x, -.15, .045, .05, 0, .16, 0, b, 7); } g.cone(0, -.23, .025, .24, .52, 5, b, 0, .018, 7); });
   const a = { x: p.x, z: p.z, m: ms, v: 0 }; f.clean.push(() => { C.scene.remove(ms); ms.geometry.dispose(); }); a.sync = () => { ms.position.set(a.x, a.v ? Math.abs(Math.sin(G.time * 14)) * .05 : 0, a.z); if (a.yaw !== undefined) ms.rotation.y = a.yaw; }; a.sync(); return a;
 }

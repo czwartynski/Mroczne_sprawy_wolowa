@@ -158,7 +158,15 @@ const SLATE = col('#2b2f36'), COPPER = col('#3c5a50'), BRICK = col('#5b2a1e'), C
 
 /* ---------- drogi: graf ---------- */
 export const nodes = [], places = {}, doorsAll = [], roads = [], lampPos = [];
-export const buildings = [];
+export const buildings = [], bsiat = new Map();
+const wP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const a = P[i], b = P[i + 1], d = P[j], e = P[j + 1]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+/* budynek w punkcie i wysokość powierzchni, po której da się iść: 0 ziemia, 99 nie da się */
+export function budynek(x, z) { for (const b of bsiat.get(Math.floor(x / 40) + ',' + Math.floor(z / 40)) || []) if (x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && wP(b.P, x, z)) return b; return null; }
+const doKr = (P, x, z) => { let m = 1e9; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const ax = P[j], az = P[j + 1], bx = P[i], bz = P[i + 1], l = (bx - ax) ** 2 + (bz - az) ** 2, t = l ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l)) : 0; m = Math.min(m, Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z)); } return m; };
+export function wys(x, z) {
+  const b = budynek(x, z); if (b) { const d = b.dach; if (!d || b.k === 'ratusz' || b.k === 'zamek' && Math.hypot(b.cx - x, b.cz - z) < 9) return 99; if (d.t === 'p') return b.h; if (d.t === 'g') { const v = Math.abs(-(x - d.mx) * Math.sin(d.ang) + (z - d.mz) * Math.cos(d.ang)); return b.h + d.rise * Math.max(0, 1 - v / (d.Sh / 2)); } return wP(d.ins, x, z) ? b.h + d.up : b.h + d.up * Math.min(1, doKr(b.P, x, z) / d.d); }
+  const s = solidAt(x, z); if (!s) return 0; return s === 4 ? 3.8 : bsiat.get(Math.floor(x / 40) + ',' + Math.floor(z / 40))?.some(b => doKr(b.P, x, z) < 1.2) ? 0 : 99;
+}
 let carMain = null;
 const nkey = new Map();
 function node(x, z) { const k = x.toFixed(1) + ',' + z.toFixed(1); let i = nkey.get(k); if (i === undefined) { i = nodes.length; nodes.push({ x, z, e: [], car: 0 }); nkey.set(k, i); } return i; }
@@ -239,7 +247,7 @@ export function build(M, scene) {
     if (s === 2 || s === 3 || s === 4 || s === 8) wc = BRICK.clone().multiplyScalar(.9 + R() * .4); if (s === 1) wc = CONC.clone().multiplyScalar(.9 + R() * .3);
     if (s === 7) wc = col(['#4a4036', '#3d3a36', '#5a5348'][R() * 3 | 0]); if (k === 'bank') wc = STONE.clone(); if (k === 'karol') wc = col('#a08a5e'); if (k === 'zamek') wc = col('#9b8f74'); if (k === 'ratusz') wc = col('#a08d68'); if (k === 'komenda') wc = col('#74776f'); if (k === 'szpital') wc = col('#918f86');
     if (k === 'ratusz' || k === 'zamek') h += 3.1;
-    const B = { k, h, P, cx, cz, rc: RC }; buildings.push(B); if (k !== 'kam' && k !== 'dom' && k !== 'blok' && k !== 'hala' && k !== 'szopa' && !places[k]) places[k] = B;
+    const B = { k, h, P, cx, cz, rc: RC }; buildings.push(B); { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); c = Math.max(c, P[i]); b = Math.min(b, P[i + 1]); d = Math.max(d, P[i + 1]); } B.bb = [a, b, c, d]; for (let i = Math.floor(a / 40); i <= Math.floor(c / 40); i++) for (let j = Math.floor(b / 40); j <= Math.floor(d / 40); j++) { const q = i + ',' + j; bsiat.has(q) ? bsiat.get(q).push(B) : bsiat.set(q, [B]); } } if (k !== 'kam' && k !== 'dom' && k !== 'blok' && k !== 'hala' && k !== 'szopa' && !places[k]) places[k] = B;
     if (k === 'wieza') { const r = Math.min(4, Math.hypot(RC[0] - RC[2], RC[1] - RC[3]) / 2); g.cone(cx, cz, r, 0, 14, 12, wc, 0, r * .85, 8); g.cone(cx, cz, r * 1.35, 14, 21, 12, wc, 0, r * 1.35, 8); g.cone(cx, cz, r * 1.5, 21, 25, 12, SLATE); continue; }
     // dach
     const c = [[RC[0], RC[1]], [RC[2], RC[3]], [RC[4], RC[5]], [RC[6], RC[7]]]; const e1 = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]), e2 = Math.hypot(c[2][0] - c[1][0], c[2][1] - c[1][1]); if (e1 < e2) c.push(c.shift());
@@ -254,7 +262,7 @@ export function build(M, scene) {
       g.poly([[q[3][0], Y, q[3][1]], [q[2][0], Y, q[2][1]], [m1[0], T, m1[1]], [m0[0], T, m0[1]]], [0, 1, 0], colr, ar, 9);
       g.poly([[q[1][0], Y, q[1][1]], [q[2][0], Y, q[2][1]], [m1[0], T, m1[1]]], [m1[0] - mx, 0, m1[1] - mz], wc, [[0, 0, 0, sd]], s === 2 || s === 3 ? 8 : 7);
       g.poly([[q[0][0], Y, q[0][1]], [q[3][0], Y, q[3][1]], [m0[0], T, m0[1]]], [m0[0] - mx, 0, m0[1] - mz], wc, [[0, 0, 0, sd]], s === 2 || s === 3 ? 8 : 7);
-      B.top = T; return [m0, m1];
+      B.top = T; B.dach = { t: 'g', mx, mz, ang, Sh: Sh * sc, rise }; return [m0, m1];
     };
     if (church) {
       const ends = gable(Math.min(13, Sh * .62), k === 'karol' ? TILE[0] : k === 'wawrzyniec' ? TILE[2] : SLATE, .3, .93);
@@ -262,11 +270,11 @@ export function build(M, scene) {
       if (k === 'wawrzyniec') { const tx = E[0] + ux * 4.5, tz = E[1] + uz * 4.5; g.box(tx, tz, 9, 9, 0, 31, ang, wc, 3, .2); g.box(tx, tz, 9.8, 9.8, 30, 31.4, ang, STONE, 8, .2); g.cone(tx, tz, 6.4, 31.4, 53, 8, COPPER, ang + .39); g.box(tx, tz, .25, .25, 53, 56, ang, SLATE, 7); g.box(tx, tz, 1.5, .25, 54.6, 54.9, ang, SLATE, 7); for (const q of [.18, .38, .58, .78]) for (const sg of [-1, 1]) g.box(mx + (E[0] - mx) * (1 - 2 * q) - Math.sin(ang) * sg * Sh * .52, mz + (E[1] - mz) * (1 - 2 * q) + Math.cos(ang) * sg * Sh * .52, 1.1, 2, 0, 9, ang, wc, 8, .1); places.tower = [tx, tz, 30]; }
       else if (k === 'karol') { for (const sg of [-1, 1]) { const tx = E[0] + ux * 3 - Math.sin(ang) * sg * Sh * .3, tz = E[1] + uz * 3 + Math.cos(ang) * sg * Sh * .3; g.box(tx, tz, 5, 5, 0, 20, ang, wc, 5, .4); g.box(tx, tz, 5.6, 5.6, 19.4, 20.2, ang, STONE, 7); g.cone(tx, tz, 3.3, 20.2, 22, 8, COPPER, ang + .39, 3.6); g.cone(tx, tz, 3.6, 22, 25, 8, COPPER, ang + .39, 1); g.cone(tx, tz, 1, 25, 27, 8, COPPER, ang + .39, 1.1); g.cone(tx, tz, 1.1, 27, 31, 8, COPPER, ang + .39); } }
       else { const tx = E[0] + ux * 2, tz = E[1] + uz * 2; g.box(tx, tz, 3, 3, h, h + 7, ang, wc, 5, .4); g.cone(tx, tz, 2.4, h + 7, h + 9, 8, COPPER, 0, 2.6); g.cone(tx, tz, 2.6, h + 9, h + 13, 8, COPPER); }
-    } else if (s === 1 || s === 4 && Sh > 40 || (s === 2 && !rect)) { g.cap(P, h, col('#26262a'), 7); }
+    } else if (s === 1 || s === 4 && Sh > 40 || (s === 2 && !rect)) { g.cap(P, h, col('#26262a'), 7); B.dach = { t: 'p' }; }
     else if (rect) { gable(k === 'szopa' ? Sh * .16 : Math.min(6.5, Sh * (s === 2 ? .22 : .42)), s === 7 ? col('#33302e') : s === 2 || k === 'szpital' ? SLATE : rc); if ((s === 0 || s === 6) && R() < .85) { const t = (R() - .5) * .6; g.box(mx + Math.cos(ang) * Lg * t, mz + Math.sin(ang) * Lg * t, .8, .6, h + 1, B.top + 1, ang, BRICK, 8); } }
     else { // mansarda
       const ins = [], d = Math.min(1.8, Sh * .2); for (let i = 0; i < n; i++) { const p = 2 * ((i + n - 1) % n), q = 2 * i, r = 2 * ((i + 1) % n); let ax = P[q] - P[p], az = P[q + 1] - P[p + 1], bx = P[r] - P[q], bz = P[r + 1] - P[q + 1]; const la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1; let nx = -az / la - bz / lb, nz = ax / la + bx / lb; const ln = Math.hypot(nx, nz) || 1; ins.push(P[q] + nx / ln * d, P[q + 1] + nz / ln * d); }
-      const up = s === 4 ? 1 : 2.4; for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); g.poly([[P[a], h, P[a + 1]], [P[b], h, P[b + 1]], [ins[b], h + up, ins[b + 1]], [ins[a], h + up, ins[a + 1]]], [P[b + 1] - P[a + 1], 1.5, P[a] - P[b]], rc, [[0, 0, 0, 0], [3, 0, 0, 0], [3, 3, 0, 0], [0, 3, 0, 0]], 9); } g.cap(ins, h + up, rc, 7);
+      const up = s === 4 ? 1 : 2.4; for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); g.poly([[P[a], h, P[a + 1]], [P[b], h, P[b + 1]], [ins[b], h + up, ins[b + 1]], [ins[a], h + up, ins[a + 1]]], [P[b + 1] - P[a + 1], 1.5, P[a] - P[b]], rc, [[0, 0, 0, 0], [3, 0, 0, 0], [3, 3, 0, 0], [0, 3, 0, 0]], 9); } g.cap(ins, h + up, rc, 7); B.dach = { t: 'm', ins, d, up };
     }
     if (k === 'ratusz') { g.box(cx, cz, 7, 7, 0, 27, ang, wc, 0, .7); g.box(cx, cz, 7.8, 7.8, 26, 27.3, ang, STONE, 7); g.cone(cx, cz, 4.6, 27.3, 30, 8, COPPER, ang + .39, 4.8); g.cone(cx, cz, 4.8, 30, 34, 8, COPPER, ang + .39, 1.6); g.cone(cx, cz, 1.6, 34, 37, 8, COPPER, ang + .39, 1.6); g.cone(cx, cz, 1.7, 37, 45, 8, COPPER, ang + .39); places.clock = [cx, 23, cz, ang]; }
     if (k === 'mlyn') g.box(mx, mz, 7, 7, h, h + 9, ang, wc, 2);
