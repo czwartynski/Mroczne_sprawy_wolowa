@@ -10,7 +10,7 @@ let dq = 0;
 export function ask(who, text, opts = ['Dalej'], npc) {
   /* dwa dialogi naraz: drugi czeka, aż pierwszy się zamknie */
   if ($('#dlg').classList.contains('on')) return new Promise(r => { const i = setInterval(() => { if (!$('#dlg').classList.contains('on')) { clearInterval(i); r(); } }, 60); }).then(() => ask(who, text, opts, npc));
-  return new Promise((res, rej) => {
+  ui.kto = who; return new Promise((res, rej) => {
     const d = $('#dlg'), b = d.querySelector('.b'), id = ++dq; b.innerHTML = ''; const h = document.createElement('h3'), p = document.createElement('p'); h.textContent = who; p.textContent = text; b.append(h, p); d.classList.add('on'); ui.open++; ui.portrait?.(npc, d.querySelector('canvas'));
     mow(who, text, { kobieta: !!npc?.o?.woman });
     const done = v => { if (dq !== id && !d.classList.contains('on')) return; removeEventListener('keydown', kd, true); d.classList.remove('on'); ui.open--; ui.cancel = null; cisza(); S.click(); v < 0 ? rej('fail') : res(v); };

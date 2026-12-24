@@ -32,3 +32,13 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 - Fakty w Kronice: głównie hasło [Wołów w Wikipedii](https://pl.wikipedia.org/wiki/Wołów), częściowo bez przypisów.
 
 Świadome odstępstwa: kartek na żywność w 1962 roku nie było, a browar, postacie i zdarzenia poza opisami w Kronice i wycinkach są zmyślone.
+
+## Nowsze dodatki
+
+- **Taksówka** (T na mapie): wozisz, dopóki chcesz. Ośmioro pasażerów, każdy chce czegoś innego, napiwki za dobrą jazdę.
+- **Pojazdy z epoki**: Star, San, Junak, rower, Ursus i furmanka. Każdym możesz pojechać. H trąbi, L gasi koguta.
+- **Papierosy i wódka**: zjednują i rozwiązują języki. Pijany zdradza sekrety, ale też zmyśla.
+- **Karta informacji** w ekwipunku (I): hasła, liczby i sekrety, z podanym źródłem.
+- **Graty** z rupieci (? na mapie) łączysz w narzędzia, na przykład parasol z magnesem w wędkę na klucze.
+- **Rozmowy bez głosów**: Menu, Ustawienia, „Rozmowy: sam tekst”.
+

@@ -29,6 +29,10 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | gry.js | minigry ręczne, karty, kubki, pojedynek | zagadki |
 | zapis.js, sw.js, manifest.webmanifest | zapisy, kod przenoszenia, PWA | wydajnosc |
 | ui.js | okna, dialog `ask`, minigry | zagadki |
+| pojazdy.js | ciężarówka, autobus, motocykl, rower, ciągnik, furmanka (POJ: wymiary, tempo, masa) | auta |
+| taxi.js | kursy taksówką i pasażerowie (PAS) | zlecenia |
+| graty.js | graty, narzędzia, karta informacji (G.wpis), dziwne wstawki | przedmioty |
+| drobne.js | monety i portfele na chodniku | miasto |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
 
 ## Zasady

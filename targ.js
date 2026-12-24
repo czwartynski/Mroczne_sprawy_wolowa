@@ -55,7 +55,7 @@ const zna = (b, k) => b.c.includes(PLOTKI[k].c), st = k => notes()[k]?.st || 0;
 /* losuje plotkę; raz obalona wraca już tylko jako prawda */
 export function heard(b, fp = .35, only) {
   const L = Object.keys(PLOTKI).filter(k => (!b || zna(b, k)) && (!only || PLOTKI[k].c === only) && PLOTKI[k].gdy() && st(k) % 3 === 0); if (!L.length) return null;
-  const k = pickR(L), P = PLOTKI[k], f = !notes()[k] && Math.random() < fp, i = Math.random() * (f ? P.n : P.t).length | 0; notes()[k] = { st: 1, f: f ? 1 : 0, i, w: b?.id || 'ucho', d: s().day }; xp('gadka', 5); return k;
+  const k = pickR(L), P = PLOTKI[k], f = !notes()[k] && Math.random() < fp, i = Math.random() * (f ? P.n : P.t).length | 0; notes()[k] = { st: 1, f: f ? 1 : 0, i, w: b?.id || 'ucho', d: s().day, od: b?.n || 'podsłuchane' }; xp('gadka', 5); return k;
 }
 export const tekst = k => { const q = notes()[k], P = PLOTKI[k]; return (q.f ? P.n : P.t)[q.i] || P.t[0]; };
 const who = id => id === 'ucho' ? 'podsłuchane' : BYWALCY.find(b => b.id === id)?.n || 'ktoś z targu';

@@ -156,7 +156,7 @@ async function zatrzymaj(w) {
       { t: 'Poczęstuj papierosem', off: !has('papierosy'), s: 'zyskasz chwilę i zobaczysz, czy bierze' }, { t: has('chusta') ? 'Uśpij chustą' : 'Ogłusz po cichu', s: proc(k) + ', potem sznur i piwnica albo bagażnik' }, 'Niech biegnie'], a);
     if (r === 0) { cash(-cena, 'za krótką pamięć'); if (a.uczc && los(.6)) { toast(`${a.name} zabiera pieniądze jako dowód rzeczowy.`); w.c.n = Math.min(5, w.c.n + 1); w.boost = 3; } else { xp('gadka', 14); toast('„Nic nie widziałem. Mogę to dać na piśmie.”'); zdejmij(w); } return; }
     if (r === 1 || r === 2) { if (los(r === 1 ? g : f)) { xp(r === 1 ? 'gadka' : 'walka', 18); if (r === 2) s().town--; toast(r === 1 ? '„Do filmu? To ja chcę być w napisach.”' : '„Trzy kopie? Nie, dziękuję. Ja już nic nie wiem.”'); zdejmij(w); } else { w.br++; w.boost = 3; toast('Nie kupił tego. Biegnie dalej, tylko szybciej.'); } return; }
-    if (r === 3) { give('papierosy', -1); a.znam = 1; w.tel = 0; toast(a.uczc ? 'Pali i patrzy z pogardą. Ten jest uczciwy.' : 'Pali i patrzy na twój portfel. Ten bierze.'); return; }
+    if (r === 3) { G.fajka(); a.znam = 1; w.tel = 0; toast(a.uczc ? 'Pali i patrzy z pogardą. Ten jest uczciwy.' : 'Pali i patrzy na twój portfel. Ten bierze.'); return; }
     if (r === 4) { if (has('chusta')) give('chusta', -1); if (los(k)) { p.m.userData.punch = 1; a.ko(1); xp('skr', 15); C.crime(2, a.x, a.z, 'ogłuszenie'); } else { w.br++; w.boost = 4; toast('Uchylił się. Lata w kolejkach dają refleks.'); } }
   } catch { }
 }

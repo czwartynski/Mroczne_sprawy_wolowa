@@ -1,4 +1,5 @@
 // Proceduralne postacie i samochody.
+import { POJ, NAZWY, pojazd } from './pojazdy.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { lit, X0, Z0, GW, GH } from './world.js';
@@ -274,11 +275,12 @@ function parts(o, type) {
 }
 
 const VAN = { nysa: 1, sanit: 1 };
-export const CARN = { warszawa: 'Warszawa M-20', taxi: 'Warszawa – taksówka', mo: 'Warszawa MO', syrena: 'Syrena 101', nysa: 'Nysa N59', sanit: 'Nysa – sanitarka' };
+export const CARN = { ...NAZWY, warszawa: 'Warszawa M-20', taxi: 'Warszawa – taksówka', mo: 'Warszawa MO', syrena: 'Syrena 101', nysa: 'Nysa N59', sanit: 'Nysa – sanitarka' };
 let signT; const sign = () => { if (signT) return signT; const c = document.createElement('canvas'); c.width = 128; c.height = 48; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 48); x.fillStyle = '#100a04'; x.font = 'bold 40px Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TAXI', 64, 26); signT = new THREE.CanvasTexture(c); signT.colorSpace = THREE.SRGBColorSpace; return signT; };
 const signG = box(.4, .14, .13); { const u = signG.attributes.uv; for (let i = 0; i < u.count; i++) if (i < 16) u.setXY(i, .02, .02); } signG.translate(0, 1.69, .02);
 const beacG = lathe([[.085, 0], [.085, .03], [.07, .1], [.035, .135], [.001, .14]], 12), FLIP = M4(0, 0, 0, 0, Math.PI);
 export function car(type = 'warszawa', color) {
+  if (POJ[type]) { const g = pojazd(type, color, { beamG, beamMat }); lights(g, 0); return g; }
   mats(); const c = color || { warszawa: '#2b2a28', taxi: '#23262b', mo: '#3f5160', syrena: '#6b6148', nysa: '#4e5a4c', sanit: '#cfc9b8' }[type], S0 = SH(type), { K } = S0, { L } = K, g = new THREE.Group(), wheels = [];
   const add = (q, m, sh) => { const o = new THREE.Mesh(q, m); o.castShadow = !!sh; g.add(o); return o; };
   for (const s of [-1, 1]) for (const z of K.wz) { const w = new THREE.Group(), a = new THREE.Object3D(); a.rotation.x = z + s; w.add(a); w.position.set(s * K.wx, .335, z); w.userData.f = z > 0; g.add(w); wheels.push(w); }
