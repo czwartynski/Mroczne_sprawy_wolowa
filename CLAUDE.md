@@ -40,6 +40,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | wesele.js | wesele w remizie i kot Protokół | misje-poboczne |
 | koniec.js | bilans czynów `bil(k,z,t)`, portret gracza, gazeta na koniec | fabula |
 | ruch.js | znaki i pasy, `G.przepisy` dla aut, mandaty, światła, kierunkowskazy, uszkodzenia `c.usz` i rysunek auta | auta |
+| dotyk.js | telefon: gałka `G.an` {x,y,m}, przyciski od dotknięcia, pedały; układ w style.css pod `.zgalka` | nawigacja |
 | kamery.js | widoki w aucie i kabina, kamera za plecami, wybór sterowania `G.ster()` | auta |
 | foto.js, dzwieki.js | tryb foto z albumem (IndexedDB); dźwięk otoczenia i echo | dzwiek |
 | dyzur.js, centrala.js | zlecenia pod J, radio centrali, postoje taksówek | sluzby |
@@ -78,6 +79,10 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - `sh narzedzia/paczka.sh` składa `wydanie/`; `node narzedzia/test_pwa.js` sprawdza grę bez sieci
 - `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
 - `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu
+
+Gałka: `node narzedzia/test_galka.js h|v` (dwa palce, bieg, kamera, auto, nakładanie się przycisków).
+
+Grafika: `U.uHi` = 1 tylko na najwyższej (wnęki okien, wnętrza, wypukłość z `gHt`, cień przy murach `uAO`); gdy gra zwalnia, gaśnie jako pierwsza.
 
 Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowiedzi na emulowanym telefonie. Cel pod palcem wybiera `cel()` w core.js, `pilnujCelu` goni idących. Koła, mechanik Tłok, właściciel i przechodnie: auta.js.
 

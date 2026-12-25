@@ -59,3 +59,5 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 - **Nocne lokale**: pięć miejsc do przeszukania po 21. Torba jest mała, a w środku ktoś może być.
 - **Bar i cela**: siłowanie na rękę, rzutki, kości, rura, gryps i krata.
 - **Rowery**: jeżdżą po mieście i stoją pod murami. Cudze mają właścicieli.
+- **Telefon**: lewy kciuk chodzi (do końca to bieg), prawy obraca kamerę, przyciski pod prawym kciukiem. W aucie lewy skręca, prawy trzyma gaz. Czułość kamery w Menu, Ustawienia.
+- **Grafika**: okna z głębią i odbiciem nieba, wnętrza za szybą, faktura tynku, cegły, dachówki i bruku.

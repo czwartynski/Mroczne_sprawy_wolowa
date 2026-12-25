@@ -19,10 +19,10 @@ export function wyborTrud() { const r = $('#title .row'); if (!r || $('#trud')) 
 
 /* ---------- samouczek: podpowiada to, co właśnie się przyda, i znika po wykonaniu ---------- */
 const dt_ = C.dotyk, KROKI = [
-  ['Ruch', dt_ ? 'Stuknij w ziemię, a Zenek tam pójdzie. Dwa szybkie stuknięcia to bieg.' : 'Kliknij w ziemię albo użyj W A S D. Shift to bieg.', () => (T.x ??= [G.p.x, G.p.z], Math.hypot(G.p.x - T.x[0], G.p.z - T.x[1]) > 4), () => !G.p.car],
-  ['Rozglądanie', dt_ ? 'Przeciągnij palcem po ekranie, żeby obrócić kamerę.' : 'Przeciągnij myszą, żeby obrócić kamerę.', () => (T.y ??= G.camYaw, Math.abs(G.camYaw - T.y) > .5), () => !G.p.car],
-  ['Ludzie i drzwi', dt_ ? 'Stuknij w człowieka, auto albo drzwi. Zenek podejdzie sam.' : 'Kliknij człowieka, auto albo drzwi. Z bliska działa też E.', () => ui.open > 0 || G.p.car],
-  ['Za kierownicą', dt_ ? 'Przytrzymaj palec tam, dokąd chcesz jechać. Mury są twardsze od auta.' : 'W i S to gaz i hamulec, A i D skręt. Mury są twardsze od auta.', () => (T.j = (T.j || 0) + Math.abs(G.p.car?.v || 0) * .3) > 60, () => G.p.car],
+  ['Ruch', dt_ ? 'Połóż lewy kciuk na ekranie i przesuń go. Lekko to spacer, do końca to bieg.' : 'Kliknij w ziemię albo użyj W A S D. Shift to bieg.', () => (T.x ??= [G.p.x, G.p.z], Math.hypot(G.p.x - T.x[0], G.p.z - T.x[1]) > 4), () => !G.p.car],
+  ['Rozglądanie', dt_ ? 'Przeciągnij prawym kciukiem po ekranie, żeby obrócić kamerę.' : 'Przeciągnij myszą, żeby obrócić kamerę.', () => (T.y ??= G.camYaw, Math.abs(G.camYaw - T.y) > .5), () => !G.p.car],
+  ['Ludzie i drzwi', dt_ ? 'Stuknij w człowieka, auto albo drzwi, a Zenek podejdzie sam. Z bliska wystarczy Akcja.' : 'Kliknij człowieka, auto albo drzwi. Z bliska działa też E.', () => ui.open > 0 || G.p.car],
+  ['Za kierownicą', dt_ ? 'Lewy kciuk skręca, prawy trzyma Gaz albo Hamuj. Mury są twardsze od auta.' : 'W i S to gaz i hamulec, A i D skręt. Mury są twardsze od auta.', () => (T.j = (T.j || 0) + Math.abs(G.p.car?.v || 0) * .3) > 60, () => G.p.car],
   ['Radio', dt_ ? 'W aucie masz radio. Przycisk Radio w menu zmienia stację.' : 'W aucie masz radio. Klawisz N zmienia stację.', () => G.radioRuszone, () => G.p.car],
   ['Mapa', dt_ ? 'Otwórz mapę przyciskiem. Kolorowe kropki to miejsca, w których coś się dzieje.' : 'Otwórz mapę klawiszem M. Kolorowe kropki to miejsca, w których coś się dzieje.', () => /Wołów/.test($('.modal h2')?.textContent || ''), () => !G.p.car],
   ['Ekwipunek', dt_ ? 'Zajrzyj do ekwipunku. Dwa przedmioty czasem dają trzeci.' : 'Zajrzyj do ekwipunku (I). Dwa przedmioty czasem dają trzeci.', () => /Ekwipunek/.test($('.modal h2')?.textContent || ''), () => !G.p.car],
