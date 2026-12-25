@@ -37,6 +37,8 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 
 - **Taksówka** (T na mapie): wozisz, dopóki chcesz. Ośmioro pasażerów, każdy chce czegoś innego, napiwki za dobrą jazdę.
 - **Pojazdy z epoki**: Star, San, Junak, rower, Ursus i furmanka. Każdym możesz pojechać. H trąbi, K włącza koguta.
+- **Fizyka jazdy**: auta nurkują przy hamowaniu, kładą się w zakręcie, na mokrym i śniegu lekko zarzuca, po zderzeniu się obracają. Skrzynki i kanki z chodnika fruwają.
+- **Walka**: zamach, ciosy proste, sierpy i podbródkowe, przeciwnicy krążą. Paski życia widać przy najwyżej trzech przeciwnikach, w większej burdzie tylko własny.
 - **Papierosy i wódka**: zjednują i rozwiązują języki. Pijany zdradza sekrety, ale też zmyśla.
 - **Karta informacji** w ekwipunku (I): hasła, liczby i sekrety, z podanym źródłem.
 - **Graty** z rupieci (? na mapie) łączysz w narzędzia, na przykład parasol z magnesem w wędkę na klucze.

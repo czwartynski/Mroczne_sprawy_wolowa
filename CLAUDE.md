@@ -48,7 +48,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | straz.js, kogut.js | pożary i wóz strażacki; retro kogut | sluzby |
 | cel.js, ulice.js | trasa do celu, główna kropka, nazwy ulic | nawigacja |
 | bar.js, cela.js | siłowanie, rzutki, kości; sprawy pod celą: rura, kipisz, krata, gryps | zagadki |
-| walka.js, bron.js | `G.bij`, `G.zamachnij`, garda, odrzut; broń palna `BRON` i ręczna `RECZNE`, zabieranie broni | balans |
+| walka.js, bron.js | `G.bij`, `G.zamachnij`, garda, odrzut, praca nóg `G.kroki`, reakcja `G.drgnij(kogo, od kogo, siła)`, paski życia `G.paski` (wrogowie tylko do 3, w bójce ulicznej sam gracz); poza ciosu i stopy: `bij`/`stopy` w people.js; broń palna `BRON` i ręczna `RECZNE`, zabieranie broni | walka, paski, balans |
+| fizyka.js | `Car.drive`, charakter pojazdów `CHAR`, przyczepność `przycz`, poślizg `c.vl` (bok) i obrót `c.wr`, zawieszenie `G.buja`, zderzenia `G.zderz`/`G.odrzuc`, potrąceni `G.potrac`/`G.rzut`, ślady, woda, skrzynki i kanki `G.rzeczy`; jezdnia: `W.jezdnia` | poslizg, zderz, potrac, mury |
 | lokale.js | nocne przeszukiwanie: `LOKALE`, schowki `SCH`, torba, ludzie w środku, stan `s.lok`; pokój `lokal` w pokoje.js | przedmioty |
 | rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |

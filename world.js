@@ -1,6 +1,7 @@
 // Świat: siatka kolizji, mapa światła latarni, budynki, ulice, drzewa, deszcz.
 import * as THREE from 'three';
 export const X0 = -1150, Z0 = -840, GW = 2640, GH = 1680;
+export const jezdnia = new Uint8Array(GW * GH);   // 1 = asfalt, 2 = bruk, 0 = poza jezdnią
 export const solid = new Uint8Array(GW * GH);     // 0 = wolne, inaczej wysokość w metrach
 export let leafMat = null;
 export let light = null;                          // jasność latarni 0..255 na metr
@@ -346,6 +347,7 @@ export function build(M, scene) {
   for (const P of M.paved) face(P, cob, 2);
   const inOld = r => Math.hypot(r.P[0] - 480, r.P[1] - 50) < 250;
   for (const r of roads) if (!CARS[r.c]) ribbon(r.P, r.w, r.c === 'service' ? asph.clone().multiplyScalar(1.1) : r.c === 'path' || r.c === 'track' ? col('#4a4234') : cob, r.c === 'path' || r.c === 'track' ? 0 : r.c === 'service' ? 1 : 3);
+  for (const r of roads) if (CARS[r.c]) for (let i = 2; i < r.P.length; i += 2) { const ax = r.P[i - 2], az = r.P[i - 1], dx = r.P[i] - ax, dz = r.P[i + 1] - az, L = Math.hypot(dx, dz) || 1, t = inOld(r) || r.c === 'living_street' ? 2 : 1; for (let a = 0; a <= L; a += .7) for (let o = -r.w / 2; o <= r.w / 2; o += .7) { const k = idx(ax + dx * a / L - dz / L * o, az + dz * a / L + dx / L * o); if (k >= 0) jezdnia[k] = t; } }
   for (const r of roads) if (CARS[r.c]) ribbon(r.P, r.w, inOld(r) || r.c === 'living_street' ? cob : asph, inOld(r) || r.c === 'living_street' ? 2 : 1);
   const gm = G.mesh(groundMat); gm.renderOrder = -10; gm.receiveShadow = true; gm.frustumCulled = false; gm.layers.set(1); scene.add(gm);
   // szyny

@@ -36,6 +36,10 @@ export const S = {
   woda() { if (C) ns(C.currentTime, .5, .16, 2600, .6); },
   dzyn(v = 1) { if (!C) return; const t = C.currentTime; for (let i = 0; i < 5; i++) { no(1900, t + i * .05, 'square', .06, .09 * v, 4200); no(2540, t + i * .05 + .02, 'triangle', .07, .11 * v, 6000); } },
   dech() { if (!C) return; const t = C.currentTime; ns(t, 1.1, .35, 900, .6); no(196, t, 'sawtooth', .9, .06, 900); no(247, t, 'sawtooth', .9, .05, 900); },
+  pisk(v = 1, sn) { if (!C) return; const t = C.currentTime; if (sn) return ns(t, .12, .16 * v, 700, .8); ns(t, .13, .2 * v, 1500 + Math.random() * 500, 7); ns(t, .12, .1 * v, 3200, 1); },
+  kraw(v = 1) { if (!C) return; const t = C.currentTime; ns(t, .1, .45 * v, 190, .9, out, 'lowpass'); no(62, t, 'sine', .14, .3 * v, 400); },
+  kanka(v = 1) { if (!C) return; const t = C.currentTime; for (const [f, g] of [[640, .16], [1130, .1], [1870, .07]]) no(f + Math.random() * 40, t, 'sine', .35, g * v, 5000); ns(t, .06, .2 * v, 2600, 2); },
+  deska(v = 1) { if (!C) return; const t = C.currentTime; ns(t, .07, .4 * v, 520 + Math.random() * 200, 2.5); no(170, t, 'triangle', .06, .2 * v, 900); },
   iskra() { if (!C) return; const t = C.currentTime; for (let i = 0; i < 5; i++) ns(t + i * .05, .05, .32, 3800 + i * 500, 1.2); no(98, t, 'sawtooth', .3, .12, 900); },
   /* dwa rożki w tercji; każdy typ auta ma swój głos, v = głośność z odległości */
   klakson(typ = 'warszawa', v = 1, d = .38) { if (!C || v < .02) return; const T = C.currentTime; if (typ === 'rower') { for (let i = 0; i < 4; i++) no(i % 2 ? 2350 : 2100, T + i * .09, 'sine', .35, .12 * v, 6000); return; } if (typ === 'furmanka') { for (let i = 0; i < 9; i++) no(900 - i * 55 + (i % 2) * 90, T + i * .07, 'sawtooth', .11, .09 * v, 1700); ns(T + .7, .35, .25 * v, 700, .8); return; } const f = { autobus: 262, ciezarowka: 277, straz: 262, ciagnik: 233, motor: 494, syrena: 466, warszawa: 370, taxi: 415, nysa: 311, sanit: 349, mo: 392 }[typ] || 370, t = C.currentTime; for (const k of [1, 1.26]) { no(f * k, t, 'sawtooth', d, .13 * v, 1900, out, .015); no(f * k * 1.004, t, 'square', d, .06 * v, 1500, out, .015); } },
