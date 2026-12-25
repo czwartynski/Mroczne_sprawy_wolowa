@@ -61,3 +61,4 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 - **Rowery**: jeżdżą po mieście i stoją pod murami. Cudze mają właścicieli.
 - **Telefon**: lewy kciuk chodzi (do końca to bieg), prawy obraca kamerę, przyciski pod prawym kciukiem. W aucie lewy skręca, prawy trzyma gaz. Czułość kamery w Menu, Ustawienia.
 - **Grafika**: okna z głębią i odbiciem nieba, wnętrza za szybą, faktura tynku, cegły, dachówki i bruku.
+- **Kieszenie**: leżącego albo takiego, który w bójce podniósł ręce, można przeszukać (E). Trwa to kilka sekund i ktoś może to zobaczyć.

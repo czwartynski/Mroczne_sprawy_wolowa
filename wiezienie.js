@@ -38,7 +38,7 @@ export async function odsiadka(dni = 3, powod = '') {
       }
       if (uciekl) break; await C.fade(() => { s().day++; s().t = 7 * 60; const z = Z(); z.sen = Math.min(100, z.sen + 55); z.glod = Math.max(45, z.glod - 10); z.kac = 0; });
     }
-    if (!uciekl) await ask('Klawisz Nogaj', 'Koniec pobytu. Prosimy o ocenę obsługi. Żartowałem. Wypad.', ['Do niezobaczenia'], { o: C.KLAW });
+    if (!uciekl) await ask('Klawisz Nogaj', 'Koniec pobytu. Tu podpis, tu podpis, sznurówki do odbioru. Wypad.', ['Do niezobaczenia'], { o: C.KLAW });
   } catch (e) { if (e !== 'fail') console.error(e); } finally {
     A.forEach(a => a.kill()); await C.fade(() => { const [x, z] = W.nearFree(-762, -446, .5); C.tele(x, z); if (s().depo) { for (const k in s().depo) if (!['pistolet', 'tt', 'obrzyn', 'kastet'].includes(k)) give(k, s().depo[k]); s().depo = null; } G.p.hp = 100; }); G.areszt = 0; G.dying = 0; s().fl.siedzial = 1; if (uciekl) { s().t = 2 * 60; s().day++; C.setStars(2); toast('Na murze zapala się reflektor. Zniknij, zanim policzą łóżka', 5000); } else toast('Wolność pachnie mokrym asfaltem i cudzym obiadem', 5000); C.save();
   }

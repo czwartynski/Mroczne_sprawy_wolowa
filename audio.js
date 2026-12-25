@@ -36,7 +36,7 @@ export const S = {
   woda() { if (C) ns(C.currentTime, .5, .16, 2600, .6); },
   dzyn(v = 1) { if (!C) return; const t = C.currentTime; for (let i = 0; i < 5; i++) { no(1900, t + i * .05, 'square', .06, .09 * v, 4200); no(2540, t + i * .05 + .02, 'triangle', .07, .11 * v, 6000); } },
   dech() { if (!C) return; const t = C.currentTime; ns(t, 1.1, .35, 900, .6); no(196, t, 'sawtooth', .9, .06, 900); no(247, t, 'sawtooth', .9, .05, 900); },
-  kura() { if (!C) return; const t = C.currentTime; for (let i = 0; i < 4; i++) no(620 + i * 130, t + i * .11, 'sawtooth', .12, .14, 2600); ns(t, .3, .3, 5200, 2); },
+  iskra() { if (!C) return; const t = C.currentTime; for (let i = 0; i < 5; i++) ns(t + i * .05, .05, .32, 3800 + i * 500, 1.2); no(98, t, 'sawtooth', .3, .12, 900); },
   /* dwa rożki w tercji; każdy typ auta ma swój głos, v = głośność z odległości */
   klakson(typ = 'warszawa', v = 1, d = .38) { if (!C || v < .02) return; const T = C.currentTime; if (typ === 'rower') { for (let i = 0; i < 4; i++) no(i % 2 ? 2350 : 2100, T + i * .09, 'sine', .35, .12 * v, 6000); return; } if (typ === 'furmanka') { for (let i = 0; i < 9; i++) no(900 - i * 55 + (i % 2) * 90, T + i * .07, 'sawtooth', .11, .09 * v, 1700); ns(T + .7, .35, .25 * v, 700, .8); return; } const f = { autobus: 262, ciezarowka: 277, straz: 262, ciagnik: 233, motor: 494, syrena: 466, warszawa: 370, taxi: 415, nysa: 311, sanit: 349, mo: 392 }[typ] || 370, t = C.currentTime; for (const k of [1, 1.26]) { no(f * k, t, 'sawtooth', d, .13 * v, 1900, out, .015); no(f * k * 1.004, t, 'square', d, .06 * v, 1500, out, .015); } },
   hau() { if (C) for (const d of [0, .22]) { no(330, C.currentTime + d, 'sawtooth', .13, .14, 1100); ns(C.currentTime + d, .1, .22, 900, 1.2); } },

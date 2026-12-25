@@ -56,7 +56,7 @@ const LUD = [
   { n: 'Fotograf z Głogowa', t: 'pod', sc: .5, o: M('#5a3a2c', { hat: 'none', hair: '#1a1410', scarf: '#8a7a3a' }), hi: 'Widziałem przez obiektyw więcej, niż chciałem. Nie wszystko wywołałem.' },
   { n: 'Zygmunt spod grzejnika', t: 'pij', sc: .45, o: M('#4a3a2a', { must: 1, age: .6, fat: 1.1 }), hi: 'Ja tu nie śpię. Ja tu pilnuję grzejnika.' },
   { n: 'Były maszynista', t: 'pij', sc: .3, o: M('#1f2a3a', { age: .7 }), hi: 'Kiedyś prowadziłem ekspres. Teraz ekspres prowadzi mnie. Do baru.' },
-  { n: 'Lucek Bezbilet', t: 'pij', sc: .65, o: M('#3a4238', { fat: .94 }), hi: 'Na wszystko jest cena. Na prawdę mam dziś promocję.' },
+  { n: 'Lucek Bezbilet', t: 'pij', sc: .65, o: M('#3a4238', { fat: .94 }), hi: 'Na wszystko jest cena. Na prawdę zniżka, bo się psuje.' },
   { n: 'Pani Mela', t: 'pij', sc: .4, o: K('#6a2a34', { hair: '#8a4a22', scarf: '#c9b88a' }), hi: 'Śpiewałam kiedyś w kasynie. Nikt nie pamięta, a ja pamiętam wszystkich.' },
 ];
 const zla = () => pickR(['3:20', '9:15', '11:40', '18:50', '23:10', '2:05']);

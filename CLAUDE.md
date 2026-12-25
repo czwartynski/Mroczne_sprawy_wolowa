@@ -41,6 +41,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | koniec.js | bilans czynów `bil(k,z,t)`, portret gracza, gazeta na koniec | fabula |
 | ruch.js | znaki i pasy, `G.przepisy` dla aut, mandaty, światła, kierunkowskazy, uszkodzenia `c.usz` i rysunek auta | auta |
 | dotyk.js | telefon: gałka `G.an` {x,y,m}, przyciski od dotknięcia, pedały; układ w style.css pod `.zgalka` | nawigacja |
+| kieszenie.js | przeszukiwanie leżących i poddających się: `G.kieszen` woła candidates(), `a.kiesz` zawartość, `a.podd` ręce w górze | postacie |
 | kamery.js | widoki w aucie i kabina, kamera za plecami, wybór sterowania `G.ster()` | auta |
 | foto.js, dzwieki.js | tryb foto z albumem (IndexedDB); dźwięk otoczenia i echo | dzwiek |
 | dyzur.js, centrala.js | zlecenia pod J, radio centrali, postoje taksówek | sluzby |
@@ -57,7 +58,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - Budżet klatki: do 150 wywołań rysowania i 450 tys. trójkątów w mieście, 120 tys. w pomieszczeniu. Bohater do 20 tys., przechodzień do 6 tys.
 - Misja to `async run(f)`: `f.goal/go/spot/until`, rzut `'fail'` = powtórka; sprzątanie w `f.clean`.
 - Ton: krótkie, suche zdania noir, humor bez wulgaryzmów. Postacie zmyślone; prawdziwe fakty tylko w wycinkach `CLIPS`.
-- To nie jest komedia. Noir na pierwszym planie, ironia sucha i rzadka, groteska najwyżej jako pojedynczy szczegół. Sprzęt i ubrania z epoki.
+- To nie jest komedia. Noir na pierwszym planie, ironia sucha i rzadka, rzadka i tylko taka, która mogła się zdarzyć w 1962 (kolejka, przydział, zażalenie, komisja, części zamienne). Bez rzeczy nierealnych (gadające przedmioty, zjawy) i bez dzisiejszych żartów (oceny w gwiazdkach, abonament, promocja, konto). Sprzęt i ubrania z epoki.
 - Bez brutalnych egzekucji: ogłuszenie, ucieczka, przekupstwo. Świadka też można tylko ogłuszyć, związać, zamknąć albo wywieźć; ma to skutki.
 - Pora dnia ma działać: sklepy, patrole i zadania zależą od `s.t` (minuty).
 
@@ -75,7 +76,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - `sh narzedzia/test_przejscie.sh 4` – cała gra: rozdziały, trzy drogi z więzienia, siedem sposobów na bank, sześć zakończeń, zapis; ok. 1,5 minuty
 - `node narzedzia/bot.js 12 14 0 0 podkop` – skok wybranym sposobem (cicho, przekret, kupiony, protest, podkop, romans, ostro)
 - `node narzedzia/test_nowe.js protest` – pojedynczy moduł (nazwy w pliku)
-- `SZYBKO=1 node narzedzia/test_nowe.js pociag` – bez rysowania, kilka sekund; też: walka, bronie, lokal, rowery, cela2, ucieczka, bar, pociag2, wyscig (WOLNO=1: gracz stoi), przemyt, dzielnica, teczka, pulapka, pamiec, melina, pies, lidia2, samouczek, pora, sasiedzi, wlam, wlam2, nocmo, nocleg, poczek, kanal, wesele, kotr, foto, finalg, znaki, ruchlos, osie_, swiatla, kamauto, wspin, wspinlos
+- `SZYBKO=1 node narzedzia/test_nowe.js pociag` – bez rysowania, kilka sekund; też: walka, kieszen, bronie, lokal, rowery, cela2, ucieczka, bar, pociag2, wyscig (WOLNO=1: gracz stoi), przemyt, dzielnica, teczka, pulapka, pamiec, melina, pies, lidia2, samouczek, pora, sasiedzi, wlam, wlam2, nocmo, nocleg, poczek, kanal, wesele, kotr, foto, finalg, znaki, ruchlos, osie_, swiatla, kamauto, wspin, wspinlos
 - `sh narzedzia/paczka.sh` składa `wydanie/`; `node narzedzia/test_pwa.js` sprawdza grę bez sieci
 - `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
 - `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu

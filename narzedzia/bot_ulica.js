@@ -7,7 +7,7 @@ const r=await p.evaluate(async([TRYB,ID])=>{
  G.keep=1;window.__win=1;G.bot=1;G.god=1;G.cine=null;document.querySelector('#title')?.remove();G.on=true;G.noCops=1;G.traffic=0;G.peds=0;s().xp.gadka=900;s().money=3000;
  const tick=(n=1)=>{for(let i=0;i<n;i++)C.tick(.05)},dlg=()=>document.querySelector('#dlg').classList.contains('on'),dist=C.dist;const spa=(d,a=0)=>{const n=W.nearFree(d.x+a,d.z);C.tele(...n)};
  /* odpowiada na okna; w: lista wyrażeń, pierwsze pasujące wygrywa */
- const odp=async(w=[],lim=40)=>{let n=0;while(ui.open&&n++<lim){if(dlg()){const O=[...document.querySelectorAll('#dlg .op')].filter(b=>!b.disabled);let b=null;for(const r of w){b=O.find(q=>r.test(q.textContent));if(b)break}(b||O[0]).click()}else{const m=[...document.querySelectorAll('.modal')].at(-1);m?.querySelector('.x')?.click()}await sl(1)}await sl(1);return n};
+ let akta=[];const odp=async(w=[],lim=40)=>{let n=0;while(ui.open&&n++<lim){if(dlg()){const ak=/Rower był (\S+), godzina (\S+) /.exec(document.querySelector('#dlg').textContent);if(ak)akta=[new RegExp(ak[1],'i'),new RegExp(ak[2],'i'),/Kulał/];const O=[...document.querySelectorAll('#dlg .op')].filter(b=>!b.disabled);let b=null;for(const r of w.zna?[...w,...akta]:w){b=O.find(q=>r.test(q.textContent));if(b)break}(b||O[0]).click()}else{const m=[...document.querySelectorAll('.modal')].at(-1);m?.querySelector('.x')?.click()}await sl(1)}await sl(1);return n};
  const zegar=h=>{s().t=h*60;G.hold=true};
  const testZ=async(z,W_,opis,etap)=>{ /* jedno przejście; zwraca wynik */
   await odp();G.stars=0;C.setStars(0);if(G.p.car)C.exitCar(1);G.p.cr=false;G.p.hp=100;const l0=s().ludzie?.[z.id];if(!l0||!etap)delete U.ludzie()[z.id];else l0.od=0;if(U.stan(z)===null)return 'NIEDOSTĘPNE';spa(z.p);tick(12);if(!z.a)return 'BRAK POSTACI';if(!M.wie)return 'x';
@@ -31,11 +31,11 @@ const r=await p.evaluate(async([TRYB,ID])=>{
   list:{ok:{w:[/Zagadaj/,/kontrol|inkas/]},zjadl:{w:[/Zjedz/],f:async f=>{if(/Czujność/.test(f.obj)){const a=G.actors.find(a=>a.name==='Ojciec Danuty');G.p.x=a.x+Math.sin(a.yaw)*4;G.p.z=a.z+Math.cos(a.yaw)*4;tick(10);return 1}}},ojciec:{w:[/Daj mu/],f:async f=>{if(/Czujność/.test(f.obj)){const a=G.actors.find(a=>a.name==='Ojciec Danuty');if(a.fn){spa(a);a.fn();await sl(1);return 1}}}}},
   maz:{sekret:{w:[/Zachowaj/]},prawda:{w:[/^\d\. Powiedz Wandzie/,/Powiedz, kto/],f:stoj(/Śledź/)},szantaz:{w:[/fakturę/]}},
   dlug:{twardo:{w:[/trzysta/]},raty:{w:[/raty/],f:async f=>{if(/Goń/.test(f.obj)){const t=f.mk[0];tick(40);G.p.x=t.x;G.p.z=t.z;tick();return 1}if(/podejdź tak/.test(f.obj)){const t=f.mk[0];G.p.cr=false;spa(t,6);tick(4);return 1}}},kant:{w:[/stówę/]}},
-  podwozka:{zdazyl:{w:[/Wsiadajcie/]},karetka:{w:[/Biegnę/,/Porodu/,/od rana/,/Pięć/]},auto:{w:[/Wsiadajcie/],czekaj:/Do szpitala/}},
+  podwozka:{zdazyl:{w:[/Wsiadajcie/]},karetka:{w:[/Biegnę/,/Poród/,/Stały/,/Bardzo ładnie/]},auto:{w:[/Wsiadajcie/],czekaj:/Do szpitala/}},
   kot:{major:{w:[]},inny:{w:[],f:async f=>{if(/Major|kot/.test(f.obj)&&!/Wróć|Zanieś/.test(f.obj)){spa(f.cel2);tick();C.interact();return 1}}}},
   zdjecie:{foto:{w:[/Zofii/],f:foto},sumienie:{w:[/Nakłoń/],f:kier},kierownik:{w:[/spokój/],f:kier}},
   przemyt:{cicho:{w:[/ekspres/],f:meble(0)},halas:{w:[],f:meble(8)},sypnal:{w:[/Sypnij/],f:meble(0)}},
-  swiadek:{przekonany:{w:[/kolei/]},kupiony:{w:[/Zapłać/]},sam:{w:[/Sam zeznasz/,/zeznam/i]},strach:{w:[/Nastrasz/]},fantazja:{w:[/Sam zeznasz/,/Tanecznie/]}},
+  swiadek:{przekonany:{w:[/kolei/]},kupiony:{w:[/Zapłać/]},sam:{w:Object.assign([/Sam zeznasz/,/zeznam/i],{zna:1})},strach:{w:[/Nastrasz/]},fantazja:{w:[/Sam zeznasz/,/Tanecznie/]}},
   dziecko:{dom:{w:[/Wracamy/]},czekolada:{w:[/czekolad/]}}};
  async function foto(f){if(!/Sfotografuj/.test(f.obj))return;const a=f.mk[0];G.p.photoTry=(G.p.photoTry||0)+1;for(let i=0;i<16;i++){const an=i*.4,x=a.x+Math.cos(an)*8,z=a.z+Math.sin(an)*8;if(!W.free(x,z)||!W.los(x,z,a.x,a.z,1))continue;C.tele(x,z);G.camYaw=Math.atan2(G.p.x-a.x,G.p.z-a.z);C.KEYS.KeyC();tick(4);C.cam.updateMatrixWorld();C.KEYS.Space();C.KEYS.KeyC();tick(2);if(s().photos.includes('szynka'))return 1}log.push('   aparat nie złapał');return 1}
  async function kier(f){if(!/Sfotografuj/.test(f.obj))return;const a=f.mk[0];if(!a.fn){f.fail('bot');return 1}spa(a);tick(2);C.candidates().find(q=>/szynkę/.test(q.label))?.fn();await sl(1);return 1}
