@@ -209,7 +209,7 @@ function atlas() {
 }
 let trimM, glasM; const PLT = { warszawa: 0, taxi: 1, mo: 2, syrena: 3, nysa: 4, sanit: 5 };
 const mats = () => { if (trimM) return; trimM = autoM(new THREE.MeshStandardMaterial({ vertexColors: true, map: atlas(), roughness: 1, metalness: 1 }), 'cart', '(1.2-metalnessFactor)', { am: 1, col: MUD + 'gMud*=step(.02,vM.y)*.8;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.058,.04),gMud);', met: 'metalnessFactor=vM.x*(1.-gMud);roughnessFactor=mix(max(vM.y,.05),.95,gMud);' });
-  glasM = autoM(new THREE.MeshPhysicalMaterial({ color: '#0b100e', roughness: .03, metalness: 0, ior: 1.7, transparent: true, opacity: .3, depthWrite: false, premultipliedAlpha: true, envMapIntensity: 1.25 }), 'carg', '.5', { end: 'gl_FragColor.rgb=totalSpecular+(totalDiffuse+totalEmissiveRadiance)*opacity;{float f=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);gl_FragColor.a=min(1.,opacity+f*.5);}' }); };
+  glasM = autoM(new THREE.MeshPhysicalMaterial({ color: '#0b100e', roughness: .03, metalness: 0, ior: 1.7, transparent: true, opacity: .3, depthWrite: false, premultipliedAlpha: true, envMapIntensity: 1.25 }), 'carg', '.5', { end: 'gl_FragColor.rgb=totalSpecular+(totalDiffuse+totalEmissiveRadiance)*opacity;{float f=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);gl_FragColor.a=min(1.,opacity+f*.5);}' }); };
 
 /* drobne części: kolor + [metal, szorstkość]; uv na biały róg atlasu */
 const CH = ['#c9c8c4', 1, .13], RB = ['#0b0b0b', 0, .9], LE = ['#4a2c1c', 0, .62];
@@ -280,7 +280,7 @@ let signT; const sign = () => { if (signT) return signT; const c = document.crea
 const signG = box(.4, .14, .13); { const u = signG.attributes.uv; for (let i = 0; i < u.count; i++) if (i < 16) u.setXY(i, .02, .02); } signG.translate(0, 1.69, .02);
 const beacG = lathe([[.085, 0], [.085, .03], [.07, .1], [.035, .135], [.001, .14]], 12), FLIP = M4(0, 0, 0, 0, Math.PI);
 export function car(type = 'warszawa', color) {
-  if (POJ[type]) { const g = pojazd(type, color, { beamG, beamMat }); lights(g, 0); return g; }
+  if (POJ[type]) { const g = pojazd(type, color, { lampy, snop }); lights(g, 0); return g; }
   mats(); const c = color || { warszawa: '#2b2a28', taxi: '#23262b', mo: '#3f5160', syrena: '#6b6148', nysa: '#4e5a4c', sanit: '#cfc9b8' }[type], S0 = SH(type), { K } = S0, { L } = K, g = new THREE.Group(), wheels = [];
   const add = (q, m, sh) => { const o = new THREE.Mesh(q, m); o.castShadow = !!sh; g.add(o); return o; };
   for (const s of [-1, 1]) for (const z of K.wz) { const w = new THREE.Group(), a = new THREE.Object3D(); a.rotation.x = z + s; w.add(a); w.position.set(s * K.wx, .335, z); w.userData.f = z > 0; g.add(w); wheels.push(w); }
@@ -289,12 +289,14 @@ export function car(type = 'warszawa', color) {
   const body = add(S0.body, paint(type, c), 1); const trimO = add(S0.trim, trimM, 1); const glass = add(S0.glass, glasM); glass.renderOrder = 2;
   const front = new THREE.MeshBasicMaterial({ color: '#fff', vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }), rear = lit(new THREE.MeshStandardMaterial({ color: '#5a0503', roughness: .18 }), { key: 'rear', k: '1.' });
   const lam = add(S0.front, front); lam.renderOrder = 1; add(S0.rear, rear);
-  const beam = new THREE.Mesh(beamG, beamMat); beam.position.set(0, .75, L - .1); beam.layers.set(1); g.add(beam);
+  const lp = lampy(type, S0.front, S0.rear), beam = snop(lp); g.add(beam);
   let roof; if (type === 'taxi') roof = add(signG, new THREE.MeshBasicMaterial({ map: sign(), color: new THREE.Color(1.8, 1.1, .35) }));
   if (type === 'mo' || type === 'sanit') { roof = add(beacG, new THREE.MeshBasicMaterial({ color: '#113' })); roof.position.set(0, K.van ? 1.97 : 1.585, K.van ? .95 : 0); }
-  g.userData = { type, front, rear, beam, wheels, roof, body, glass, L, W: .88, color: c, siren: 0, kier: S0.kier, kierN: S0.kierN, trimO }; lights(g, 0); return g;
+  g.userData = { type, front, rear, beam, wheels, roof, body, glass, lp, L, W: .88, color: c, siren: 0, kier: S0.kier, kierN: S0.kierN, trimO }; lights(g, 0); return g;
 }
 const tmpM = new THREE.Matrix4();
-const beamG = new THREE.ConeGeometry(2.3, 9, 16, 1, true); beamG.translate(0, -4.5, 0); beamG.rotateX(-Math.PI / 2 + .06);
-const beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float z;varying vec3 n,v;void main(){z=position.z;vec4 m=modelViewMatrix*vec4(position,1.);v=normalize(-m.xyz);n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float z;varying vec3 n,v;void main(){float a=pow(1.-clamp(z/9.,0.,1.),2.2)*pow(abs(dot(n,v)),1.6);gl_FragColor=vec4(vec3(1.,.86,.6)*a*.17,1.);}' });
+/* gdzie auto naprawdę ma lampy: środek lewego klosza [x, y, z, promień] z przodu i z tyłu; stąd biorą się snopy, światło na drodze i kierunkowskazy */
+const LP = new Map(), SN = new Map(); function lampy(k, przod, tyl) { if (LP.has(k)) return LP.get(k); const m = (g, zn) => { const p = g.attributes.position, b = new THREE.Box3(), v = V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (v.x > .001) b.expandByPoint(v); } const jed = b.min.x < .1; return [jed ? 0 : (b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, zn > 0 ? b.max.z : b.min.z, jed ? b.max.x : (b.max.x - b.min.x) / 2]; }, o = { p: m(przod, 1), t: m(tyl, -1) }; LP.set(k, o); return o; }
+function snop({ p: [x, y, z] }) { const k = x.toFixed(2); if (!SN.has(k)) SN.set(k, mergeGeometries((x ? [x, -x] : [0]).map(q => { const g = new THREE.CylinderGeometry(.08, 1.7, 9, 16, 1, true); g.translate(0, -4.5, 0); g.rotateX(-Math.PI / 2 + .06); g.translate(q, 0, 0); return g; }))); const m = new THREE.Mesh(SN.get(k), beamMat); m.position.set(0, y, z); m.layers.set(1); return m; }
+const beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: 'varying float z;varying vec3 n,v;void main(){z=position.z;vec4 m=modelViewMatrix*vec4(position,1.);v=normalize(-m.xyz);n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float z;varying vec3 n,v;void main(){float a=pow(1.-clamp(z/9.,0.,1.),2.2)*pow(abs(dot(n,v)),1.6);gl_FragColor=vec4(vec3(1.,.86,.6)*a*.13,1.);}' });
 export function lights(g, on) { const u = g.userData; u.front.color.setRGB(...(on ? [5, 4.2, 2.8] : [.02, .02, .018])); u.rear.emissive.setRGB(...(on ? [2.2, .07, .03] : [.02, .001, 0])); u.beam.visible = !!on; u.on = on; }

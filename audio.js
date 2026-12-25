@@ -1,5 +1,5 @@
 // Dźwięk syntezowany w locie: deszcz, silnik, kroki, dzwony, syrena i noir-jazz.
-let C, out, mus, rainG, eng, engG, sirG, nb; export const A = { on: true, tense: 0 };
+let C, out, mus, rainG, moj, obcy, sirG, nb; export const A = { on: true, tense: 0 };
 const no = (n, t, o, d, v, f = 2000, dst = out, at = .01) => { const s = C.createOscillator(), g = C.createGain(), l = C.createBiquadFilter(); s.type = o; s.frequency.value = n; l.type = 'lowpass'; l.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(l).connect(g).connect(dst); s.start(t); s.stop(t + d + .05); return s; };
 const ns = (t, d, v, f, q = 1, dst = out, ty = 'bandpass') => { const s = C.createBufferSource(), g = C.createGain(), l = C.createBiquadFilter(); s.buffer = nb; l.type = ty; l.frequency.value = f; l.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(l).connect(g).connect(dst); s.start(t, Math.random()); s.stop(t + d + .02); };
 export function start() {
@@ -7,7 +7,7 @@ export function start() {
   nb = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   out = C.createGain(); out.gain.value = .7; const k = C.createDynamicsCompressor(); out.connect(k).connect(C.destination); mus = C.createGain(); mus.gain.value = .5; const dl = C.createDelay(1), fb = C.createGain(); dl.delayTime.value = .31; fb.gain.value = .32; mus.connect(out); mus.connect(dl); dl.connect(fb).connect(dl); fb.connect(out);
   const r = C.createBufferSource(), rf = C.createBiquadFilter(); r.buffer = nb; r.loop = true; rf.type = 'lowpass'; rf.frequency.value = 1500; rainG = C.createGain(); rainG.gain.value = .07; r.connect(rf).connect(rainG).connect(out); r.start();
-  eng = C.createOscillator(); eng.type = 'sawtooth'; const e2 = C.createBiquadFilter(); e2.type = 'lowpass'; e2.frequency.value = 260; engG = C.createGain(); engG.gain.value = 0; eng.connect(e2).connect(engG).connect(out); eng.start();
+  moj = glos(); obcy = glos();
   const s = C.createOscillator(), l = C.createOscillator(), lg = C.createGain(); s.type = 'sawtooth'; s.frequency.value = 508; l.type = 'square'; l.frequency.value = .62; lg.gain.value = 73; l.connect(lg).connect(s.frequency); /* dwa tony, 435 i 581 Hz, przez trąbkę */ const s2 = C.createOscillator(), s2g = C.createGain(), tr = C.createBiquadFilter(); s2.type = 'square'; s2.frequency.value = 511; lg.connect(s2.frequency); s2g.gain.value = .35; tr.type = 'bandpass'; tr.frequency.value = 1150; tr.Q.value = .8; s2.start(); sirG = C.createGain(); sirG.gain.value = 0; s.connect(tr); s2.connect(s2g).connect(tr); tr.connect(sirG).connect(out); s.start(); l.start(); next = C.currentTime + .2; setInterval(sched, 200);
 }
 /* dla lektora (glosy.js) */
@@ -43,5 +43,33 @@ export const S = {
   step(q = 1) { if (C) ns(C.currentTime, .07, .16 * q, 420 + Math.random() * 200, 1.4); }, hit() { if (C) { ns(C.currentTime, .14, .7, 300, .7, out, 'lowpass'); no(90, C.currentTime, 'sine', .15, .5); } }, click() { if (C) ns(C.currentTime, .03, .3, 2600, 3); }, good() { if (C) { no(587, C.currentTime, 'sine', .5, .14); no(880, C.currentTime + .1, 'sine', .8, .14); } }, bad() { if (C) no(110, C.currentTime, 'sawtooth', .5, .22, 500); }, cash() { if (C) for (const [i, f] of [1500, 2100, 2600].entries()) no(f, C.currentTime + i * .05, 'square', .14, .05, 5000); },
   crash(v = 1) { if (C) { ns(C.currentTime, .4, .8 * v, 700, .5); ns(C.currentTime, .25, .5 * v, 3000, 1); } }, shutter() { if (C) { ns(C.currentTime, .03, .5, 3500, 2); ns(C.currentTime + .07, .04, .4, 2400, 2); } }, bell(v = .3) { if (C && v > .01) for (const [f, a] of [[196, 1], [235, .6], [392, .5], [523, .3], [784, .2]]) no(f, C.currentTime, 'sine', 4.5, a * v * .5, 4000); }, whistle() { if (C) for (let i = 0; i < 3; i++) no(2300, C.currentTime + i * .18, 'square', .15, .05, 6000); }, thud() { if (C) { no(55, C.currentTime, 'sine', .35, .8); ns(C.currentTime, .25, .4, 200, .6, out, 'lowpass'); } }, tick(v = 1) { if (C) ns(C.currentTime, .02, .5 * v, 1800, 6); }, thunder() { if (C) ns(C.currentTime + 1, 3.5, .5, 120, .4, out, 'lowpass'); },
 };
-export function loop(v, inCar, siren, dry) { if (!C) return; const t = C.currentTime; eng.frequency.setTargetAtTime(34 + Math.abs(v) * 5 % 62 + Math.abs(v), t, .08); engG.gain.setTargetAtTime(inCar ? .1 + Math.abs(v) * .004 : 0, t, .1); sirG.gain.setTargetAtTime(siren * .13, t, .2); rainG.gain.setTargetAtTime(dry ? .015 : inCar ? .1 : .07, t, .3); }
+/* ---------- głosy pojazdów ----------
+   f: obroty jałowe i pełne [Hz], b: bieg ma tyle przełożeń, o: kształt fali, lp: tłumik, am: jak mocno słychać pojedyncze wybuchy, na: co który obrót,
+   sz: stuk i syk mechaniki [głośność, Hz], v: prędkość pełnych obrotów, g: głośność, op: opony na bruku */
+const SIL = {
+  warszawa: { f: [34, 92], b: 3, o: 'sawtooth', lp: 260, am: .12, na: .5, sz: [.012, 900], v: 30, g: .12, op: .05 },
+  syrena: { f: [52, 158], b: 4, o: 'square', lp: 620, am: .42, na: .5, sz: [.03, 2300], v: 27, g: .055, op: .045 },
+  nysa: { f: [31, 84], b: 3, o: 'sawtooth', lp: 330, am: .2, na: .5, sz: [.022, 1100], v: 25, g: .115, op: .06 },
+  motor: { f: [22, 88], b: 4, o: 'square', lp: 950, am: .75, na: .5, sz: [.035, 1600], v: 26, g: .06, op: .02 },
+  ciezarowka: { f: [24, 60], b: 4, o: 'sawtooth', lp: 420, am: .5, na: .5, sz: [.05, 1500], v: 18, g: .14, op: .08 },
+  straz: { f: [27, 74], b: 4, o: 'sawtooth', lp: 480, am: .45, na: .5, sz: [.05, 1700], v: 21, g: .14, op: .08 },
+  autobus: { f: [21, 50], b: 3, o: 'triangle', lp: 380, am: .4, na: .5, sz: [.045, 700], v: 16, g: .15, op: .09 },
+  ciagnik: { f: [46, 62], b: 1, o: 'sawtooth', lp: 300, am: 1, na: .11, sz: [.1, 420], v: 7.5, g: .22, op: .05 },
+  rower: { op: .08, opf: 1500 }, furmanka: { op: .16, opf: 260 },
+}; SIL.taxi = SIL.mo = SIL.warszawa; SIL.sanit = SIL.nysa;
+function glos() {
+  const o = C.createOscillator(), l = C.createBiquadFilter(), am = C.createGain(), g = C.createGain(), lfo = C.createOscillator(), lg = C.createGain(), szum = () => { const s = C.createBufferSource(), f = C.createBiquadFilter(), q = C.createGain(); s.buffer = nb; s.loop = true; f.type = 'bandpass'; f.Q.value = .7; q.gain.value = 0; s.connect(f).connect(q); s.start(0, Math.random()); return [f, q]; }, [mf, mg] = szum(), [tf, tg] = szum();
+  l.type = 'lowpass'; g.gain.value = 0; lfo.type = 'sawtooth'; lg.gain.value = 0; lfo.connect(lg).connect(am.gain); o.connect(l).connect(am); mg.connect(am); am.connect(g).connect(out); tg.connect(out); o.start(); lfo.start(); return { o, l, am, g, lfo, lg, mf, mg, tf, tg, ph: 0, ob: 0 };
+}
+/* p: { t: typ, v: prędkość, g: gaz, k: głośność z odległości, id: które auto } */
+function graj(n, p, dt) {
+  const t = C.currentTime, na = (q, v, c = .08) => q.setTargetAtTime(v, t, c); if (!p) { na(n.g.gain, 0, .1); na(n.tg.gain, 0, .1); n.id = null; return; }
+  if (n.id !== p.id) { n.id = p.id; n.ob = 0; }
+  const D = SIL[p.t] || SIL.warszawa, v = Math.abs(p.v), k = p.k; na(n.tg.gain, D.op * k * Math.min(1, v / 7), .12); n.tf.frequency.value = (D.opf || 420) * (1 + v * .02);
+  if (D.f) { const u = Math.min(.999, v / D.v) * D.b, c = v < .5 ? 0 : (u % 1) * (u < 1 ? 1 : .62) + (u < 1 ? 0 : .38), cel = c * (p.g ? 1 : .72) + (p.g && v < 1 ? .25 : 0); n.ob += (cel - n.ob) * Math.min(1, dt * 7); const f = D.f[0] + (D.f[1] - D.f[0]) * n.ob; if (n.o.type !== D.o) n.o.type = D.o; na(n.o.frequency, f, .05); na(n.lfo.frequency, f * D.na, .05); n.l.frequency.value = D.lp * (p.g ? 1.25 : .9); n.lg.gain.value = -D.am / 2; n.am.gain.value = 1 - D.am / 2; n.mf.frequency.value = D.sz[1]; n.mg.gain.value = D.sz[0] / D.g; na(n.g.gain, D.g * k * (.75 + n.ob * .3 + (p.g ? .15 : 0)), .1); return; }
+  na(n.g.gain, 0, .1); if (v < .25) return; const p0 = n.ph;
+  if (p.t === 'rower') { /* łańcuch przy pedałowaniu, wolnobieg, gdy się toczy, błotnik na kocich łbach */ n.ph += dt * (p.g ? v * 1.7 / Math.PI : v * 2.6); if (Math.floor(n.ph) !== Math.floor(p0)) { if (p.g) { ns(t, .09, .05 * k, 3100, 5); if (Math.floor(n.ph) % 2) no(1480 + Math.random() * 60, t + .03, 'sine', .09, .016 * k, 4000); } else ns(t, .012, .13 * k, 4600, 5); } if (Math.random() < dt * v * .5) ns(t, .05, .09 * k, 1900 + Math.random() * 900, 6); }
+  else { /* kopyta po dwa, koła w obręczach i skrzypiąca oś */ n.ph += dt * (2.2 + v * 1.9) / Math.PI * 2; if (Math.floor(n.ph) !== Math.floor(p0)) { const q = Math.floor(n.ph) % 2; for (const d of [0, .055]) { ns(t + d, .05, .5 * k * (q ? 1 : .8), q ? 1250 : 980, 5); no(q ? 330 : 270, t + d, 'sine', .05, .12 * k, 1200); } } if (Math.random() < dt * .5) no(420 + Math.random() * 160, t, 'sawtooth', .28, .02 * k, 1500, out, .1); }
+}
+export function loop(ja, inny, dt, siren, dry) { if (!C) return; const t = C.currentTime; graj(moj, ja, dt); graj(obcy, inny, dt); const wAucie = ja && !['rower', 'motor', 'furmanka', 'ciagnik'].includes(ja.t); sirG.gain.setTargetAtTime(siren * .13, t, .2); rainG.gain.setTargetAtTime(dry ? .015 : wAucie ? .1 : .07, t, .3); }
 export function beep(f) { if (C) no(f, C.currentTime, 'square', .12, .06, 3000); }

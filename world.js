@@ -46,7 +46,7 @@ ${opt.attr ? 'varying vec4 vA;varying float vS;' : ''}vec3 gEmi=vec3(0.);float g
       .replace('#include <color_fragment>', `#include <color_fragment>\n${opt.color || ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${opt.rough || ''}`)
       /* wypukłość z wysokości gHt (metry), tylko na najwyższej grafice */
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${opt.attr ? 'if(uHi>.5){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);normal=normalize(abs(det)*normal-sign(det)*(dFdx(gHt)*r1+dFdy(gHt)*r2));}' : ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${opt.attr ? 'if(uHi>.5){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);normal=normalize(max(abs(det),1e-9)*normal-sign(det)*(dFdx(gHt)*r1+dFdy(gHt)*r2));}' : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 {vec3 wn=inverseTransformDirection(normal,viewMatrix);
 ${opt.snow ? 'if(uSnow>.01){float sq=smoothstep(.25,.75,inverseTransformDirection(nonPerturbedNormal,viewMatrix).y)*uSnow*(.72+.4*fbm(vWP.xz*.45));'+(opt.key==='gnd'?'sq*=int(vS+.5)==4?.35:int(vS+.5)==0?1.:.55+.45*smoothstep(.35,.6,fbm(vWP.xz*.3+3.));gPud*=1.-min(1.,sq);gWet*=1.-.7*min(1.,sq);':'')+'sq=min(sq,.94);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.55,.63)*(.9+.14*vn(vWP.xz*5.)),sq);}' : ''}
@@ -71,7 +71,7 @@ else{
  diffuseColor.rgb*=mix(.55,1.,smoothstep(0.,1.6,y));
  float run=vn(vec2(u*3.+sd*5.,y*.2));diffuseColor.rgb*=.86+.2*run;
  /* baza wnęki okiennej: styczna ściany i kierunek patrzenia */
- vec3 fN=normalize(cross(dFdx(vWP),dFdy(vWP))),fV=vWP-cameraPosition;if(dot(fN,fV)>0.)fN=-fN;vec3 fT=normalize(cross(vec3(0.,1.,0.),fN)+1e-5);fT*=dFdx(u)*dot(dFdx(vWP),fT)+dFdy(u)*dot(dFdy(vWP),fT)<0.?-1.:1.;
+ vec3 fN=normalize(cross(dFdx(vWP),dFdy(vWP))+vec3(0.,1e-12,0.)),fV=vWP-cameraPosition;if(dot(fN,fV)>0.)fN=-fN;vec3 fT=normalize(cross(vec3(0.,1.,0.),fN)+1e-5);fT*=dFdx(u)*dot(dFdx(vWP),fT)+dFdy(u)*dot(dFdy(vWP),fT)<0.?-1.:1.;
  vec2 sk=vec2(dot(fV,fT),fV.y)/max(.12*length(fV),-dot(fV,fN));float hi=uHi*smoothstep(.09,.03,aa);
  if(uHi>.5){gHt=(fbm(vec2(u*3.,y*3.)+sd*7.)*.022+vn(vec2(u,y)*26.)*.0035*smoothstep(.03,.008,aa))*smoothstep(.12,.03,aa);diffuseColor.rgb*=.9+.2*vn(vec2(u*17.,y*17.)+sd);diffuseColor.rgb*=1.-.42*smoothstep(1.1,0.,H-y)*step(3.,H);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.68,.6),smoothstep(.9,.1,y)*smoothstep(.35,.7,dirt)*.8);}
  bool brick=st==2||st==3||st==4||st==8;float peel=smoothstep(.66,.7,fbm(vec2(u*.5+sd*31.,y*.5+sd)));
@@ -201,6 +201,7 @@ export function wys(x, z) {
 let carMain = null;
 const nkey = new Map();
 function node(x, z) { const k = x.toFixed(1) + ',' + z.toFixed(1); let i = nkey.get(k); if (i === undefined) { i = nodes.length; nodes.push({ x, z, e: [], car: 0 }); nkey.set(k, i); } return i; }
+const RONDA = [[1299, 518, 13.3], [375, 238, 12.8], [696, 187, 19.8], [371, -9, 12.3], [106, 83, 13.3], [735, -473, 13.1]];
 const CARS = { secondary: 1, tertiary: 1, residential: 1, unclassified: 1, living_street: 1 };
 const nb = new Map();   // kubełki węzłów 50 m
 export function nearNode(x, z, car) {
@@ -220,7 +221,7 @@ export function heapPath(start, goal, nbrs, h, cap = 60000) {
 }
 export function roadPath(a, b, car) {
   if (a < 0 || b < 0) return []; const B = nodes[b];
-  return heapPath(a, b, (c, f) => { for (const e of nodes[c].e) if (!car || e.car) f(e.to, e.d); }, k => Math.hypot(nodes[k].x - B.x, nodes[k].z - B.z), 9000);
+  return heapPath(a, b, (c, f) => { for (const e of nodes[c].e) if (!car || e.car && !e.pr) f(e.to, e.d); }, k => Math.hypot(nodes[k].x - B.x, nodes[k].z - B.z), 9000);
 }
 export function gridPath(x0, z0, x1, z1) {
   const s = idx(x0, z0), g = idx(x1, z1); if (s < 0 || g < 0) return [];
@@ -253,6 +254,13 @@ export function build(M, scene) {
   for (const [c, w, name, P] of M.r) {
     roads.push({ c, w, name, P }); const car = !!CARS[c]; let a = node(P[0], P[1]);
     for (let i = 2; i < P.length; i += 2) { const b = node(P[i], P[i + 1]); if (b === a) continue; const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z); nodes[a].e.push({ to: b, d, car, w }); nodes[b].e.push({ to: a, d, car, w }); if (car) nodes[a].car = nodes[b].car = 1; a = b; }
+  }
+  /* ronda: ruch prawostronny, więc objazd przeciwnie do zegara (z góry). e.ro = jezdnia ronda, e.pr = pod prąd */
+  for (const [x, z, r] of RONDA) {
+    const na = n => Math.abs(Math.hypot(n.x - x, n.z - z) - r) < 2.4, nogi = []; nodes.forEach((n, i) => { if (!n.car || !na(n)) return; for (const e of n.e) { const m = nodes[e.to], q = ((n.x - x) * (m.z - z) - (m.x - x) * (n.z - z)) / r / e.d; if (e.car && na(m) && Math.abs(q) > .8) { e.ro = 1; if (q > 0) e.pr = 1; } } });
+    /* rozdzielony wjazd: dwie nitki schodzą się w jednym węźle, każda w jedną stronę */
+    nodes.forEach((n, i) => { if (!n.car || !na(n) || !n.e.some(e => e.ro)) return; for (const e0 of n.e) if (e0.car && !e0.ro) { const P = [i, e0.to]; let d = e0.d; while (d < 75) { const E = nodes[P.at(-1)].e.filter(e => e.car); if (E.length !== 2) break; const e = E.find(e => e.to !== P.at(-2)); if (!e) break; P.push(e.to); d += e.d; } nogi.push(P); } });
+    for (let a = 0; a < nogi.length; a++) for (let b = a + 1; b < nogi.length; b++) { const A = nogi[a], B = nogi[b]; if (A.at(-1) !== B.at(-1) || A[0] === B[0]) continue; const L = [...A, ...B.slice(0, -1).reverse()]; let s = 0; L.forEach((k, i) => { const p = nodes[k], q = nodes[L[(i + 1) % L.length]]; s += p.x * q.z - q.x * p.z; }); const D = s < 0 ? L : L.reverse(); for (let i = 1; i < D.length; i++) { const e = nodes[D[i]].e.find(e => e.to === D[i - 1]); if (e) e.pr = 1; } }
   }
   const cnt = []; nodes.forEach((n, i) => { if (!n.car || n.comp !== undefined) return; const id = cnt.length, st = [i]; let c = 0; n.comp = id; while (st.length) { c++; for (const e of nodes[st.pop()].e) if (e.car && nodes[e.to].comp === undefined) { nodes[e.to].comp = id; st.push(e.to); } } cnt.push(c); });
   carMain = cnt.indexOf(Math.max(...cnt));

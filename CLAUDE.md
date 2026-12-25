@@ -80,6 +80,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - `python3 narzedzia/glosy.py` dogrywa głosy po zmianie dialogów
 - `node narzedzia/kadr.js /tmp/k.jpg "C.tele(502,90); C.s.t=720"` – zrzut z dowolnego stanu
 
+Ronda: `node narzedzia/test_ronda.js 0,1,2` i `3,4,5` (krawędź grafu: `e.ro` rondo, `e.pr` pod prąd, lista `RONDA` w world.js; szukając drogi dla auta pomijaj `e.pr`). Dźwięki pojazdów: `node narzedzia/test_dzwieki.js` (tabela `SIL` w audio.js). Lampy auta: `userData.lp` {p,t} = [x,y,z,promień]; snopy, reflektory i kierunkowskazy liczą się z nich.
+
 Gałka: `node narzedzia/test_galka.js h|v` (dwa palce, bieg, kamera, auto, nakładanie się przycisków).
 
 Grafika: `U.uHi` = 1 tylko na najwyższej (wnęki okien, wnętrza, wypukłość z `gHt`, cień przy murach `uAO`); gdy gra zwalnia, gaśnie jako pierwsza.
