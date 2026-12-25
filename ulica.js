@@ -161,6 +161,8 @@ let akt = null;
 export function stan(z) {
   const l = ludzie()[z.id], e = l?.e || 0; if (akt === z.id) return 'trwa'; if (G.job || !inH(...z.h) || (z.gdy && !z.gdy() && !e)) return null; if (l && teraz() < l.od) return null; return !e ? 'nowe' : e === 1 ? (z.w[l.w]?.[0] < 0 ? 'zle' : 'dobrze') : l.u ? null : 'drobne';
 }
+/* do dziennika: znajomi, z którymi sprawa jeszcze się nie skończyła */
+G.znajomi = () => ZADANIA.filter(z => z.p && ludzie()[z.id]?.e === 1 && akt !== z.id).map(z => { const l = ludzie()[z.id], ile = l.od - teraz(), zle = z.w[l.w]?.[0] < 0; return { n: z.n, x: z.p.x, z: z.p.z, t: z.w[l.w]?.[1] || z.t, zle, kiedy: ile > 0 ? (ile > 1440 ? 'za dobę lub dłużej' : `za ${Math.max(1, Math.round(ile / 60))} godz.`) : inH(...z.h) ? 'czeka teraz' : `bywa od ${z.h[0]}:00 do ${z.h[1]}:00` }; });
 const PO = ['Tylko tym razem z głową.', 'Druga szansa. Trzeciej nie ma w cenniku.', 'Pan od ostatniej wpadki? Dobrze. To teraz będę patrzył na ręce.'];
 export async function zagadaj(z) {
   const st = stan(z), l = ludzie()[z.id] ||= { e: 0, od: 0 }; if (!st || st === 'trwa') return; if (G.job) return toast('Najpierw skończ to, co zacząłeś');

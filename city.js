@@ -4,7 +4,7 @@ import * as W from './world.js';
 import * as C from './core.js';
 import { $, ui, toast, ask, say, modal, picklock, lightsOut, monte, darkroom, radio, rhythm } from './ui.js';
 import { S, mute, A } from './audio.js';
-import { L, ustawLektora } from './glosy.js';
+import { L, ustawLektora, poznaj } from './glosy.js';
 import { CARN } from './models.js';
 const { G, Actor, Car, Flow, lvl, xp, cash, give, has, rnd, pickR, clamp, dist } = C;
 const s = () => C.s;
@@ -23,7 +23,7 @@ export const PL = {};
 const taken = new Set();
 function pick(kinds, x, z) { let b = null, d = 1e9; for (const q of W.doorsAll) { if (taken.has(q) || !kinds.includes(q.k)) continue; const e = Math.hypot(q.door.x - x, q.door.z - z); if (e < d) { d = e; b = q; } } taken.add(b); return b; }
 const spot = (d, label, fn, o = {}) => { const q = { x: d.x, z: d.z, r: 2.4, label, fn, ...o }; G.spots.push(q); return q; };
-export function npc(o, x, z, name, extra = {}) { const [a, b] = W.nearFree(x, z); const n = new Actor(o, a, b, 'npc'); Object.assign(n, { keep: 1, still: 1, safe: 1, name, friend: 1 }, extra); return n; }
+export function npc(o, x, z, name, extra = {}) { const [a, b] = W.nearFree(x, z); const n = new Actor(o, a, b, 'npc'); Object.assign(n, { keep: 1, still: 1, safe: 1, name, friend: 1 }, extra); poznaj(name, n.o); return n; }
 const SKLEPY = []; export const gdzieKupic = id => { const L = SKLEPY.filter(q => q.L.includes(id)); return L.sort((a, b) => dist(a.door, G.p) - dist(b.door, G.p))[0] || null; };
 export async function job(fn) { if (G.job) return toast('Najpierw skończ to, co zacząłeś'); const f = new Flow('job'); G.job = f; try { await fn(f); s().stats.jobs++; } catch (e) { if (e !== 'fail') console.error(e); else toast(f.why || 'Zlecenie przepadło'); } finally { f.end(); G.job = null; } }
 const timed = (f, T, txt, mk, ok) => { T *= G.trud?.('czas') || 1; const t0 = G.time; f.mk = [mk]; return f.until(() => { const l = T - (G.time - t0); f.obj = `${txt} (${Math.max(0, l | 0)} s)`; if (l < 0) { f.why = 'Za późno'; throw 'fail'; } return ok(); }); };

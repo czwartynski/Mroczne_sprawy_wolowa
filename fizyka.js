@@ -4,6 +4,7 @@ import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
 import * as W from './world.js';
 import * as C from './core.js';
 import { S } from './audio.js';
+import { lampy } from './ruch.js';
 const { G, clamp, dist } = C, R = Math.random, { sin, cos, abs, hypot, sign, PI } = Math;
 /* a przyspieszenie, h hamulce, s szybkość kierownicy, z zwrotność, g przyczepność boczna, mk miękkość zawieszenia, tl tłumienie, kol jednoślad */
 const Z0 = { a: 1, h: 1, s: 1, z: 1, g: 1, mk: 1, tl: 1 }, CHAR = {
@@ -83,7 +84,9 @@ function lotKrok(dt) { for (const a of LOT) { const l = a.lot; if (!l || a.dead)
 
 /* ---------- auto to nie mgła: pieszy obchodzi karoserię, gracz się po niej ślizga ---------- */
 G.omin = (a, dt) => {
-  if (a.inCar || a.lot || a.y > .5 || a.x > 1340 || a !== G.p && (!a.m.visible || dist(a, G.p) > 95)) return; for (const c of G.cars) {
+  if (a.inCar || a.lot || a.y > .5 || a.x > 1340 || a !== G.p && (!a.m.visible || dist(a, G.p) > 95)) return;
+  /* latarnia: obejście bokiem */ if (!a.down) for (const [x, z] of lampy(a.x, a.z)) { const dx = a.x - x, dz = a.z - z, q = hypot(dx, dz); if (q >= .38 || q < .001) continue; const st = a !== G.p && a.v > .1 ? a.v * dt * .8 : 0, X = x + dx / q * .38 - dz / q * st, Z = z + dz / q * .38 + dx / q * st; if (W.free(X, Z, .18)) { a.x = X; a.z = Z; } }
+  for (const c of G.cars) {
     const dx = a.x - c.x, dz = a.z - c.z; if (abs(dx) > 5.5 || abs(dz) > 5.5) continue; const u = c.m.userData, s = sin(c.yaw), k = cos(c.yaw), f = dx * s + dz * k, l = dx * k - dz * s, L = u.L + .26, B = u.W + .24; if (abs(f) >= L || abs(l) >= B || a.down && abs(c.v) > 1) continue;
     let nf = f, nl = l; const bok = B - abs(l) < L - abs(f); if (bok) nl = (sign(l) || 1) * B; else nf = (sign(f) || 1) * L; const ix = a !== G.p && a.v > .1 && !a.down;
     if (ix) { /* obejście: wzdłuż boku do bliższego końca, potem prosto */ if (!a.ob || a.ob.c !== c || G.time - a.ob.t > .6) { const t = a.path?.[0], h = t ? (t[0] - c.x) * s + (t[1] - c.z) * k : 0, w = t ? (t[0] - c.x) * k - (t[1] - c.z) * s : 0; if (t && abs(h) < L + .3 && abs(w) < B + .3) a.path.shift(); a.ob = { c, f: sign(abs(h) > L ? h : abs(f) > L * .35 ? f : h || f) || 1, l: sign(w || l) || 1 }; } a.ob.t = G.time; if (bok) nf += a.ob.f * a.v * dt; else nl += a.ob.l * a.v * dt; }

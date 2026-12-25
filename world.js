@@ -1,4 +1,5 @@
 // Świat: siatka kolizji, mapa światła latarni, budynki, ulice, drzewa, deszcz.
+import { zabytki, obrysRatusza, drzwiRatusza } from './zabytki.js';
 import * as THREE from 'three';
 export const X0 = -1150, Z0 = -840, GW = 2640, GH = 1680;
 export const jezdnia = new Uint8Array(GW * GH);   // 1 = asfalt, 2 = bruk, 0 = poza jezdnią
@@ -80,11 +81,17 @@ else{
   float bt=.75+.4*h21(floor(b)+sd);vec3 bc=(brick?diffuseColor.rgb:vec3(.2,.085,.06))*bt;bc=mix(vec3(.13,.12,.11),bc,mix(1.,m,smoothstep(uHi>.5?.045:.12,uHi>.5?.012:.02,aa)));diffuseColor.rgb=mix(diffuseColor.rgb,bc,brick?1.:peel);
   if(uHi>.5){float bh=smoothstep(.04,.14,f.x)*smoothstep(.96,.9,f.x)*smoothstep(.08,.24,f.y)*(.8+.4*h21(floor(b)+3.))*smoothstep(.028,.009,aa);gHt=mix(gHt,.009*bh-(brick?0.:.035),brick?1.:peel);if(!brick){float ed=smoothstep(.0,.35,peel)*smoothstep(1.,.55,peel);diffuseColor.rgb*=1.-.4*ed;}}}
  float bw=2.7,ww=.52,y0=.95,y1=2.5,fh=3.1;
- if(st==1){bw=3.1;ww=.95;y0=1.;y1=2.45;} if(st==2){bw=3.6;ww=1.2;y0=1.2;y1=2.7;} if(st==4){bw=2.2;ww=.36;y0=1.5;y1=2.35;} if(st==6){bw=2.9;ww=.55;}
+ /* odmiany kamienic: 1 boniowany parter, 2 naczółki nad oknami, 3 boniowane narożniki */ float od=st==0?mod(floor(sd),4.):0.;if(od>.5&&od<1.5&&y<3.02){float jo=smoothstep(.43,.48,abs(fract(y*2.3)-.5))*step(.35,y)+.7*smoothstep(.475,.49,abs(fract(u*.9+.5*mod(floor(y*2.3),2.))-.5))*fade;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.08,1.,.88)*1.1,.6*(1.-peel));diffuseColor.rgb*=1.-.42*min(1.,jo)*fade*(1.-peel);if(uHi>.5)gHt-=.02*min(1.,jo)*fade*(1.-peel);}
+ if(od>2.5&&y<H-.35){float kr=min(u,W-u),dl=mix(.42,.62,step(.5,fract(y*1.05))),q=step(kr,dl)*step(3.,W),jo=smoothstep(.45,.485,abs(fract(y*2.1)-.5))*q;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.35+.025,q*(1.-peel));diffuseColor.rgb*=1.-.45*jo*fade;if(uHi>.5)gHt+=.026*q*(1.-jo)*(1.-peel)*fade;}
+ if(st==1){bw=3.1;ww=.95;y0=1.;y1=2.45;} if(st==2){bw=3.6;ww=1.2;y0=1.2;y1=2.7;} if(st==4){bw=2.2;ww=.36;y0=1.5;y1=2.35;} if(st==6){bw=2.9;ww=.55;} if(st==10){bw=3.1;ww=.56;y0=1.55;y1=3.45;fh=4.35;}
+ if(st==11){bw=3.3;ww=.5;y0=1.35;y1=3.35;fh=4.25;if(y<4.2){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.265,.22)*(.62+.62*dirt)*(.86+.2*run),.92*(1.-peel));diffuseColor.rgb*=1.-.32*smoothstep(.42,.48,abs(fract(y*1.7)-.5))*fade;}}
+ if(st==10||st==11||st==12){float za=vn(vec2(u*2.2+sd*3.,y*.12));diffuseColor.rgb*=1.-.34*smoothstep(.45,.85,za)*smoothstep(7.,0.,H-y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*.8,.35*smoothstep(.4,.75,fbm(vec2(u*.22,y*.5)+sd*3.)));}
  if(st==3||st==5){bw=4.6;ww=.62;y0=2.6;y1=st==3?8.6:7.2;fh=40.;}
- if(st!=7&&st!=8&&W>1.9&&H>2.6){
+ if(st!=7&&st!=8&&st!=12&&W>1.9&&H>2.6){
   float nb=max(1.,floor(W/bw)),w=W/nb,cx=u/w,bay=floor(cx),fx=(fract(cx)-.5)*w,fl=floor(y/fh),fy=y-fl*fh;
   bool ok=fl*fh+y1+.15<H;float r1=h21(vec2(bay+sd*17.,fl+3.)),r2=h21(vec2(bay+sd*7.,41.));
+  if(st==11&&y>4.6&&y<H-.7&&fl*fh+y1+.15<H){float gy=min(abs(fy-y0+.3),abs(fy-y1-.3)),poza=step(fy,y0-.22)+step(y1+.22,fy),b1=smoothstep(ww+.24+aa,ww+.24-aa,abs(fx)),b2=smoothstep(ww+.08+aa,ww+.08-aa,abs(fx));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.41,.35)*(.6+.6*dirt),b1*.85*(1.-peel*.8));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.15,.115)*(.6+.7*dirt),b2*min(1.,poza)*smoothstep(.02,.06+aa,gy)*(1.-peel));}
+  if(st==10&&y<.95)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),BX(fx,y-.5,.42,.24));
   float yc=(y0+y1)*.5,hh=(y1-y0)*.5;float inw;
   if(st==3||st==5){float ty=fy-(y1-1.);inw=BX(fx,fy-yc,ww,hh);float ar=st==3?ww*(1.-pow(clamp(ty,0.,1.),1.6)):sqrt(max(0.,ww*ww-pow(max(0.,ty-(1.-ww)),2.)));if(ty>0.)inw*=smoothstep(ar+aa,ar-aa,abs(fx));}
   else inw=BX(fx,fy-yc,ww,hh);
@@ -94,6 +101,7 @@ else{
   else if(ok){
    float fr=BX(sfx,sfy-yc,ww+.13,hh+.13);if(st!=2&&st!=4)diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.03,(fr-op)*.8);
    float sill=BX(sfx,sfy-y0+.13,ww+.2,.05);if(uHi>.5){{float kr=smoothstep(.04,.008,aa);gHt=mix(gHt,0.,BV(sfx,sfy-yc,ww+.1,hh+.1));gHt+=((st!=2&&st!=4?.022:0.)*BV(sfx,sfy-yc,ww+.11,hh+.11)+.035*BV(sfx,sfy-y0+.13,ww+.18,.03)*(1.-op))*kr;gHt*=1.-op*smoothstep(ww,ww-.02,abs(sfx));}diffuseColor.rgb*=1.-.38*hi*BX(sfx,sfy-y0+.42,ww+.17,.2)*(1.-sill)*smoothstep(y0-.62,y0-.2,sfy);float ru=smoothstep(.16,0.,min(abs(sfx-ww-.1),abs(sfx+ww+.1)))*smoothstep(y0-1.5,y0-.2,sfy)*step(sfy,y0-.16);diffuseColor.rgb*=1.-.3*ru*vn(vec2(u*22.,y*.8));}diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3),sill*.6);
+   if(od>1.5&&od<2.5&&fl<2.5){float dy=sfy-y1-.3,na=BX(sfx,dy,ww+.26,.07);if(fl>.5&&fl<1.5){float tr=dy-.06-.42*(1.-abs(sfx)/(ww+.3));na=max(na,smoothstep(aa+.01,-.01,tr)*step(0.,dy));float wn=smoothstep(aa+.01,-.01,tr+.13)*step(.1,dy);na*=1.-.45*wn;}na*=1.-peel*.8;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.03,na*.85);diffuseColor.rgb*=1.-.35*BX(sfx,dy+.13,ww+.24,.06)*fade;if(uHi>.5)gHt+=.03*na*fade;}
    float mun=min(1.,smoothstep(.045+aa,.045-aa,abs(fx))+smoothstep(.04+aa,.04-aa,abs(fy-y0-(y1-y0)*.66)));
    if(st==2||st==3||st==4||st==5){vec2 g=abs(fract(vec2(fx/(st==4?.16:.4),fy/(st==4?.8:.5)))-.5);mun=smoothstep(.4,.47,max(g.x,g.y));}
    float lo=uWin*(st==1?1.25:st==2?.35:st==4?.7:1.);bool on=r1<lo;if(st==3||st==5)on=true;
@@ -119,7 +127,7 @@ else{
    else if(on)gEmi+=wc*cur*shade*inw*(1.-mun*.85)*((st==3||st==5)?.55*(1.-uDay):1.25*(1.-uDay*.8));
    gWet=inw*.9;
   }
-  if(st==0){float co=smoothstep(.09,.05,abs(y-3.08))+smoothstep(.22,.16,abs(y-H+.2));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.45+.02,min(1.,co));if(uHi>.5){gHt+=.03*smoothstep(.12+aa,.02,abs(y-3.08))*smoothstep(.05,.01,aa);diffuseColor.rgb*=1.-.4*smoothstep(.34,.0,3.0-y)*step(y,3.02);}}
+  if(st==0||st==10){float co=smoothstep(.09,.05,abs(y-3.08))+smoothstep(.22,.16,abs(y-H+.2));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.45+.02,min(1.,co));if(uHi>.5){gHt+=.03*smoothstep(.12+aa,.02,abs(y-3.08))*smoothstep(.05,.01,aa);diffuseColor.rgb*=1.-.4*smoothstep(.34,.0,3.0-y)*step(y,3.02);}}
   if(st==1){vec2 g=abs(vec2(fract(u/w)-.5,fract(y/fh)-.5));diffuseColor.rgb*=1.-.35*smoothstep(.485,.495,max(g.x,g.y));gHt-=.02*smoothstep(.482,.494,max(g.x,g.y))*hi;}
  }
 }`;
@@ -196,7 +204,7 @@ const wP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P
 export function budynek(x, z) { for (const b of bsiat.get(Math.floor(x / 40) + ',' + Math.floor(z / 40)) || []) if (x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && wP(b.P, x, z)) return b; return null; }
 const doKr = (P, x, z) => { let m = 1e9; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const ax = P[j], az = P[j + 1], bx = P[i], bz = P[i + 1], l = (bx - ax) ** 2 + (bz - az) ** 2, t = l ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l)) : 0; m = Math.min(m, Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z)); } return m; };
 export function wys(x, z) {
-  const b = budynek(x, z); if (b) { const d = b.dach; if (!d || b.k === 'ratusz' || b.k === 'zamek' && Math.hypot(b.cx - x, b.cz - z) < 9) return 99; if (d.t === 'p') return b.h; if (d.t === 'g') { const v = Math.abs(-(x - d.mx) * Math.sin(d.ang) + (z - d.mz) * Math.cos(d.ang)); return b.h + d.rise * Math.max(0, 1 - v / (d.Sh / 2)); } return wP(d.ins, x, z) ? b.h + d.up : b.h + d.up * Math.min(1, doKr(b.P, x, z) / d.d); }
+  const b = budynek(x, z); if (b) { const d = b.dach; if (!d || b.k === 'ratusz' || b.k === 'zamek') return 99; if (d.t === 'p') return b.h; if (d.t === 'g') { const v = Math.abs(-(x - d.mx) * Math.sin(d.ang) + (z - d.mz) * Math.cos(d.ang)); return b.h + d.rise * Math.max(0, 1 - v / (d.Sh / 2)); } return wP(d.ins, x, z) ? b.h + d.up : b.h + d.up * Math.min(1, doKr(b.P, x, z) / d.d); }
   const s = solidAt(x, z); if (!s) return 0; return s === 4 ? 3.8 : bsiat.get(Math.floor(x / 40) + ',' + Math.floor(z / 40))?.some(b => doKr(b.P, x, z) < 1.2) ? 0 : 99;
 }
 let carMain = null;
@@ -238,6 +246,7 @@ function wide(a, b) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.c
 /* ---------- budowa ---------- */
 export let mapCv = null;
 export function build(M, scene) {
+  obrysRatusza(M);
   // siatka kolizji
   const cv = document.createElement('canvas'); cv.width = GW; cv.height = GH; const x = cv.getContext('2d', { willReadFrequently: true });
   const path = (P, close) => { x.beginPath(); for (let i = 0; i < P.length; i += 2) x.lineTo(P[i] - X0, P[i + 1] - Z0); if (close) x.closePath(); };
@@ -282,13 +291,13 @@ export function build(M, scene) {
 
   // budynki
   const chunks = new Map(), CH = 170, chunk = (a, b) => { const k = Math.floor(a / CH) + ',' + Math.floor(b / CH); if (!chunks.has(k)) chunks.set(k, new Geo()); return chunks.get(k); };
-  const STY = { kam: 0, dom: 6, blok: 1, hala: 2, szopa: 7, karny: 4, karny2: 8, wawrzyniec: 3, karol: 5, cerkiew: 5, kaplica: 5, mlyn: 2, dworzec: 2, wieza: 8 };
+  const STY = { zamek: 11, ratusz: 10, kam: 0, dom: 6, blok: 1, hala: 2, szopa: 7, karny: 4, karny2: 8, wawrzyniec: 3, karol: 5, cerkiew: 5, kaplica: 5, mlyn: 2, dworzec: 2, wieza: 8 };
   for (const [k, h0, rect, P, RC] of M.b) {
     let h = h0, cx = 0, cz = 0; const n = P.length / 2; for (let i = 0; i < n; i++) { cx += P[2 * i] / n; cz += P[2 * i + 1] / n; }
     const g = chunk(cx, cz), sd = R(), s = STY[k] ?? 0;
     let wc = PLASTER[R() * PLASTER.length | 0].clone().multiplyScalar(.8 + R() * .4), rc = TILE[R() * TILE.length | 0];
     if (s === 2 || s === 3 || s === 4 || s === 8) wc = BRICK.clone().multiplyScalar(.9 + R() * .4); if (s === 1) wc = CONC.clone().multiplyScalar(.9 + R() * .3);
-    if (s === 7) wc = col(['#4a4036', '#3d3a36', '#5a5348'][R() * 3 | 0]); if (k === 'bank') wc = STONE.clone(); if (k === 'karol') wc = col('#a08a5e'); if (k === 'zamek') wc = col('#9b8f74'); if (k === 'ratusz') wc = col('#a08d68'); if (k === 'komenda') wc = col('#74776f'); if (k === 'szpital') wc = col('#918f86');
+    if (s === 7) wc = col(['#4a4036', '#3d3a36', '#5a5348'][R() * 3 | 0]); if (k === 'bank') wc = STONE.clone(); if (k === 'karol') wc = col('#a08a5e'); if (k === 'zamek') wc = col('#b9a67e'); if (k === 'ratusz') wc = col('#c2ad82'); if (k === 'komenda') wc = col('#74776f'); if (k === 'szpital') wc = col('#918f86');
     if (k === 'ratusz' || k === 'zamek') h += 3.1;
     const B = { k, h, P, cx, cz, rc: RC }; buildings.push(B); { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); c = Math.max(c, P[i]); b = Math.min(b, P[i + 1]); d = Math.max(d, P[i + 1]); } B.bb = [a, b, c, d]; for (let i = Math.floor(a / 40); i <= Math.floor(c / 40); i++) for (let j = Math.floor(b / 40); j <= Math.floor(d / 40); j++) { const q = i + ',' + j; bsiat.has(q) ? bsiat.get(q).push(B) : bsiat.set(q, [B]); } } if (k !== 'kam' && k !== 'dom' && k !== 'blok' && k !== 'hala' && k !== 'szopa' && !places[k]) places[k] = B;
     if (k === 'wieza') { const r = Math.min(4, Math.hypot(RC[0] - RC[2], RC[1] - RC[3]) / 2); g.cone(cx, cz, r, 0, 14, 12, wc, 0, r * .85, 8); g.cone(cx, cz, r * 1.35, 14, 21, 12, wc, 0, r * 1.35, 8); g.cone(cx, cz, r * 1.5, 21, 25, 12, SLATE); continue; }
@@ -296,15 +305,18 @@ export function build(M, scene) {
     const c = [[RC[0], RC[1]], [RC[2], RC[3]], [RC[4], RC[5]], [RC[6], RC[7]]]; const e1 = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]), e2 = Math.hypot(c[2][0] - c[1][0], c[2][1] - c[1][1]); if (e1 < e2) c.push(c.shift());
     const Lg = Math.max(e1, e2), Sh = Math.min(e1, e2), mx = (c[0][0] + c[2][0]) / 2, mz = (c[0][1] + c[2][1]) / 2, ang = Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]);
     const church = k === 'wawrzyniec' || k === 'karol' || k === 'cerkiew' || k === 'kaplica';
-    if (!church) for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); g.wall(P[a], P[a + 1], P[b], P[b + 1], 0, h, wc, s, sd * 50 + i * 1.7); } else g.box(mx, mz, Lg * .93, Sh * .93, 0, h, ang, wc, s, .5);
+    if (s > 9) { B.dach = { t: 'p' }; continue; }
+    if (!church) for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); g.wall(P[a], P[a + 1], P[b], P[b + 1], 0, h, wc, s, sd * 50 + i * 4); } else g.box(mx, mz, Lg * .93, Sh * .93, 0, h, ang, wc, s, .5);
+    /* gzyms pod okapem: od ulicy, nie na ścianach wspólnych */ if (s === 0 || s === 6 && n < 9) for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n), dx = P[b] - P[a], dz = P[b + 1] - P[a + 1], L = Math.hypot(dx, dz); if (L < 3) continue; const X = (P[a] + P[b]) / 2, Z = (P[a + 1] + P[b + 1]) / 2, nx = -dz / L * 1.1, nz = dx / L * 1.1; if (solid[idx(X + nx, Z + nz)] && solid[idx(X - nx, Z - nz)]) continue; const an = Math.atan2(dz, dx), c1 = wc.clone().multiplyScalar(1.25); if (s === 0) g.box(X, Z, L + .3, .34, h - .5, h - .22, an, c1, 7); g.box(X, Z, L + .6, .62, h - .22, h + .03, an, c1, 7); }
     const gable = (rise, colr, ov = .35, sc = 1) => {
       const q = c.map(([a, b]) => { const u = a - mx, v = b - mz, f = Math.hypot(u, v) || 1; return [mx + u * sc * (1 + ov / f), mz + v * sc * (1 + ov / f)]; });
       const m1 = [(q[1][0] + q[2][0]) / 2, (q[1][1] + q[2][1]) / 2], m0 = [(q[0][0] + q[3][0]) / 2, (q[0][1] + q[3][1]) / 2], sl = Math.hypot(Sh / 2, rise);
       const Y = h - .05, T = h + rise, ar = [[0, 0, 0, 0], [Lg, 0, 0, 0], [Lg, sl, 0, 0], [0, sl, 0, 0]];
       g.poly([[q[0][0], Y, q[0][1]], [q[1][0], Y, q[1][1]], [m1[0], T, m1[1]], [m0[0], T, m0[1]]], [0, 1, 0], colr, ar, 9);
       g.poly([[q[3][0], Y, q[3][1]], [q[2][0], Y, q[2][1]], [m1[0], T, m1[1]], [m0[0], T, m0[1]]], [0, 1, 0], colr, ar, 9);
-      g.poly([[q[1][0], Y, q[1][1]], [q[2][0], Y, q[2][1]], [m1[0], T, m1[1]]], [m1[0] - mx, 0, m1[1] - mz], wc, [[0, 0, 0, sd]], s === 2 || s === 3 ? 8 : 7);
-      g.poly([[q[0][0], Y, q[0][1]], [q[3][0], Y, q[3][1]], [m0[0], T, m0[1]]], [m0[0] - mx, 0, m0[1] - mz], wc, [[0, 0, 0, sd]], s === 2 || s === 3 ? 8 : 7);
+      g.poly([[q[1][0], Y, q[1][1]], [q[2][0], Y, q[2][1]], [m1[0], T, m1[1]]], [m1[0] - mx, 0, m1[1] - mz], wc, s === 2 || s === 3 ? [[0, 0, 0, sd]] : [[20, 1, 99, sd], [20 + Sh, 1, 99, sd], [20 + Sh / 2, 1, 99, sd]], s === 2 || s === 3 ? 8 : s === 0 || s === 6 ? 12 : 7);
+      g.poly([[q[0][0], Y, q[0][1]], [q[3][0], Y, q[3][1]], [m0[0], T, m0[1]]], [m0[0] - mx, 0, m0[1] - mz], wc, s === 2 || s === 3 ? [[0, 0, 0, sd]] : [[20, 1, 99, sd], [20 + Sh, 1, 99, sd], [20 + Sh / 2, 1, 99, sd]], s === 2 || s === 3 ? 8 : s === 0 || s === 6 ? 12 : 7);
+      if (s === 0 && k !== 'bank' && rise > 2.6) for (const [m, a] of [[m1, q[1]], [m0, q[0]]]) { const fx = m[0] - mx, fz = m[1] - mz, L = Math.hypot(fx, fz), nx = fx / L, nz = fz / L, an = Math.atan2(nx, -nz), y0 = h + rise * .22, H1 = Math.min(1.25, rise * .3), X = m[0] + nx * .02, Z = m[1] + nz * .02; if (solid[idx(m[0] + nx * 2, m[1] + nz * 2)] && rise < 5) continue; g.box(X, Z, 1.02, .1, y0 - .12, y0 + H1 + .12, an, wc.clone().multiplyScalar(1.45), 7); g.box(X + nx * .03, Z + nz * .03, .74, .1, y0, y0 + H1, an, col('#12161b'), 7); g.box(X + nx * .05, Z + nz * .05, .06, .1, y0, y0 + H1, an, STONE, 7); g.box(X + nx * .05, Z + nz * .05, .74, .1, y0 + H1 * .6, y0 + H1 * .6 + .05, an, STONE, 7); }
       B.top = T; B.dach = { t: 'g', mx, mz, ang, Sh: Sh * sc, rise }; return [m0, m1];
     };
     if (church) {
@@ -319,9 +331,7 @@ export function build(M, scene) {
       const ins = [], d = Math.min(1.8, Sh * .2); for (let i = 0; i < n; i++) { const p = 2 * ((i + n - 1) % n), q = 2 * i, r = 2 * ((i + 1) % n); let ax = P[q] - P[p], az = P[q + 1] - P[p + 1], bx = P[r] - P[q], bz = P[r + 1] - P[q + 1]; const la = Math.hypot(ax, az) || 1, lb = Math.hypot(bx, bz) || 1; let nx = -az / la - bz / lb, nz = ax / la + bx / lb; const ln = Math.hypot(nx, nz) || 1; ins.push(P[q] + nx / ln * d, P[q + 1] + nz / ln * d); }
       const up = s === 4 ? 1 : 2.4; for (let i = 0; i < n; i++) { const a = 2 * i, b = 2 * ((i + 1) % n); g.poly([[P[a], h, P[a + 1]], [P[b], h, P[b + 1]], [ins[b], h + up, ins[b + 1]], [ins[a], h + up, ins[a + 1]]], [P[b + 1] - P[a + 1], 1.5, P[a] - P[b]], rc, [[0, 0, 0, 0], [3, 0, 0, 0], [3, 3, 0, 0], [0, 3, 0, 0]], 9); } g.cap(ins, h + up, rc, 7); B.dach = { t: 'm', ins, d, up };
     }
-    if (k === 'ratusz') { g.box(cx, cz, 7, 7, 0, 27, ang, wc, 0, .7); g.box(cx, cz, 7.8, 7.8, 26, 27.3, ang, STONE, 7); g.cone(cx, cz, 4.6, 27.3, 30, 8, COPPER, ang + .39, 4.8); g.cone(cx, cz, 4.8, 30, 34, 8, COPPER, ang + .39, 1.6); g.cone(cx, cz, 1.6, 34, 37, 8, COPPER, ang + .39, 1.6); g.cone(cx, cz, 1.7, 37, 45, 8, COPPER, ang + .39); places.clock = [cx, 23, cz, ang]; }
     if (k === 'mlyn') g.box(mx, mz, 7, 7, h, h + 9, ang, wc, 2);
-    if (k === 'zamek') { g.box(c[0][0] * .8 + mx * .2, c[0][1] * .8 + mz * .2, 8, 8, 0, 21, ang, wc, 0, .3); g.cone(c[0][0] * .8 + mx * .2, c[0][1] * .8 + mz * .2, 6.2, 21, 29, 4, TILE[1], ang + .785); }
   }
   // mury miejskie i więzienie
   const strip = (P, w, h, c, s, close) => { const m = P.length; for (let i = 0; i < (close ? m : m - 2); i += 2) { const ax = P[i], az = P[i + 1], bx = P[(i + 2) % m], bz = P[(i + 3) % m], L = Math.hypot(bx - ax, bz - az), N = Math.max(1, Math.ceil(L / 3)); for (let j = 0; j < N; j++) { const t = (j + .5) / N, qx = ax + (bx - ax) * t, qz = az + (bz - az) * t; if (!solidAt(qx, qz)) continue; chunk(qx, qz).box(qx, qz, L / N + .05, w, 0, h + (s === 8 && !close ? R() * .8 : 0), Math.atan2(bz - az, bx - ax), c, s, t); } } };
@@ -333,6 +343,8 @@ export function build(M, scene) {
   B: for (const b of buildings) { if (b.k === 'szopa' || b.k === 'karny2') continue; let bd = 1e9; for (const r of seg) { for (let i = 0; i < r.P.length; i += 2) { const d = Math.abs(r.P[i] - b.cx) + Math.abs(r.P[i + 1] - b.cz); if (d < bd) { bd = d; b.rx = r.P[i]; b.rz = r.P[i + 1]; } } } }
   for (const b of buildings) { if (b.rx === undefined) continue; let best = null, bd = 1e9; const n = b.P.length; for (let i = 0; i < n; i += 2) { const ax = b.P[i], az = b.P[i + 1], bx = b.P[(i + 2) % n], bz = b.P[(i + 3) % n], L = Math.hypot(bx - ax, bz - az); if (L < 2.4) continue; const nx = (bz - az) / L, nz = (ax - bx) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2, ox = mx + nx * 1.6, oz = mz + nz * 1.6; if (!free(ox, oz, .4)) continue; const d = Math.hypot(ox - b.rx, oz - b.rz) - Math.min(L, 12) * .5; if (d < bd) { bd = d; best = { x: ox, z: oz, nx, nz, wx: mx, wz: mz, L }; } } b.door = best; if (best) doorsAll.push(b); }
 
+  places.ratusz.door = drzwiRatusza();
+  zabytki({ chunk, col, places, roads, solid, idx, free });
   for (const [k, g] of chunks) { const m = g.mesh(facadeMat); m.castShadow = m.receiveShadow = true; scene.add(m); m.geometry.computeBoundingSphere(); lod.push([m, m.geometry.boundingSphere.center, 430]); }
 
   // ziemia: rysowana malarsko, w kolejności

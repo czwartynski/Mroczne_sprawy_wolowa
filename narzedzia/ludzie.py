@@ -50,13 +50,13 @@ def rotTo(a, b):
     a, b = a / np.linalg.norm(a), b / np.linalg.norm(b); v = np.cross(a, b); c = a @ b; K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + K + K @ K / (1 + c)
 def axr(ax, t):
     ax = ax / np.linalg.norm(ax); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * K @ K
-def pose(V):
+def pose(V, piesc=0):
     """ręce wzdłuż ciała, luźno zgięte palce; w metrach, stopy na 0"""
     V = V.copy(); O = V.copy(); T = {}
     for s, sx in (('L', 1), ('R', -1)):
         sh, el, wr = hd(O, 'upperarm01.' + s), hd(O, 'lowerarm01.' + s), hd(O, 'wrist.' + s)
         fat = max(0, (np.abs(O[:NB][(np.abs(O[:NB, 1] - hd(O, 'spine03')[1]) < .4) & (W[:NB, 3:9].sum(1) < .05)][:, 0]).max() - 1.55)) * .13
-        R1 = rotTo(el - sh, np.array([sx * (.1 + fat), -1, -.05])); R2 = rotTo(wr - el, np.array([sx * (.04 + fat * .3), -1, .16])); el2 = sh + R1 @ (el - sh); wr2 = el2 + R2 @ (wr - el)
+        R1 = rotTo(el - sh, np.array([sx * (.065 + fat), -1, -.05])); R2 = rotTo(wr - el, np.array([sx * (.04 + fat * .3), -1, .16])); el2 = sh + R1 @ (el - sh); wr2 = el2 + R2 @ (wr - el)
         T['a' + s] = (R1, sh, sh); T['f' + s] = (R2, el, el2)
         pal = np.cross(hd(O, 'finger3-1.' + s) - wr, hd(O, 'finger5-1.' + s) - hd(O, 'finger2-1.' + s)); pal /= np.linalg.norm(pal)
         mid = O[J[Bn['finger3-3.' + s]['tail']]].mean(0) - hd(O, 'finger3-1.' + s)
@@ -65,10 +65,15 @@ def pose(V):
             par = T['h' + s]
             for p in range(1, 4):
                 b = f'finger{f}-{p}.{s}'; h = hd(O, b); d = tl(O, b) - h; ax = np.cross(d, pal) if f > 1 else np.cross(d, hd(O, 'finger3-1.' + s) - h)
-                ang = (.12 if f == 1 else [0, .38, .55, .4][p] * (.75 + .12 * f)); r = axr(ax, ang)
+                if p == 1 and f > 1:      # palce razem, nie rozcapierzone
+                    md = O[J[Bn['finger3-3.' + s]['tail']]].mean(0) - hd(O, 'finger3-1.' + s); fd = O[J[Bn[f'finger{f}-3.{s}']['tail']]].mean(0) - h; RA = rotTo(fd, fd / np.linalg.norm(fd) * .28 + md / np.linalg.norm(md) * .72)
+                elif p == 1: RA = np.eye(3)
+                ang = (.12 if f == 1 else [0, .38, .55, .4][p] * (.75 + .12 * f))
+                if piesc: ang = [0, .35, .75, .7][p] if f == 1 else [0, 1.35, 1.65, 1.0][p]
+                r = axr(ax, ang)
                 # w stronę dłoni: wybierz znak, który zbliża do środka dłoni
                 pc = O[[*J[Bn['metacarpal2.' + s]['tail']]]].mean(0) - pal * 0; c = (wr + hd(O, 'finger3-1.' + s)) / 2
-                P = par[0] @ r; T[b] = (P, h, par[2] + par[0] @ (h - par[1])); par = T[b]
+                P = par[0] @ (RA @ r if p == 1 else r); T[b] = (P, h, par[2] + par[0] @ (h - par[1])); par = T[b]
         hp, kn, an = hd(O, 'upperleg01.' + s), hd(O, 'lowerleg01.' + s), hd(O, 'foot.' + s); L1 = np.linalg.norm(kn - hp); R1 = rotTo(kn - hp, np.array([sx * .02 * L1, -(hp[1] - kn[1]), kn[2] - hp[2]])); R2 = rotTo(an - kn, np.array([sx * .005, -(kn[1] - an[1]), an[2] - kn[2]])); kn2 = hp + R1 @ (kn - hp); an2 = kn2 + R2 @ (an - kn); yaw = tl(O, 'foot.' + s) - an; ay = np.arctan2(yaw[0], yaw[2]); T['t' + s] = (R1, hp, hp); T['s' + s] = (R2, kn, kn2); T['o' + s] = (axr(np.array([0., 1, 0]), sx * .1 - ay), an, an2)
     N = np.zeros_like(V); S = np.zeros(len(V))
     for b, L in WT.items():
@@ -148,12 +153,12 @@ FACED = [d[hu] / 10 for d in FD]
 # ---- oczy
 def eye(k):
     P, Jn, E, e = frame(k); pos, T, col = [], [], []
-    rings = [0, .13, .16, .3, .345, .39, .7, 1.1, 1.5]
+    rings = [0, .17, .2, .44, .49, .54, .8, 1.15, 1.5]
     for E1 in E:
         o = len(pos); ec = E1.copy(); r = .0122
         for a in rings:
             for j in range(16):
-                t = j / 16 * 2 * np.pi; pos.append(ec + r * np.array([np.sin(a) * np.cos(t), np.sin(a) * np.sin(t), np.cos(a) * (1.04 if a < .4 else 1)])); col.append([.015, .013, .012, 0] if a < .15 else [.23, .19, .13, 0] if a < .32 else [.08, .07, .06, 0] if a < .36 else [.5, .47, .44, 0] if a < 1 else [.5, .36, .33, 0])
+                t = j / 16 * 2 * np.pi; pos.append(ec + r * np.array([np.sin(a) * np.cos(t), np.sin(a) * np.sin(t), np.cos(a) * (1.04 if a < .52 else 1)])); cie = 1 - .62 * ss(.1, .42, np.sin(a) * np.sin(t)); col.append([q_ * cie for q_ in ([.012, .01, .01] if a < .18 else [.2, .17, .12] if a < .3 else [.13, .11, .08] if a < .46 else [.05, .045, .04] if a < .5 else [.4, .37, .34] if a < 1 else [.36, .24, .21])] + [0])
         for i in range(len(rings) - 1):
             for j in range(16): A, B = o + i * 16 + j, o + i * 16 + (j + 1) % 16; T += [[A, A + 16, B], [B, A + 16, B + 16]]
     return np.array(pos), np.array(T), np.array(col)
@@ -161,6 +166,9 @@ q = {k: eye(k) for k in VAR}; Wh = np.zeros((len(q['m'][0]), len(BN))); Wh[:, 2]
 # ---- dłonie
 for s in 'RL':
     u, t = sub(HAND[s]); c = np.ones((len(u), 4)); c[:, 3] = 0; add('hand' + s, t, {k: P0[k][0][u] for k in VAR}, W[u], {k: c for k in VAR})
+PF = {k: pose(V, 1)[0] for k, V in VAR.items()}      # zaciśnięta pięść: do bójki, broni i kierownicy
+for s in 'RL':
+    u, t = sub(HAND[s]); c = np.ones((len(u), 4)); c[:, 3] = 0; add('fist' + s, t, {k: PF[k][u] for k in VAR}, W[u], {k: c for k in VAR})
 # ---- nogi (skóra, dla spódnic)
 u, t = sub(LEGS | (inB & (w('oR', 'oL') > .3) & (yy > .05))); c = np.ones((len(u), 4)); c[:, 3] = 0; add('legs', t, {k: P0[k][0][u] for k in VAR}, W[u], {k: c for k in VAR})
 # ---- spodnie
@@ -183,9 +191,9 @@ def top(k):
     X, Y = p[m, 0] / .17, (y[m] - .3) / .17; G_ = np.stack([X ** (2 * a) * Y ** b for a in range(3) for b in range(3 if k[0] == 'm' else 5)], 1); z = p[m, 2]; co = np.linalg.lstsq(G_, z, rcond=None)[0]; bl = np.minimum(ss(.12, .18, y[m]) * (1 - ss(.4, .47, y[m])), 1 - ss(.125, .17, np.abs(p[m, 0]))); p[m, 2] = z + (G_ @ co + .006 - z) * bl
     for s in 'RL':                                           # rękawy: równa rura, fałdy w łokciu
         a, b, c = Jn['a' + s], Jn['f' + s], Jn['h' + s]; m = W[tu][:, [BN.index('a' + s), BN.index('f' + s), BN.index('h' + s)]].sum(1) > .75; q = p[m]
-        for A, B, r0, r1 in ((a, b, .066, .06), (b, c, .06, .05)):
-            ax = B - A; L = np.linalg.norm(ax); ax /= L; h = (q - A) @ ax; f = h / L; use = (f > (.3 if A is a else 0)) & (f <= (1 if A is a else 1.4)); C = A + np.outer(h, ax); d = q - C; r = np.linalg.norm(d, axis=1); want = r0 + (r1 - r0) * np.clip(f, 0, 1); want *= .93 if k[0] == 'w' else 1; an = np.arctan2(d[:, 0], d[:, 2]); el = np.linalg.norm(q - b, axis=1); want = want + .0045 * np.exp(-(el / .075) ** 2) * np.sin((q[:, 1]) * 175 + an * 1.7) + .0015 * np.sin(q[:, 1] * 80 + an * 2)
-            k2 = np.clip((f - .3) / .25, 0, 1) if A is a else 1; r2 = np.maximum(r * (1 - k2) + want * k2, r * .92); q = np.where(use[:, None], C + d / np.maximum(r, 1e-6)[:, None] * r2[:, None], q)
+        for A, B, r0, r1 in ((a, b, .06, .053), (b, c, .053, .044)):
+            ax = B - A; L = np.linalg.norm(ax); ax /= L; h = (q - A) @ ax; f = h / L; use = (f > (.1 if A is a else 0)) & (f <= (1 if A is a else 1.4)); C = A + np.outer(h, ax); d = q - C; r = np.linalg.norm(d, axis=1); want = r0 + (r1 - r0) * np.clip(f, 0, 1); want *= .84 if k[0] == 'w' else 1; an = np.arctan2(d[:, 0], d[:, 2]); el = np.linalg.norm(q - b, axis=1); want = want + .0045 * np.exp(-(el / .075) ** 2) * np.sin((q[:, 1]) * 175 + an * 1.7) + .0015 * np.sin(q[:, 1] * 80 + an * 2)
+            k2 = np.clip((f - .1) / .3, 0, 1) if A is a else 1; r2 = np.maximum(r * (1 - k2) + want * k2, r * .7); q = np.where(use[:, None], C + d / np.maximum(r, 1e-6)[:, None] * r2[:, None], q)
         p[m] = q
     sh = np.exp(-((p[:, 1] - Jn['aL'][1] - .03) / .05) ** 2) * ss(.1, .17, np.abs(p[:, 0])) * (1 - ss(.2, .25, np.abs(p[:, 0]))); p[:, 1] += sh * (.012 if k[0] == 'm' else .004)      # poduszki ramion
     return p
@@ -239,19 +247,19 @@ def cloth(k):
         for _ in range(3): p[1:-1, :, 2] = (p[:-2, :, 2] + p[2:, :, 2] + 2 * p[1:-1, :, 2]) / 4
         p = p.reshape(-1, 3); p[:, 2] += off + th * (1 - np.abs(u) ** 4); i = np.arange(len(L) - 1)[:, None] * n + np.arange(n - 1); a = i.ravel(); return p, np.concatenate([np.c_[a, a + 1, a + n], np.c_[a + 1, a + n + 1, a + n]])
     v = lambda t: np.maximum(hw * t ** .9, .001)
-    o['shirt'] = mesh([[-v(t) - .006, g(t)] for t in T], [[v(t) + .006, g(t)] for t in T], 7, .0035)
-    tw = lambda t: .013 + .013 * (1 - t) ** .8; o['tie'] = mesh([[-tw(t), g(t)] for t in T], [[tw(t), g(t)] for t in T], 5, .006, .006)
-    kn = [[-.017, .8], [-.021, .845], [-.018, .885]]; o['knot'] = mesh([[x, g(t)] for x, t in kn], [[-x, g(t)] for x, t in kn], 5, .009, .011)
+    o['shirt'] = mesh([[-v(t) - .006, g(t)] for t in T], [[v(t) + .006, g(t)] for t in T], 7, .0085)
+    tw = lambda t: .013 + .013 * (1 - t) ** .8; o['tie'] = mesh([[-tw(t), g(t)] for t in T], [[tw(t), g(t)] for t in T], 5, .0115, .006)
+    kn = [[-.017, .8], [-.021, .845], [-.018, .885]]; o['knot'] = mesh([[x, g(t)] for x, t in kn], [[-x, g(t)] for x, t in kn], 5, .0145, .011)
     for s in (-1, 1):
         wd = lambda t: .012 + .075 * np.sin(np.clip(t * 1.12, 0, 1) * np.pi * .55) * (1 if t < .74 else 1 - (t - .74) * 1.15)
-        o['lapel' + 'RL'[s > 0]] = mesh([[s * (v(t) - .002), g(t)] for t in T], [[s * (v(t) + wd(t)), g(t) + (.012 if .7 < t < .8 else 0)] for t in T], 6, .008, .007)
+        o['lapel' + 'RL'[s > 0]] = mesh([[s * (v(t) - .002), g(t)] for t in T], [[s * (v(t) + wd(t)), g(t) + (.012 if .7 < t < .8 else 0)] for t in T], 6, .0115, .007)
         o['pocket' + 'RL'[s > 0]] = mesh([[s * .085, H + y] for y in (.075, .062, .035)], [[s * .165, H + .012 + y] for y in (.075, .062, .035)], 6, .026, .004)
     return o
 cl = {k: cloth(k) for k in VAR}
-def nearW(p, k, src=None): d, i = cKDTree(TOP[k]).query(p, 4); g = 1 / (d + .004); X = (Wt[i] * g[..., None]).sum(1); X[:, [BN.index(q) for q in ('aR', 'aL', 'fR', 'fL', 'hR', 'hL')]] *= .2; return X / X.sum(1, keepdims=True)
+def nearW(p, k, tors=0): d, i = cKDTree(TOP[k]).query(p, 4); g = 1 / (d + .004); X = (Wt[i] * g[..., None]).sum(1); X[:, [BN.index(q) for q in ('aR', 'aL', 'fR', 'fL', 'hR', 'hL')]] *= 0 if tors else .2; X[:, 0] += 1e-6; return X / X.sum(1, keepdims=True)
 def two(T): return np.asarray(T)
 for nm in cl['m']:
-    t = cl['m'][nm][1]; p = cl['m'][nm][0]; c_ = normals(p, t)[:, 2].mean(); t = t if c_ > 0 else t[:, ::-1]; add(nm, t, {k: cl[k][nm][0] for k in VAR}, nearW(p, 'm'), {k: np.c_[np.ones((len(p), 3)), np.zeros(len(p))] for k in VAR})
+    t = cl['m'][nm][1]; p = cl['m'][nm][0]; c_ = normals(p, t)[:, 2].mean(); t = t if c_ > 0 else t[:, ::-1]; add(nm, t, {k: cl[k][nm][0] for k in VAR}, nearW(p, 'm', 1), {k: np.c_[np.ones((len(p), 3)), np.zeros(len(p))] for k in VAR})
 def buttons(k):
     f = frontz(k); H = frame(k)[1]['hips'][1]; pos, T = [], []; r_, cz = radial(k, H + np.array([.185, .06, -.03, -.13]), A)
     for i, dy in enumerate((.185, .06, -.03, -.13)):
@@ -272,7 +280,7 @@ def nk(name, prof, y_, tilt, gap, n=32, hw=.35, tap=0):
     pos = {k: neckring(k, prof, y_, tilt, gap, n, tap) for k in VAR}; p = pos['m']; t = ringTo(len(prof), n, not gap); w_ = np.zeros((len(p), len(BN))); w_[:, 2] = hw * ss(p[:, 1].min(), p[:, 1].max(), p[:, 1]); w_[:, 1] = 1 - w_[:, 2]; add(name, t, pos, w_, {k: np.c_[np.ones((len(p), 3)), np.zeros(len(p))] for k in VAR})
 nk('collar', [(.012, -.05), (.018, -.02), (.02, .02), (.026, .045), (.032, .048), (.037, .04), (.043, .005), (.054, -.03), (.066, -.055)], -.022, .085, .3, 36, .1, .5)
 nk('collarUp', [(.012, -.055), (.016, -.01), (.02, .03), (.026, .056), (.033, .058), (.037, .04), (.044, .0), (.054, -.035), (.064, -.06)], -.012, .095, .34, 36, .15, .55)
-nk('shirtC', [(.004, -.03), (.005, .0), (.006, .022), (.009, .024), (.013, .002), (.016, -.018)], -.012, .05, .09, 32, .2, .25)
+nk('shirtC', [(.003, -.03), (.004, .0), (.005, .013), (.007, .0155), (.009, .001), (.011, -.016)], -.018, .052, .09, 32, .2, .25)
 nk('scarf', [(.004, .03), (.02, .04), (.026, .022), (.03, .0), (.025, -.02), (.01, -.03)], -.02, .06, 0, 32, .3)
 nk('dressC', [(.003, .0), (.012, -.012), (.03, -.03), (.055, -.05)], -.03, .06, 0, 32, .1)
 # ---- but
@@ -382,7 +390,7 @@ def ao(k, occ, names, rays=48, R=.35):
         p = PARTS[n]['pos'][k]; nr = normals(p, PARTS[n]['T']); d = rng.normal(size=(rays, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; acc = np.zeros(len(p))
         for v in d:
             s = np.sign(nr @ v); s[s == 0] = 1; dv = v[None] * s[:, None]; q = p + nr * .004 + dv * .002; loc, ir, _ = ri.intersects_location(q, dv, multiple_hits=False); far = np.linalg.norm(loc - q[ir], axis=1); h = np.zeros(len(p)); h[ir] = np.clip(1 - far / R, 0, 1); acc += h
-        a_ = 1 - .82 * np.clip(acc / rays * 1.25, 0, 1); PARTS[n].setdefault('ao', {})[k] = np.maximum(a_, .72 if n in ('shirt', 'tie', 'knot', 'shirtC', 'lapelR', 'lapelL', 'pocketR', 'pocketL', 'handR', 'handL', 'must') else .22)
+        a_ = 1 - .82 * np.clip(acc / rays * 1.25, 0, 1); PARTS[n].setdefault('ao', {})[k] = np.maximum(a_, .72 if n in ('shirt', 'tie', 'knot', 'shirtC', 'lapelR', 'lapelL', 'pocketR', 'pocketL', 'handR', 'handL', 'fistR', 'fistL', 'must') else .22)
 man = ['head', 'eyes', 'handR', 'handL', 'trousers', 'top', 'coatL', 'belt', 'shirt', 'tie', 'lapelR', 'lapelL', 'collar', 'shirtC', 'shoeR', 'shoeL', 'hairM']; wom = ['head', 'eyes', 'handR', 'handL', 'legs', 'top', 'dress', 'belt', 'dressC', 'heelR', 'heelL', 'hairW']
 for k in VAR: ao(k, man if k[0] == 'm' else wom, list(PARTS))
 if __name__ == '__main__':

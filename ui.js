@@ -1,6 +1,6 @@
 // Interfejs: dialogi, okna, komiks, ekwipunek, minigry.
 import { S, beep } from './audio.js';
-import { mow, cisza } from './glosy.js';
+import { mow, cisza, poznaj } from './glosy.js';
 export const $ = s => document.querySelector(s);
 export const el = (h, p) => { const d = document.createElement('div'); d.innerHTML = h; const e = d.firstElementChild; p && p.append(e); return e; };
 export const ui = { open: 0, cancel: null, portrait: null };
@@ -12,7 +12,7 @@ export function ask(who, text, opts = ['Dalej'], npc) {
   if ($('#dlg').classList.contains('on')) return new Promise(r => { const i = setInterval(() => { if (!$('#dlg').classList.contains('on')) { clearInterval(i); r(); } }, 60); }).then(() => ask(who, text, opts, npc));
   ui.kto = who; return new Promise((res, rej) => {
     const d = $('#dlg'), b = d.querySelector('.b'), id = ++dq; b.innerHTML = ''; const h = document.createElement('h3'), p = document.createElement('p'); h.textContent = who; p.textContent = text; b.append(h, p); d.classList.add('on'); ui.open++; ui.portrait?.(npc, d.querySelector('canvas'));
-    mow(who, text, { kobieta: !!npc?.o?.woman });
+    poznaj(who, npc?.o); mow(who, text, { kobieta: npc?.o ? !!npc.o.woman : undefined });
     const done = v => { if (dq !== id && !d.classList.contains('on')) return; removeEventListener('keydown', kd, true); d.classList.remove('on'); ui.open--; ui.cancel = null; cisza(); S.click(); v < 0 ? rej('fail') : res(v); };
     ui.cancel = () => done(-1); const O = opts.map(o => typeof o === 'string' ? { t: o } : o);
     O.forEach((o, i) => { const q = document.createElement('button'); q.className = 'op'; q.disabled = !!o.off; q.textContent = (O.length > 1 ? (i + 1) + '. ' : '') + o.t; if (o.s) { const m = document.createElement('small'); m.textContent = '  ' + o.s; q.append(m); } q.onclick = () => done(i); b.append(q); });

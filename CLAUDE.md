@@ -52,6 +52,9 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | fizyka.js | `Car.drive`, charakter pojazdów `CHAR`, przyczepność `przycz`, poślizg `c.vl` (bok) i obrót `c.wr`, zawieszenie `G.buja`, zderzenia `G.zderz`/`G.odrzuc`, potrąceni `G.potrac`/`G.rzut`, ślady, woda, skrzynki i kanki `G.rzeczy`; jezdnia: `W.jezdnia` | poslizg, zderz, potrac, mury |
 | lokale.js | nocne przeszukiwanie: `LOKALE`, schowki `SCH`, torba, ludzie w środku, stan `s.lok`; pokój `lokal` w pokoje.js | przedmioty |
 | rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
+| dziennik.js, podpowiedzi.js | „Sprawy” (B): `sprawy()`, porzucanie zleceń; `podpowiedz(cel, znacznik)` = [lekka, wprost]. Nowy cel zadania: dopisz wzorzec do `P`, inaczej dostanie ogólną wskazówkę | nawigacja |
+| zabytki.js | ratusz i zamek: obrysy, hełmy, szczyty, zegar; elewacje 10–12 w world.js | miasto |
+| rezerwa.js | lampka rezerwy, stacje `stacja(q, nazwa)`, dystrybutor, najbliższy CPN po drogach | auta |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
 
 ## Zasady
@@ -109,3 +112,9 @@ Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowied
 - kogut.js: klosz i obrotowe lustro dla mo, sanit, straz; świeci przy `c.siren` albo `c.blysk` (bez dźwięku). K włącza.
 - straz.js: typ auta `straz` w pojazdy.js; ogniska `{x,z,h}` gasną, gdy gracz stoi do 8 m, a wóz do 42 m. Wóz i karetka czekają pod remizą i szpitalem.
 - Testy: `dyzur`, `stroj`.
+
+## Postacie: ruch i głos
+- Chód liczy `chod()` w people.js: podpór i przeniesienie stopy, noga z IK (`stopy`), granice stawów w `stawy`. Test `chod` pilnuje poślizgu stopy i zakresów. Nie wpisuj kątów nóg na stałe w `ruch()`.
+- Upadek: kolana, biodra, tułów, głowa na końcu. `u.kd` = -1 to upadek na twarz.
+- Dłonie: `fistR/L` zamiast `handR/L` w walce, z bronią i za kierownicą.
+- Głos osoby: `glosOsoby(kto)` w glosy.js, obsada w `OBSADA` w narzedzia/glosy.py. Nowa postać z nagraniami musi tam być, inaczej test `stalyglos` nie obejmie jej głosu.

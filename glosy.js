@@ -1,5 +1,5 @@
 // Lektor: nagrania z glosy/pN.js (tworzy narzedzia/glosy.py), zapas: polski speechSynthesis, inaczej cisza.
-import { S as SPIS, OB, GL } from './glosy/spis.js';
+import { S as SPIS, OB, GP } from './glosy/spis.js';
 import { wyjscie, przycisz } from './audio.js';
 
 export const L = { on: true, glosnosc: 1 };
@@ -9,10 +9,17 @@ export const STAN = {}; // ostatnia kwestia, do testów
 
 const norm = t => String(t).normalize('NFC').replace(/\s+/g, ' ').trim();
 export function skrot(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0; return h.toString(16).padStart(8, '0'); }
-/* głos rozmówcy ma pierwszeństwo; potem pozostałe (przechodnie, dymki, wycinki) */
+/* jedna osoba = jeden głos, w fabule i w zwykłej rozmowie. Obsadzeni mają głos z listy OB; pozostali stałą barwę wyliczoną z imienia, a bezimienni (przechodzień, milicjant) z twarzy */
+const OSOBY = new Map(), OGOLNE = /^(Przecho|Sąsiad|Lokator|Klient|Kibic|Kolejkowicz|Demonstrant|Pasażer|Szabrownik|Ranny|Muzykant|Naganiacz)/;
+export function poznaj(kto, o) { if (kto && o) OSOBY.set(kto, { w: !!o.woman, f: o.face ?? o.fid ?? 0 }); }
+export function glosOsoby(kto, kobieta) {
+  const q = OSOBY.get(kto), w = kobieta ?? q?.w ?? false; if (OB[kto]) return { g: OB[kto], wys: GP[OB[kto]][1] };
+  const g = w ? 'kobieta' : 'mezczyzna'; if (kto === 'Dymek') return { g, wys: GP[g][1] }; const n = parseInt(skrot(kto + (OGOLNE.test(kto) ? q?.f || 0 : '')), 16) % 9; return { g, wys: GP[g][1] * (.92 + n * .02) };
+}
+/* nagranie tej osoby, a gdy jest tylko w głosie podstawowym tego samego lektora: przestrojone na nią. Obcy lektor to ostateczność */
 export function znajdz(kto, tekst, kobieta) {
-  const t = norm(tekst), g = OB[kto] || (kobieta ? 'kobieta' : 'mezczyzna');
-  for (const v of [g, kobieta ? 'kobieta' : 'mezczyzna', ...GL]) { const h = skrot(v + '|' + t); if (SPIS[h]) return { h, glos: v, paczka: SPIS[h] }; }
+  const t = norm(tekst), { g, wys } = glosOsoby(kto, kobieta), m = GP[g][0], V = Object.keys(GP), plec = v => (GP[v][0] === 'gosia') === (m === 'gosia');
+  for (const v of [g, ...V.filter(v => v !== g && GP[v][0] === m), ...V.filter(v => GP[v][0] !== m && plec(v)), ...V.filter(v => !plec(v))]) { const h = skrot(v + '|' + t); if (SPIS[h]) return { h, glos: g, zrodlo: v, tempo: GP[v][0] === m ? wys / GP[v][1] : 1, obcy: GP[v][0] !== m, paczka: SPIS[h] }; }
   return null;
 }
 
@@ -57,8 +64,8 @@ export async function mow(kto, tekst, o = {}) {
     const z = znajdz(kto, tekst, o.kobieta);
     if (z && tor()) {
       const b = await bufor(z); if (moj !== nr) return STAN;
-      const radio = o.radio || /radi|telefon/i.test(kto), src = K.createBufferSource(); src.buffer = b; lancuch(src, { ...E, ...EQ[radio ? 'radio' : z.glos] });
-      zrodlo = src; wynik('nagranie', b.duration); STAN.glos = z.glos; przycisz(true); const c = czekaj(); src.onended = skoncz; src.start(K.currentTime + .05); await c; return STAN;
+      const radio = o.radio || /radi|telefon/i.test(kto), src = K.createBufferSource(); src.buffer = b; src.playbackRate.value = z.tempo; if (kto === 'Dymek') z.glos = z.zrodlo; lancuch(src, { ...E, ...EQ[radio ? 'radio' : z.glos] });
+      zrodlo = src; wynik('nagranie', b.duration / z.tempo); STAN.glos = z.glos; przycisz(true); const c = czekaj(); src.onended = skoncz; src.start(K.currentTime + .05); await c; return STAN;
     }
   } catch (e) { console.warn('lektor:', e.message); }
   try {

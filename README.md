@@ -35,6 +35,12 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 
 ## Nowsze dodatki
 
+- **Sprawy (B)**: jedna lista zleceń, próśb i ludzi, którzy coś pamiętają. Przy każdej sprawie jest „Podpowiedź”: najpierw lekka, potem wprost.
+- **Rezerwa**: gdy w baku robi się pusto, zapala się lampka, a strzałka prowadzi do najbliższego CPN-u. Stacje są dwie, druga przy dworcu.
+- **Zamek i ratusz** odtworzone ze zdjęć, z tynkiem sprzed remontu. Kamienice mają gzymsy, boniowanie i nadokienniki.
+- **Ludzie**: nowe twarze, dłonie i tkaniny. Chód, bieg, ciosy i upadki liczone z długości kości i zakresów stawów.
+- **Głosy**: każda osoba mówi zawsze tym samym głosem, w fabule i w zwykłej rozmowie.
+- **Latarnie** zatrzymują auto tak jak znaki. Za przewrócony znak jest mandat, jeśli widział to milicjant, a piesi odskakują przed autem.
 - **Taksówka** (T na mapie): wozisz, dopóki chcesz. Ośmioro pasażerów, każdy chce czegoś innego, napiwki za dobrą jazdę.
 - **Pojazdy z epoki**: Star, San, Junak, rower, Ursus i furmanka. Każdym możesz pojechać. H trąbi, K włącza koguta.
 - **Fizyka jazdy**: auta nurkują przy hamowaniu, kładą się w zakręcie, na mokrym i śniegu lekko zarzuca, po zderzeniu się obracają. Skrzynki i kanki z chodnika fruwają.
