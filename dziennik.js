@@ -2,6 +2,7 @@
 import * as C from './core.js';
 import { modal, ui, toast } from './ui.js';
 import { podpowiedz } from './podpowiedzi.js';
+import { podsumowanie } from './pamiec.js';
 import { doWatku, doZlecenia, ustaw } from './cel.js';
 const { G, dist } = C, odl = t => { if (!t || t.x === undefined || G.p.indoor || t.x > 1340) return ''; const m = dist(G.p, t); return m > 950 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m'; };
 /* wszystko, co jest zaczęte: [grupa, tytuł, opis, odległość, co po dotknięciu, styl] */
@@ -10,7 +11,7 @@ export function sprawy() {
   const j = G.job; if (j) L.push({ gr: 'Teraz', t: j.title || 'Zlecenie', o: j.obj || 'W toku', d: odl(j.mk?.[0]), fn: j.mk?.[0] ? () => doZlecenia() : null, k: 'zl', job: j, hint: () => podpowiedz(j.obj, j.mk?.[0]) });
   for (const q of G.prosby?.() || []) { const [a, ...b] = q.obj.split(': '); L.push({ gr: 'Prośby spod okien', t: a, o: b.join(': '), d: odl(q.mk?.[0]), fn: () => { q.wybierz(); if (q.mk?.[0]) G.job ? ustaw({ x: q.mk[0].x, z: q.mk[0].z, n: a }) : doZlecenia(); else toast('Tu trzeba się rozejrzeć samemu'); }, k: 'zl', hint: () => podpowiedz(q.obj, q.mk?.[0]) }); }
   for (const z of G.znajomi?.() || []) L.push({ gr: 'Pamiętają cię', t: z.n, o: `${z.t}. ${z.zle ? 'Ma pretensje' : 'Ma następną sprawę'}, ${z.kiedy}`, d: odl(z), fn: () => ustaw({ x: z.x, z: z.z, n: z.n }), hint: () => [z.zle ? 'Pamięta, co zrobiłeś. Lepiej przyjść samemu, niż dać się znaleźć.' : 'Dobre słowo wraca. Zajrzyj tam jeszcze raz.', `Idź do: ${z.n} i zagadaj, gdy ${/czeka/.test(z.kiedy) ? 'chcesz, bo czeka teraz' : 'przyjdzie pora: ' + z.kiedy}. ${z.zle ? 'Zapłać, przeproś albo wzrusz ramionami. Przeprosiny są tańsze, ale nie zawsze działają.' : 'Będzie druga sprawa i druga zapłata.'}`], k: z.zle ? 'zle' : 'dob' });
-  return L;
+  const pm = podsumowanie(); if (pm) L.push(pm); return L;
 }
 export function dziennik() {
   if (ui.open || !G.on) return; const o = modal('<button class="x">Zamknij</button><h2>Sprawy</h2><div class="dz"></div>', 'dzs'), v = o.s.querySelector('.dz');

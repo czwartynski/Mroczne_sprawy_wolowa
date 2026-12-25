@@ -8,9 +8,9 @@ const { G, dist } = C, ST = []; let el = null, T = 0, wl = null, moj = 0;
 export const PROG = 16;
 /* dystrybutor przy krawężniku: słupek, tarcza, kula z napisem i wąż */
 export function dystrybutor(q, y) {
-  let p = null; for (const o of [5, -5, 6.4, -6.4, 8, -8]) for (const l of [0, 4, -4, 8]) { const x = q[0] + Math.cos(y) * o + Math.sin(y) * l, z = q[1] - Math.sin(y) * o + Math.cos(y) * l; if (!p && W.free(x, z, .7) && !W.lampPos.some(L => Math.hypot(L[0] - x, L[1] - z) < 1.6)) p = [x, z]; } if (!p) return;
+  let p = null; for (const o of [5, -5, 6.4, -6.4, 8, -8]) for (const l of [0, 4, -4, 8]) { const x = q[0] + Math.cos(y) * o + Math.sin(y) * l, z = q[1] - Math.sin(y) * o + Math.cos(y) * l; if (!p && W.free(x, z, .7) && !W.lampPos.some(L => Math.hypot(L[0] - x, L[1] - z) < 1.6)) p = [x, z]; } if (!p) return null;
   const [x, z] = p, a = -y; W.prop(C.scene, (g, c) => { g.box(x, z, 1.5, 1.1, 0, .14, a, c('#8d8a80'), 7); g.box(x, z, .62, .46, .14, 1.62, a, c('#a8322a'), 7); g.box(x, z, .66, .5, .95, 1.42, a, c('#e2d8bc'), 7); g.box(x, z, .5, .52, 1.08, 1.34, a, c('#22201c'), 7); g.cone(x, z, .07, 1.62, 1.76, 8, c('#d8d2c0'), 0, .07, 7); g.cone(x, z, .12, 1.76, 1.93, 14, c('#f1e6c2'), 0, .22, 7); g.cone(x, z, .22, 1.93, 2.12, 14, c('#f1e6c2'), 0, .1, 7); const k = Math.cos(y) * .38, m = -Math.sin(y) * .38; g.box(x + k, z + m, .05, .05, .45, 1.3, a, c('#191714'), 7); g.box(x + k, z + m, .09, .16, 1.2, 1.36, a, c('#6a6a66'), 7); });
-  const i = W.idx(x, z); if (!W.solid[i]) W.solid[i] = 1; W.build.glow?.(x, z, 7, '255,190,110', .5);
+  const i = W.idx(x, z); if (!W.solid[i]) W.solid[i] = 1; W.build.glow?.(x, z, 7, '255,190,110', .5); return p;
 }
 export const stacja = (q, n) => { const o = { x: q[0], z: q[1], n }; ST.push(o); return o; };
 /* najbliższa po drogach, nie w linii prostej */

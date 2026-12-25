@@ -36,6 +36,10 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 ## Nowsze dodatki
 
 - **Sprawy (B)**: jedna lista zleceń, próśb i ludzi, którzy coś pamiętają. Przy każdej sprawie jest „Podpowiedź”: najpierw lekka, potem wprost.
+- **Klub nocny Kaskada** (20:00–4:00): orkiestra, bramkarz, kelner i goście zmieniający się co noc. Każdy mięknie od czego innego, a wyciągnięte informacje naprawdę pomagają w napadzie.
+- **Szyldy i stacje CPN**: malowane szyldy, witryny i neony w śródmieściu, dwie stacje z budką i świecącą tablicą.
+- **Pełny ekran**: przycisk na stronie tytułowej, w Ustawieniach albo klawisz U.
+- **Pamięć miasta**: kogo pobijesz, okradniesz albo potrącisz, ten wraca, poznaje cię i idzie na komendę. Komu pomożesz, ten kryje cię przed milicją. Od opinii zależą ceny, a zmiana płaszcza i fryzury myli ludzi.
 - **Rezerwa**: gdy w baku robi się pusto, zapala się lampka, a strzałka prowadzi do najbliższego CPN-u. Stacje są dwie, druga przy dworcu.
 - **Zamek i ratusz** odtworzone ze zdjęć, z tynkiem sprzed remontu. Kamienice mają gzymsy, boniowanie i nadokienniki.
 - **Ludzie**: nowe twarze, dłonie i tkaniny. Chód, bieg, ciosy i upadki liczone z długości kości i zakresów stawów.

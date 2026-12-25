@@ -11,7 +11,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 GRA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WYJ = os.path.join(GRA, 'glosy')
 MODELE = os.environ.get('GLOSY_MODELE', 'tts')
-PLIKI = ['story.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'dyzur.js', 'straz.js', 'bar.js', 'cela.js', 'lokale.js', 'rowery.js', 'centrala.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js']
+PLIKI = ['story.js', 'pamiec.js', 'klub.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'dyzur.js', 'straz.js', 'bar.js', 'cela.js', 'lokale.js', 'rowery.js', 'centrala.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js']
 NA_PACZKE = 60
 HZ = 22050
 
@@ -47,6 +47,7 @@ OBSADA = {
     'Tajniak w płaszczu': 'kapitan', 'Informator w prochowcu': 'kapitan', 'Informator': 'kapitan', 'Dzielnicowy': 'milicjant', 'Sierżant z lizakiem': 'milicjant', 'Konwojent': 'milicjant', 'Pan z tranzystorem': 'mezczyzna',
     'Ekipa': 'narrator', 'Wagon pocztowy': 'narrator', 'Ogłoszenie na drzwiach': 'narrator', 'Własne łóżko': 'narrator', 'Garaż': 'narrator', 'Paragraf': 'narrator', 'Bezpański pies': 'narrator',
     'Pani z jajkami': 'matka', 'Pan do pociągu': 'teofil', 'Pan po weselu': 'boss', 'Zdradzona pani': 'halina', 'Człowiek z workiem': 'cwaniak', 'Pan w szarym płaszczu': 'kapitan', 'Dziewczyna z walizką': 'irena', 'Organista Miech': 'sedzia',
+    'Księgowy Zielonka': 'teofil', 'Kapitan Wrzos, po cywilnemu': 'kapitan', 'Eleonora, wdowa po notariuszu': 'sowa', 'Cinkciarz Dolek': 'cwaniak', 'Brygadzista Cyprian': 'boss', 'Wanda z centrali': 'irena', 'Kelner Rysio': 'cwaniak', 'Wiera Lorenc, śpiewa': 'halina', 'Szatniarz Ferdynand': 'lampa', 'Bramkarz Tadek': 'boss', 'Barman Zenobiusz': 'stach',
     'Dozorca Maliniak': 'lampa', 'Pani Rozalia': 'matka', 'Pastor Heyer': 'sedzia', 'Ksiądz Walenty': 'radny', 'Młody Iskra': 'cwaniak', 'Leon Gwiazdowski': 'teofil',
 }
 # dymki w komiksie (nie widać, kto mówi): początek tekstu -> głos
@@ -67,7 +68,7 @@ def skrot(s):
 
 
 # kwestie bez stałego rozmówcy, które może powiedzieć ktoś o niskim głosie (milicjant, strażnik, Lewar, prezes trybuny): plik albo początek tekstu
-NISKIE_PLIKI = {'city.js', 'core.js', 'rozmowy.js', 'akcja.js', 'bar.js'}
+NISKIE_PLIKI = {'city.js', 'core.js', 'rozmowy.js', 'pamiec.js', 'akcja.js', 'bar.js'}
 NISKIE = ('Rewizor?', 'Stać! Co tam', 'Kontrola. Co wiez', 'My jesteśmy klub', 'Nie czuję tego', 'Dziś już raz byliśmy', 'Widzisz, i dlatego', 'O, to rozumiem', 'Ja mam emeryturę', 'Tylko musi to jakoś')
 
 

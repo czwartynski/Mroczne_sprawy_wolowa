@@ -88,6 +88,8 @@ for (const plik of process.argv.slice(2)) {
       if (P.cap) dodaj(['Narrator'], napisy(P.cap, n));
       if (P.say && P.s) dodaj(['Dymek'], napisy(P.say, n));
     }
+    /* goście klubu: stałe teksty w tabeli GOSCIE, rada kelnera osobno */
+    if (n.type === 'VariableDeclarator' && n.id.name === 'GOSCIE' && n.init?.type === 'ObjectExpression') for (const q of n.init.properties) { const g = Object.fromEntries(q.value.properties.map(z => [z.key.name, z.value])), kto = napisy(g.n, n); dodaj(kto, napisy(g.hi, n)); dodaj(['Kelner Rysio'], napisy(g.kel, n)); if (g.sek) dodaj(kto, napisy(g.sek.elements[1], n)); for (const z of g.od.properties) dodaj(kto, napisy(z.value, n)); }
     if (n.type !== 'CallExpression') continue;
     const f = n.callee.name, a = n.arguments;
     if (f === 'ask' || f === 'say') dodaj([...new Set(mowca(a[0], n))], [...new Set(napisy(a[1], n))]);

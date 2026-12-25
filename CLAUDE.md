@@ -16,6 +16,10 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | story.js | 16 rozdziałów `MS`, obsada `O`, plan skoku, zakończenia | fabula |
 | skok.js | siedem sposobów na bank `SPOS`, `skok(f,P)`, skutki u kapitana `slady` | fabula |
 | zycie.js | głód, sen, zaufanie, rzemieślnicy (`G.fach`), kartki, ksiądz, browar; progi `G.bramka` | miasto-zycie |
+| klub.js | nocny klub „Kaskada” (pokój `klub`): `GOSCIE` (na co miękną, co wiedzą), stan nocy `s.fl.klub`, tajniak, zespół `takt` | misje-poboczne |
+| szyldy.js | wszystkie napisy miasta w jednym atlasie (2 wywołania rysowania), nowe zakłady `NOWE`, witryny, budki i neony CPN | grafika |
+| ekran.js | pełny ekran: przycisk tytułowy, Ustawienia, klawisz U | grafika |
+| pamiec.js | pamięć miasta: `zapamietaj(a, czyn)`, `s.mem`, donos, krycie przed MO, ceny `G.cenaMiasta`, rozpoznanie po ubraniu i fryzurze `szansa` | misje-poboczne |
 | rozmowy.js | typy przechodniów, noc, ufność; `rozmowa(a)` | misje-poboczne |
 | kronika.js | `FAKTY` z Wikipedii, tabliczki, quiz | realia |
 | tlum.js | hałas `G.halas`, krzyk, gapie, wielka bójka | balans |

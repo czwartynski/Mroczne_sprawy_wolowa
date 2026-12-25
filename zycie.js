@@ -1,6 +1,7 @@
 // Życie: głód, sen, kac, jedzenie, kartki, prace warsztatowe, ksiądz, fryzjer, browar, żule, kieszonkowcy, bramki zaufania.
 import * as W from './world.js';
 import * as C from './core.js';
+import { zapamietaj } from './pamiec.js';
 import { ask, toast, modal } from './ui.js';
 import { S } from './audio.js';
 import { ITEMS, REC, PL, npc, inH, job, rep, shop } from './city.js';
@@ -52,7 +53,7 @@ export const oferta = (a, k, txt, praca, extra = []) => ask(a.name, txt, [{ t: p
 
 /* ---------- kieszonkowcy ---------- */
 export async function okradnij(a, o = {}) {
-  const ok = await kieszen(lvl('skr'), 10 - (inH(21, 5) ? 1.5 : 0) + lvl('skr') * .5, o.co || 'portfel'); if (!ok) { s().town -= 2; toast('„Złodziej! Łapać!”'); C.crime(1, a.x, a.z, 'kieszonkowiec'); a.st = a.nerve > .5 ? 'fight' : 'flee'; a.fl = 8; return 0; }
+  const ok = await kieszen(lvl('skr'), 10 - (inH(21, 5) ? 1.5 : 0) + lvl('skr') * .5, o.co || 'portfel'); if (!ok) { s().town -= 2; zapamietaj(a, 'okradl'); toast('„Złodziej! Łapać!”'); C.crime(1, a.x, a.z, 'kieszonkowiec'); a.st = a.nerve > .5 ? 'fight' : 'flee'; a.fl = 8; return 0; }
   xp('skr', 14); a.okr = 1; const L = Math.random(); if (L < .45 || o.karta) { give('kartka', 1); toast('Kartka na towar. Lepsza niż gotówka, bo gotówka mięsa nie ma'); } else if (a.money > 5) { cash(a.money | 0, 'cudzy portfel'); a.money = 0; } else toast('W portfelu: zdjęcie kota i kwit z pralni. Bierzesz kwit');
   if (G.actors.some(m => m.kind === 'mo' && !m.down && dist(m, G.p) < 14 && m.sees(G.p, 14))) C.crime(1, G.p.x, G.p.z, 'kieszonkowiec'); return 1;
 }

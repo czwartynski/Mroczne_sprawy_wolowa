@@ -1,5 +1,6 @@
 // Przeszukiwanie leżących i tych, którzy w bójce mieli dość: kieszeń po kieszeni, na oczach ulicy. Zawartość losuje się raz, przy pierwszym dotknięciu.
 import * as C from './core.js';
+import { zapamietaj } from './pamiec.js';
 import * as W from './world.js';
 import { S } from './audio.js';
 import { toast } from './ui.js';
@@ -29,7 +30,7 @@ function wyjmij(a, { n, q }) {
 
 /* ---------- samo przeszukiwanie trwa: ruch albo cios przerywa, reszta kieszeni czeka ---------- */
 let K = null; const wolny = a => !a.dead && !a.friend && a.kind !== 'npc' && (a.down || a.podd), widzi = a => G.actors.some(b => b !== a && !b.down && !b.podd && !b.friend && !b.leader && b.kind !== 'gang' && dist(b, a) < (b.kind === 'mo' ? 40 : 22) && W.los(b.x, b.z, a.x, a.z) && b.sees(a, 40, 1.3));
-function zacznij(a) { const p = G.p; if (K) return koniec(); a.kiesz ||= losuj(a); p.path = []; p.goal = null; p.yaw = Math.atan2(a.x - p.x, a.z - p.z); K = { a, t: czas(), x: p.x, z: p.z, hp: p.hp, cr: p.cr }; p.cr = true; if (a.down) a.downT = Math.max(a.downT, 25); if (!a.obsz) { a.obsz = 1; if (kto(a) === 'ped') s().town = Math.max(0, s().town - 1); } }
+function zacznij(a) { const p = G.p; if (K) return koniec(); a.kiesz ||= losuj(a); p.path = []; p.goal = null; p.yaw = Math.atan2(a.x - p.x, a.z - p.z); K = { a, t: czas(), x: p.x, z: p.z, hp: p.hp, cr: p.cr }; p.cr = true; if (a.down) a.downT = Math.max(a.downT, 25); if (!a.obsz) { a.obsz = 1; zapamietaj(a, 'okradl'); if (kto(a) === 'ped') s().town = Math.max(0, s().town - 1); } }
 const czas = () => Math.max(.55, 1.25 - lvl('skr') * .13);
 function koniec() { if (K) { G.p.cr = K.cr; K = null; } }
 function krok(dt) {

@@ -419,7 +419,9 @@ function rain(scene) {
   rainMesh = new THREE.LineSegments(g, rainMat); rainMesh.frustumCulled = false; rainMesh.layers.set(1); scene.add(rainMesh);
 }
 /* ---------- napisy, wnętrza ---------- */
+export const signs = [];   // zebrane napisy, rysuje je szyldy.js jedną siatką
 export function sign(scene, text, b, { y = 3.6, c = '#ff3b2f', w = 4.5, bg = 'rgba(0,0,0,0)', neon = 1 } = {}) {
+  if (!signs.gotowe) { signs.push({ t: text, d: b.door || b, y, c, w, bg, neon }); return; }
   const d = b.door || b, cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x = cv.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, 512, 96); x.font = '700 64px Anton, Impact, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const f = Math.min(1, 480 / x.measureText(text).width); x.setTransform(f, 0, 0, f, 256, 52); if (neon) { x.shadowColor = c; x.shadowBlur = 16; } x.fillStyle = c; x.fillText(text, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshBasicMaterial({ map: t, transparent: true, color: neon ? new THREE.Color(2.4, 2.4, 2.4) : new THREE.Color(.5, .5, .5) }));
   m.position.set(d.wx + d.nx * .15, y, d.wz + d.nz * .15); m.rotation.y = Math.atan2(d.nx, d.nz); scene.add(m); if (neon) { const q = new THREE.Color(c); build.glow(d.x, d.z, 9, `${q.r * 255 | 0},${q.g * 255 | 0},${q.b * 255 | 0}`, .4); } return m;
