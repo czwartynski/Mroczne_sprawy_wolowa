@@ -205,6 +205,9 @@ function node(x, z) { const k = x.toFixed(1) + ',' + z.toFixed(1); let i = nkey.
 const RONDA = [[1299, 518, 13.3], [375, 238, 12.8], [696, 187, 19.8], [371, -9, 12.3], [106, 83, 13.3], [735, -473, 13.1]];
 const CARS = { secondary: 1, tertiary: 1, residential: 1, unclassified: 1, living_street: 1 };
 const nb = new Map();   // kubełki węzłów 50 m
+/* podjazd: miejsce na ulicy najbliżej drzwi, bo od wielu bram do jezdni jest dalej, niż sięga cel */
+export function podjazd(d) { if (d.pj) return d.pj; let b = 1e9, q = { x: d.x, z: d.z }; for (const n of nodes) for (const e of n.e) if (e.car) { const m = nodes[e.to], dx = m.x - n.x, dz = m.z - n.z, t = Math.max(0, Math.min(1, ((d.x - n.x) * dx + (d.z - n.z) * dz) / (dx * dx + dz * dz || 1))), x = n.x + dx * t, z = n.z + dz * t, l = Math.hypot(x - d.x, z - d.z); if (l < b && !solidAt(x, z)) { b = l; q = { x, z }; } } if (b < 11) q = { x: d.x, z: d.z }; Object.defineProperty(d, 'pj', { value: q, configurable: true }); return q; }
+export const podDrzwiami = (c, d, r = 13) => { const p = podjazd(d); return Math.hypot(c.x - d.x, c.z - d.z) < r || Math.hypot(c.x - p.x, c.z - p.z) < 11; };
 export function nearNode(x, z, car) {
   let best = -1, bd = 1e9; const I = Math.floor(x / 50), J = Math.floor(z / 50);
   for (let r = 0; r < 12 && best < 0; r++) for (let i = I - r - 1; i <= I + r + 1; i++) for (let j = J - r - 1; j <= J + r + 1; j++) for (const k of nb.get(i + ',' + j) || []) { const n = nodes[k]; if (car && !(n.car && n.comp === carMain)) continue; const d = (n.x - x) ** 2 + (n.z - z) ** 2; if (d < bd) { bd = d; best = k; } }

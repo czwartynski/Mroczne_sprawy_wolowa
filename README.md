@@ -38,6 +38,9 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 - **Taksówka** (T na mapie): wozisz, dopóki chcesz. Ośmioro pasażerów, każdy chce czegoś innego, napiwki za dobrą jazdę.
 - **Pojazdy z epoki**: Star, San, Junak, rower, Ursus i furmanka. Każdym możesz pojechać. H trąbi, K włącza koguta.
 - **Fizyka jazdy**: auta nurkują przy hamowaniu, kładą się w zakręcie, na mokrym i śniegu lekko zarzuca, po zderzeniu się obracają. Skrzynki i kanki z chodnika fruwają.
+- **Prowadzenie do zleceń**: żółte strzałki na ulicy i na mapie, znacznik z odległością na ekranie. Główny wątek jest czerwony, a cel wybrany ręcznie niebieski.
+- **Mapa (M)**: pulsująca zielona strzałka to ty. Lista znanych miejsc prowadzi bez szukania, „Porzuć zlecenie” kończy sprawę, której nie chcesz.
+- **Kierunkowskazy** włączają się same przy skręcaniu, Z i X działają jak dotąd. Znak drogowy da się przewrócić, ale nie przejechać na wylot.
 - **Walka**: zamach, ciosy proste, sierpy i podbródkowe, przeciwnicy krążą. Paski życia widać przy najwyżej trzech przeciwnikach, w większej burdzie tylko własny.
 - **Papierosy i wódka**: zjednują i rozwiązują języki. Pijany zdradza sekrety, ale też zmyśla.
 - **Karta informacji** w ekwipunku (I): hasła, liczby i sekrety, z podanym źródłem.

@@ -23,7 +23,7 @@ const r=await p.evaluate(async([TRYB,ID])=>{
    if(/Znajdź świadka|Wypytaj/.test(f.obj)){const a=f.mk.find(a=>!a.byl)||mk;spa(a);P.x=a.x+1;P.z=a.z;tick();const q=C.candidates().find(q=>/świadk|Jurka/.test(q.label));q?.fn();continue}
    if(/Sprawdź:/.test(f.obj)){spa(f.cel);tick();C.interact();continue}
    if(/butelkę czystej|szmatek|trzy chleby/.test(f.obj)){C.give('wodka');C.give('szmatka',5);C.give('chleb',3);continue}
-   if(mk&&st%4===1){if(P.car)C.exitCar(1);spa(mk);tick(3);const q=C.candidates()[0];if(q&&!/Pogadaj: |Wsiądź|Wybij/.test(q.label)||/Pogadaj$/.test(q?.label)||q?.label==='Pogadaj')q.fn();else if(q&&st>40&&st%40===1)log.push('   zasłania: '+q.label+' przy '+f.obj)}
+   if(mk&&st%4===1){if(P.car)C.exitCar(1);spa(mk);tick(3);const q=C.candidates()[0];if(q&&!/Pogadaj: |Pod oknem|Ucisz okno|Wsiądź|Wybij/.test(q.label)||/Pogadaj$/.test(q?.label)||q?.label==='Pogadaj')q.fn();else if(q&&st>40&&st%40===1)log.push('   zasłania: '+q.label+' przy '+f.obj)}
   }if(!kon)return 'BEZ KOŃCA';return s().ludzie[z.id].w||'porażka'};
  const stoj=(re,sus)=>async(f)=>{if(re.test(f.obj)){const t=f.mk[0];G.p.cr=false;G.p.x=t.x+1;G.p.z=t.z;tick(10);return 1}};
  const V={

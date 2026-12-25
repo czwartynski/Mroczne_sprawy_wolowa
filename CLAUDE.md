@@ -93,6 +93,11 @@ Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowied
 Ściany: `node narzedzia/test_mury.js 1 [ulica|sciana]` mierzy wchodzenie aut w obrysy budynków; `wnik` i `gleb` mają być 0. Zderzenia: `Car.rusz`/`bum` w core.js.
 
 ## Nawigacja i towarzysze (cel.js, core.js Flow)
+
+- Zlecenia: `G.zlec()` = `G.job` albo `G.prosba()` (prośby spod okien, okna.js); z niego żółta trasa `drZ`, strzałki i `#wsk`. Każde `f.goal`/`f.mk` musi mieć punkt, inaczej gracz nie wie, dokąd iść.
+- Cel jazdy przy drzwiach: `f.mk = [W.podjazd(d)]` i `W.podDrzwiami(auto, d)`, bo od wielu bram do ulicy jest ponad 13 m. Misji nie wiąż z jednym egzemplarzem auta bez potrzeby.
+- Pieszy kontra auto: `G.omin` (fizyka.js); znaki: `znakiFiz` (ruch.js); automatyczny kierunkowskaz: `c.migA`. Lista miejsc na mapie: `miejsca()`.
+- Testy: porod, wegiel, omin, znakfiz, kierunki, mapka, odcinki.
 - `ustaw({x,z,n})`, `doWatku()`, `doZlecenia()`, `zMapy(x,z,r)`: droga po ulicach (niebieska na mapach, strzałki na jezdni, napis #cel). `G.glowny()` = czerwona kropka: znacznik misji, inaczej `f.nast`, ostatni znacznik albo „Wróć do fabuły”.
 - `f.prowadz(aktor, 'Stacha')` zamiast `aktor.leader = G.p`: zgubiony (ponad 38 m przez 3 s) czeka, a cel misji to „Odnajdź…”. Areszt i szpital nie kasują wtedy misji (wyjątek: trzeci parametr `lup` i misje z `G.zone`). Po odprowadzeniu `f.esk = null`.
 - Testy: `nawig`, `zgubiony`.

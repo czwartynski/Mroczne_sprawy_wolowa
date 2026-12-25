@@ -81,6 +81,16 @@ G.potrac = (c, a) => {
 };
 function lotKrok(dt) { for (const a of LOT) { const l = a.lot; if (!l || a.dead) { LOT.delete(a); continue; } const nx = a.x + l.vx * dt, nz = a.z + l.vz * dt; if (W.free(nx, nz, .3)) { a.x = nx; a.z = nz; } else { if (hypot(l.vx, l.vz) > 2) S.thud(); l.vx *= -.18; l.vz *= -.18; } l.vy -= 9.8 * dt; l.y += l.vy * dt; const wp = l.y > 0; if (!wp) { l.y = 0; if (l.vy < -1.6) { S.thud(); l.vy *= -.22; l.vx *= .7; l.vz *= .7; } else l.vy = 0; const v = hypot(l.vx, l.vz), k = v ? Math.max(0, v - 6.5 * dt) / v : 0; l.vx *= k; l.vz *= k; } a.y = l.y + .16; a.pose.lot = wp ? 1 : 0; if (hypot(l.vx, l.vz) < .1 && !wp) { a.y = 0; a.lot = null; a.pose.lot = 0; LOT.delete(a); } } }
 
+/* ---------- auto to nie mgła: pieszy obchodzi karoserię, gracz się po niej ślizga ---------- */
+G.omin = (a, dt) => {
+  if (a.inCar || a.lot || a.y > .5 || a.x > 1340 || a !== G.p && (!a.m.visible || dist(a, G.p) > 95)) return; for (const c of G.cars) {
+    const dx = a.x - c.x, dz = a.z - c.z; if (abs(dx) > 5.5 || abs(dz) > 5.5) continue; const u = c.m.userData, s = sin(c.yaw), k = cos(c.yaw), f = dx * s + dz * k, l = dx * k - dz * s, L = u.L + .26, B = u.W + .24; if (abs(f) >= L || abs(l) >= B || a.down && abs(c.v) > 1) continue;
+    let nf = f, nl = l; const bok = B - abs(l) < L - abs(f); if (bok) nl = (sign(l) || 1) * B; else nf = (sign(f) || 1) * L; const ix = a !== G.p && a.v > .1 && !a.down;
+    if (ix) { /* obejście: wzdłuż boku do bliższego końca, potem prosto */ if (!a.ob || a.ob.c !== c || G.time - a.ob.t > .6) { const t = a.path?.[0], h = t ? (t[0] - c.x) * s + (t[1] - c.z) * k : 0, w = t ? (t[0] - c.x) * k - (t[1] - c.z) * s : 0; if (t && abs(h) < L + .3 && abs(w) < B + .3) a.path.shift(); a.ob = { c, f: sign(abs(h) > L ? h : abs(f) > L * .35 ? f : h || f) || 1, l: sign(w || l) || 1 }; } a.ob.t = G.time; if (bok) nf += a.ob.f * a.v * dt; else nl += a.ob.l * a.v * dt; }
+    const x = c.x + s * nf + k * nl, z = c.z + k * nf - s * nl; if (W.free(x, z, .22)) { a.x = x; a.z = z; } else if (ix && a.ob) { a.ob.f *= -1; a.ob.l *= -1; }
+  }
+};
+
 /* ---------- skrzynki i kanki na chodnikach: lekkie, więc latają ---------- */
 const RZ = [], TY = []; const kol = (g, c) => { g = g.index ? g.toNonIndexed() : g; const q = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) q.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
 function rzeczy() {

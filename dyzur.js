@@ -18,7 +18,7 @@ export const adres = (p, a, b) => { const L = drzwiDrogi(), K = L.filter(d => { 
 export const ul = d => ulicaPrzy(d.x, d.z, 45) || 'na skraju miasta';
 const sprawne = (f, c) => { if (c.dead || c.hp <= 0) { f.why = 'Auto rozbite, zlecenie przepadło'; throw 'fail'; } return G.p.car === c; };
 /* jazda do celu: po wyjściu z auta cel wraca na auto, a spóźnienie tylko obcina zapłatę */
-export async function jedz(f, c, txt, d, czas, R = 13) { const t0 = G.time, mx = czas && czas * (G.trud?.('czas') || 1); await f.until(() => { if (!sprawne(f, c)) { f.obj = 'Wróć do auta'; f.mk = [c]; return 0; } const l = mx - (G.time - t0); f.obj = txt + (czas ? l > 0 ? ` (${l | 0} s)` : ' (spóźnienie)' : ''); f.mk = [d]; return dist(c, d) < R && Math.abs(c.v) < 1.6; }); S.click(); return !czas || G.time - t0 <= mx; }
+export async function jedz(f, c, txt, d, czas, R = 13) { const t0 = G.time, mx = czas && czas * (G.trud?.('czas') || 1); await f.until(() => { if (!sprawne(f, c)) { f.obj = 'Wróć do auta'; f.mk = [c]; return 0; } const l = mx - (G.time - t0); f.obj = txt + (czas ? l > 0 ? ` (${l | 0} s)` : ' (spóźnienie)' : ''); f.mk = [W.podjazd(d)]; return W.podDrzwiami(c, d, R) && Math.abs(c.v) < 1.6; }); S.click(); return !czas || G.time - t0 <= mx; }
 const osoba = (f, o, d, n, x = {}) => { const a = npc(o || C.look(), d.x, d.z, n, { friend: 1, ...x }); f.clean.push(() => a.kill()); return a; };
 export function plac(kw, za) { if (dzien !== s().day) { dzien = s().day; seria = 0; } const p = Math.min(seria++, 5) * .1, n = Math.max(10, Math.round(kw * (1 + p) * (inH(22, 5) ? 1.3 : 1))); cash(n, za); toast(p ? `Zlecenie ${seria}. z rzędu: dopłata ${Math.round(p * 100)}%` : 'Zrobione. Następne też czeka', 4000); C.save(); }
 
