@@ -27,7 +27,7 @@ from st3 import mow
 M=None
 for k,(g,t) in L.items():
     if g in GL:
-        x,sr=mow(t,GL[g][0],GL[g][1]);w=1
+        x,sr=sf.read('aty.flac',dtype='float32') if k=='aty' else mow(t,GL[g][0],GL[g][1]);w=1  # aty.flac: wycięte z dłuższego zdania, bo samo „A ty?” model czyta z angielska
     else:
         n,te,w=G[g];sr=HZ
         M=M or PiperVoice.load(glob.glob(f'../../tts/*{n}*/*.onnx')[0])
