@@ -1,12 +1,13 @@
 // Zamek i ratusz według dawnych i dzisiejszych widoków: ściany, dachy, szczyty z wolutami, wieże, portale, zegar, kolumna maryjna. Geometria trafia do paczek świata (world.js), więc nie kosztuje osobnych wywołań rysowania.
 import * as THREE from 'three';
+import { gmachy, TARCZE } from './gmachy.js';
 
 /* ratusz: układ własny (u wzdłuż budynku na wschód, v w głąb od rynku); niższy korpus, wyższy korpus i wieża na końcu */
 const RO = [499, 69.5], RE = [.9893, .146], RV = [-.146, .9893], R0 = (u, v) => [RO[0] + RE[0] * u + RV[0] * v, RO[1] + RE[1] * u + RV[1] * v], NIS = [-13.5, 0, -7.6, 7.2], WYS = [0, 19, -6.8, 6.6], WIE = [19.6, .2, 3.4];
 export function obrysRatusza(M) { const b = M.b.find(q => q[0] === 'ratusz'); if (!b) return; const n = NIS, w = WYS; b[3] = [[n[0], n[2]], [n[1], n[2]], [0, w[2]], [w[1], w[2]], [w[1], -3], [22.6, -1.4], [22.6, 1.8], [w[1], 3.4], [w[1], w[3]], [0, w[3]], [0, n[3]], [n[0], n[3]]].flatMap(q => R0(...q)); b[4] = [[n[0], n[2]], [22.6, n[2]], [22.6, n[3]], [n[0], n[3]]].flatMap(q => R0(...q)); b[2] = 0; /* buda sprzed portalu */ for (const q of M.b) if (q[0] === 'szopa' && Math.hypot(q[3][0] - RO[0] - 8, q[3][1] - RO[1]) < 26) { q[3] = q[3].map(v => v - 6000); q[4] = q[4]?.map?.(v => v - 6000) || q[4]; } }
 export function drzwiRatusza() { const p = R0(8.2, WYS[2]); return { x: p[0] - RV[0] * 1.6, z: p[1] - RV[1] * 1.6, nx: -RV[0], nz: -RV[1], wx: p[0], wz: p[1], L: 19 }; }
 
-export function zabytki({ chunk, col, places, roads, solid, idx, free }) {
+export function zabytki({ chunk, col, places, roads, solid, idx, free, signs }) {
   const KAM = col('#8f8671'), ROZ = col('#927666'), CEG = col('#6a3324'), DACH = col('#6f3322'), DACH2 = col('#6a2d20'), MIED = col('#4f8474'), LUP = col('#23262b'), CIEM = col('#10141a'), DREW = col('#3b2415'), ZLOTO = col('#b08a34'), OCH = col('#b39a5a'), KREM = col('#bfb08c'), BIEL = col('#cfc8b4'), CZER = col('#7a1c18'), SADZA = col('#5c564b'), BEZ = col('#94866e');
   const blok = p => { const k = idx(p[0], p[1]); if (k >= 0 && !solid[k]) solid[k] = 1; }, kat = f => Math.atan2(f[0], -f[1]), Z0 = [[0, 0, 0, 0]];
   /* ściana z oknami dookoła listy punktów */
@@ -38,6 +39,8 @@ export function zabytki({ chunk, col, places, roads, solid, idx, free }) {
   /* drzwi pod łukiem */
   const brama = (g, p, f, w, h) => { const t = [-f[1], f[0]], an = kat(f), Q = (o, d) => [p[0] + t[0] * o + f[0] * d, p[1] + t[1] * o + f[1] * d], B = (o, d, sx, sz, a, b, c) => { const q = Q(o, d); g.box(q[0], q[1], sx, sz, a, b, an, c, 7); }, r = w / 2; B(0, .02, w + .7, .14, 0, h, KAM); kolo(g, Q(0, .09), f, h, r + .35, KAM, 14, -1.5708, 3.1416); B(0, .06, w, .14, 0, h, CIEM); kolo(g, Q(0, .13), f, h, r, CIEM, 14, -1.5708, 3.1416); for (const s of [-1, 1]) { B(s * w / 4, .1, w / 2 - .06, .12, .06, h, DREW); for (const y of [.25, 1.25]) B(s * w / 4, .15, w / 2 - .4, .08, y, y + .8, col('#4d311d')); B(s * .12, .2, .05, .06, 1.1, 1.3, ZLOTO); } B(0, .16, .34, .16, h + r + .12, h + r + .62, KAM); };
   const osm = (p, r, A) => Array.from({ length: 8 }, (_, i) => [p[0] + Math.cos(A + i * .7854) * r, p[1] + Math.sin(A + i * .7854) * r]), helm = (g, p, A, L) => { for (const [r, y0, y1, r1, c] of L) g.cone(p[0], p[1], r, y0, y1, 8, c, A, r1); }, sr = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], od = (p, m) => { const l = Math.hypot(m[0] - p[0], m[1] - p[1]); return [(m[0] - p[0]) / l, (m[1] - p[1]) / l]; };
+
+  gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listwa, naroze, kolo, osm, helm });
 
   /* ---------- zamek ---------- */
   const Z = places.zamek; if (Z?.door) {
@@ -80,6 +83,6 @@ export function zabytki({ chunk, col, places, roads, solid, idx, free }) {
 /* wskazówki zegara na ratuszu: idą z czasem gry i spóźniają się trzy minuty, jak twierdzi pan Ignacy */
 let wsk = null, ost = -1; const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), N = new THREE.Vector3();
 export function zegar(scene, mat, Z, t) {
-  if (!Z?.V) return; if (!wsk) { const g = new THREE.BoxGeometry(1, 1, .04).translate(0, .42, 0), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(.01), 3)); wsk = new THREE.InstancedMesh(g, mat, 8); scene.add(wsk); }
-  const mi = Math.floor(t + 1437) % 1440; if (mi === ost) return; ost = mi; Z.V.forEach((f, i) => [[mi / 60, 12, .62, .12], [mi % 60, 60, .95, .08]].forEach(([v, p, L, w], j) => { const a = v / p * 6.2832, s = Math.sin(a), c = Math.cos(a), tx = f[1], tz = -f[0]; Y.set(tx * s, c, tz * s).multiplyScalar(L); X.set(tx * c, -s, tz * c).multiplyScalar(w); N.set(f[0], 0, f[1]); m.makeBasis(X, Y, N); m.setPosition(Z.x + f[0] * (Z.r + j * .05), Z.y, Z.z + f[1] * (Z.r + j * .05)); wsk.setMatrixAt(i * 2 + j, m); })); wsk.instanceMatrix.needsUpdate = true; wsk.computeBoundingSphere();
+  if (!Z?.V) return; if (!wsk) { const g = new THREE.BoxGeometry(1, 1, .04).translate(0, .42, 0), n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(.01), 3)); wsk = new THREE.InstancedMesh(g, mat, 8 + TARCZE.length * 2); scene.add(wsk); }
+  const mi = Math.floor(t + 1437) % 1440; if (mi === ost) return; ost = mi; [...Z.V.map(f => ({ x: Z.x + f[0] * Z.r, y: Z.y, z: Z.z + f[1] * Z.r, f, k: 1 })), ...TARCZE].forEach(({ x, y, z, f, k }, i) => [[mi / 60, 12, .62 * k, .12 * k], [mi % 60, 60, .95 * k, .08 * k]].forEach(([v, p, L, w], j) => { const a = v / p * 6.2832, s = Math.sin(a), c = Math.cos(a), tx = f[1], tz = -f[0]; Y.set(tx * s, c, tz * s).multiplyScalar(L); X.set(tx * c, -s, tz * c).multiplyScalar(w); N.set(f[0], 0, f[1]); m.makeBasis(X, Y, N); m.setPosition(x + f[0] * j * .05, y, z + f[1] * j * .05); wsk.setMatrixAt(i * 2 + j, m); })); wsk.instanceMatrix.needsUpdate = true; wsk.computeBoundingSphere();
 }

@@ -37,6 +37,7 @@ Edytuj pliki, a potem uruchom `sh narzedzia/paczka.sh`: złoży folder `wydanie/
 
 - **Sprawy (B)**: jedna lista zleceń, próśb i ludzi, którzy coś pamiętają. Przy każdej sprawie jest „Podpowiedź”: najpierw lekka, potem wprost.
 - **Klub nocny Kaskada** (20:00–4:00): orkiestra, bramkarz, kelner i goście zmieniający się co noc. Każdy mięknie od czego innego, a wyciągnięte informacje naprawdę pomagają w napadzie.
+- **Dworzec, wieża ciśnień i szpital** odtworzone według zdjęć, w stanie na 1962 rok: ceglany dworzec z zegarami, peron pod wiatą z tablicami stacji i lampami, szpital z werandą i sygnaturką.
 - **Szyldy i stacje CPN**: malowane szyldy, witryny i neony w śródmieściu, dwie stacje z budką i świecącą tablicą.
 - **Pełny ekran**: przycisk na stronie tytułowej, w Ustawieniach albo klawisz U.
 - **Pamięć miasta**: kogo pobijesz, okradniesz albo potrącisz, ten wraca, poznaje cię i idzie na komendę. Komu pomożesz, ten kryje cię przed milicją. Od opinii zależą ceny, a zmiana płaszcza i fryzury myli ludzi.

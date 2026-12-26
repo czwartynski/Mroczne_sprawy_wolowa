@@ -1,4 +1,5 @@
 // Szyldy: wszystkie napisy miasta w jednym atlasie i dwóch siatkach (malowane odbijają światło latarni, neony świecą same). Do tego budki CPN z neonem.
+import { LAMPY } from './gmachy.js';
 import * as THREE from 'three';
 import * as C from './core.js';
 import * as W from './world.js';
@@ -74,6 +75,7 @@ function budka({ q, d }) {
 export function setupSzyldy() {
   cv = document.createElement('canvas'); cv.width = S; cv.height = SH; x = cv.getContext('2d'); const L = W.signs, ram = [], st = STAC.map(budka).filter(Boolean);
   for (const { t, d, y, c, w, bg, neon: n } of L) { zaj.push([d.wx, d.wz]); kw(n ? N : P, d.wx + d.nx * .15, y, d.wz + d.nz * .15, w, w * .1875, d.nx, d.nz, kom(512, 96, n ? neon(t, c) : tablica(t, c, bg))); if (n) blask(d, c); } L.gotowe = 1;
+  for (const [a, b] of LAMPY) W.build.glow(a, b, 10, '255,190,110', .55);
   const kto = rozwies(ram);
   if (ram.length) W.prop(C.scene, (g, c) => { for (const [X, Z, D, y] of ram) { const a = Math.atan2(D.nz, D.nx), k = c('#1c1916'); g.box(X - D.nx * .1, Z - D.nz * .1, 1.55, .045, y + .37, y + .42, a, k, 7); g.box(X, Z, 1.34, .04, y - .34, y - .31, a, k, 7); for (const q of [-.45, .45]) g.box(X + D.nx * q, Z + D.nz * q, .025, .025, y + .3, y + .38, a, k, 7); } });
   const T = new THREE.CanvasTexture(cv); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4; const o = { map: T, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 };

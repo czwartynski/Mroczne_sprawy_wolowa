@@ -1,5 +1,6 @@
 // Świat: siatka kolizji, mapa światła latarni, budynki, ulice, drzewa, deszcz.
 import { zabytki, obrysRatusza, drzwiRatusza } from './zabytki.js';
+import { obrysDworca, drzwiDworca } from './gmachy.js';
 import * as THREE from 'three';
 export const X0 = -1150, Z0 = -840, GW = 2640, GH = 1680;
 export const jezdnia = new Uint8Array(GW * GH);   // 1 = asfalt, 2 = bruk, 0 = poza jezdnią
@@ -66,7 +67,9 @@ float aa=max(fwidth(u),fwidth(y))*.8+.004;
 #define BX(px,py,hx,hy) (smoothstep(hx+aa,hx-aa,abs(px))*smoothstep(hy+aa,hy-aa,abs(py)))
 #define BV(px,py,hx,hy) smoothstep(.03+aa*2.5,0.,max(abs(px)-(hx),abs(py)-(hy)))
 float fade=smoothstep(.5,.05,aa);
-if(st==9){float r=fract(y*2.6+vA.y*2.6);diffuseColor.rgb*=.72+.36*vn(vWP.xz*2.)+(.25*smoothstep(0.,.5,r)-.12)*fade;gWet=.5;
+if(st==15){/* deski od spodu: odbite światło dnia */diffuseColor.rgb*=.75+.4*vn(vWP.xz*vec2(5.,5.));gEmi+=diffuseColor.rgb*uDay*.13;}
+else if(st>=13){/* szyba: vA.x i vA.y to losy okna; 14 = klosz lampy */bool on=st==14||vA.x<uWin*.9;float q=vn(vec2(vWP.x+vWP.z,vWP.y)*3.),up=vn(vec2((vWP.x+vWP.z)*.7,vWP.y*.45));vec3 wc=vA.y<.75?vec3(1.,.66,.32):vec3(1.,.82,.55);diffuseColor.rgb*=.6;gEmi+=mix(vec3(.012,.015,.018),vec3(.075,.09,.105),smoothstep(.35,.75,up))*uDay+vec3(.008,.011,.017);if(on)gEmi+=wc*(st==14?2.2:.3+.3*q)*(1.-uDay*.85);gWet=.9;}
+else if(st==9){float r=fract(y*2.6+vA.y*2.6);diffuseColor.rgb*=.72+.36*vn(vWP.xz*2.)+(.25*smoothstep(0.,.5,r)-.12)*fade;gWet=.5;
  if(uHi>.5){float tx=u*4.6+.5*mod(floor(y*2.6+vA.y*2.6),2.),tf=fract(tx)-.5;gHt=(.03*(1.-r)+.022*sqrt(max(0.,1.-tf*tf*3.6)))*fade;diffuseColor.rgb*=mix(1.,.72+.5*h21(vec2(floor(tx),floor(y*2.6+vA.y*2.6))),fade);diffuseColor.rgb*=1.-.35*smoothstep(.62,.8,fbm(vWP.xz*.8+y));}}
 else{
  float dirt=fbm(vec2(u*.35+sd*9.,y*.3));diffuseColor.rgb*=.62+.62*dirt;
@@ -199,12 +202,12 @@ const SLATE = col('#2b2f36'), COPPER = col('#3c5a50'), BRICK = col('#5b2a1e'), C
 /* ---------- drogi: graf ---------- */
 export const nodes = [], places = {}, doorsAll = [], roads = [], lampPos = [];
 export const buildings = [], bsiat = new Map();
-const wP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const a = P[i], b = P[i + 1], d = P[j], e = P[j + 1]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
+const GMACHY = /^(ratusz|zamek|dworzec|szpital)$/, wP = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const a = P[i], b = P[i + 1], d = P[j], e = P[j + 1]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c; } return c; };
 /* budynek w punkcie i wysokość powierzchni, po której da się iść: 0 ziemia, 99 nie da się */
 export function budynek(x, z) { for (const b of bsiat.get(Math.floor(x / 40) + ',' + Math.floor(z / 40)) || []) if (x >= b.bb[0] && x <= b.bb[2] && z >= b.bb[1] && z <= b.bb[3] && wP(b.P, x, z)) return b; return null; }
 const doKr = (P, x, z) => { let m = 1e9; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const ax = P[j], az = P[j + 1], bx = P[i], bz = P[i + 1], l = (bx - ax) ** 2 + (bz - az) ** 2, t = l ? Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l)) : 0; m = Math.min(m, Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z)); } return m; };
 export function wys(x, z) {
-  const b = budynek(x, z); if (b) { const d = b.dach; if (!d || b.k === 'ratusz' || b.k === 'zamek') return 99; if (d.t === 'p') return b.h; if (d.t === 'g') { const v = Math.abs(-(x - d.mx) * Math.sin(d.ang) + (z - d.mz) * Math.cos(d.ang)); return b.h + d.rise * Math.max(0, 1 - v / (d.Sh / 2)); } return wP(d.ins, x, z) ? b.h + d.up : b.h + d.up * Math.min(1, doKr(b.P, x, z) / d.d); }
+  const b = budynek(x, z); if (b) { const d = b.dach; if (!d || GMACHY.test(b.k)) return 99; if (d.t === 'p') return b.h; if (d.t === 'g') { const v = Math.abs(-(x - d.mx) * Math.sin(d.ang) + (z - d.mz) * Math.cos(d.ang)); return b.h + d.rise * Math.max(0, 1 - v / (d.Sh / 2)); } return wP(d.ins, x, z) ? b.h + d.up : b.h + d.up * Math.min(1, doKr(b.P, x, z) / d.d); }
   const s = solidAt(x, z); if (!s) return 0; return s === 4 ? 3.8 : bsiat.get(Math.floor(x / 40) + ',' + Math.floor(z / 40))?.some(b => doKr(b.P, x, z) < 1.2) ? 0 : 99;
 }
 let carMain = null;
@@ -246,7 +249,7 @@ function wide(a, b) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.c
 /* ---------- budowa ---------- */
 export let mapCv = null;
 export function build(M, scene) {
-  obrysRatusza(M);
+  obrysRatusza(M); obrysDworca(M);
   // siatka kolizji
   const cv = document.createElement('canvas'); cv.width = GW; cv.height = GH; const x = cv.getContext('2d', { willReadFrequently: true });
   const path = (P, close) => { x.beginPath(); for (let i = 0; i < P.length; i += 2) x.lineTo(P[i] - X0, P[i + 1] - Z0); if (close) x.closePath(); };
@@ -291,7 +294,7 @@ export function build(M, scene) {
 
   // budynki
   const chunks = new Map(), CH = 170, chunk = (a, b) => { const k = Math.floor(a / CH) + ',' + Math.floor(b / CH); if (!chunks.has(k)) chunks.set(k, new Geo()); return chunks.get(k); };
-  const STY = { zamek: 11, ratusz: 10, kam: 0, dom: 6, blok: 1, hala: 2, szopa: 7, karny: 4, karny2: 8, wawrzyniec: 3, karol: 5, cerkiew: 5, kaplica: 5, mlyn: 2, dworzec: 2, wieza: 8 };
+  const STY = { zamek: 11, ratusz: 10, kam: 0, dom: 6, blok: 1, hala: 2, szopa: 7, karny: 4, karny2: 8, wawrzyniec: 3, karol: 5, cerkiew: 5, kaplica: 5, mlyn: 2, dworzec: 12, szpital: 12, wieza: 8 };
   for (const [k, h0, rect, P, RC] of M.b) {
     let h = h0, cx = 0, cz = 0; const n = P.length / 2; for (let i = 0; i < n; i++) { cx += P[2 * i] / n; cz += P[2 * i + 1] / n; }
     const g = chunk(cx, cz), sd = R(), s = STY[k] ?? 0;
@@ -300,7 +303,7 @@ export function build(M, scene) {
     if (s === 7) wc = col(['#4a4036', '#3d3a36', '#5a5348'][R() * 3 | 0]); if (k === 'bank') wc = STONE.clone(); if (k === 'karol') wc = col('#a08a5e'); if (k === 'zamek') wc = col('#b9a67e'); if (k === 'ratusz') wc = col('#c2ad82'); if (k === 'komenda') wc = col('#74776f'); if (k === 'szpital') wc = col('#918f86');
     if (k === 'ratusz' || k === 'zamek') h += 3.1;
     const B = { k, h, P, cx, cz, rc: RC }; buildings.push(B); { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < P.length; i += 2) { a = Math.min(a, P[i]); c = Math.max(c, P[i]); b = Math.min(b, P[i + 1]); d = Math.max(d, P[i + 1]); } B.bb = [a, b, c, d]; for (let i = Math.floor(a / 40); i <= Math.floor(c / 40); i++) for (let j = Math.floor(b / 40); j <= Math.floor(d / 40); j++) { const q = i + ',' + j; bsiat.has(q) ? bsiat.get(q).push(B) : bsiat.set(q, [B]); } } if (k !== 'kam' && k !== 'dom' && k !== 'blok' && k !== 'hala' && k !== 'szopa' && !places[k]) places[k] = B;
-    if (k === 'wieza') { const r = Math.min(4, Math.hypot(RC[0] - RC[2], RC[1] - RC[3]) / 2); g.cone(cx, cz, r, 0, 14, 12, wc, 0, r * .85, 8); g.cone(cx, cz, r * 1.35, 14, 21, 12, wc, 0, r * 1.35, 8); g.cone(cx, cz, r * 1.5, 21, 25, 12, SLATE); continue; }
+    if (k === 'wieza') continue;
     // dach
     const c = [[RC[0], RC[1]], [RC[2], RC[3]], [RC[4], RC[5]], [RC[6], RC[7]]]; const e1 = Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]), e2 = Math.hypot(c[2][0] - c[1][0], c[2][1] - c[1][1]); if (e1 < e2) c.push(c.shift());
     const Lg = Math.max(e1, e2), Sh = Math.min(e1, e2), mx = (c[0][0] + c[2][0]) / 2, mz = (c[0][1] + c[2][1]) / 2, ang = Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]);
@@ -343,8 +346,8 @@ export function build(M, scene) {
   B: for (const b of buildings) { if (b.k === 'szopa' || b.k === 'karny2') continue; let bd = 1e9; for (const r of seg) { for (let i = 0; i < r.P.length; i += 2) { const d = Math.abs(r.P[i] - b.cx) + Math.abs(r.P[i + 1] - b.cz); if (d < bd) { bd = d; b.rx = r.P[i]; b.rz = r.P[i + 1]; } } } }
   for (const b of buildings) { if (b.rx === undefined) continue; let best = null, bd = 1e9; const n = b.P.length; for (let i = 0; i < n; i += 2) { const ax = b.P[i], az = b.P[i + 1], bx = b.P[(i + 2) % n], bz = b.P[(i + 3) % n], L = Math.hypot(bx - ax, bz - az); if (L < 2.4) continue; const nx = (bz - az) / L, nz = (ax - bx) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2, ox = mx + nx * 1.6, oz = mz + nz * 1.6; if (!free(ox, oz, .4)) continue; const d = Math.hypot(ox - b.rx, oz - b.rz) - Math.min(L, 12) * .5; if (d < bd) { bd = d; best = { x: ox, z: oz, nx, nz, wx: mx, wz: mz, L }; } } b.door = best; if (best) doorsAll.push(b); }
 
-  places.ratusz.door = drzwiRatusza();
-  zabytki({ chunk, col, places, roads, solid, idx, free });
+  places.ratusz.door = drzwiRatusza(); places.dworzec.door = drzwiDworca();
+  zabytki({ chunk, col, places, roads, solid, idx, free, signs });
   for (const [k, g] of chunks) { const m = g.mesh(facadeMat); m.castShadow = m.receiveShadow = true; scene.add(m); m.geometry.computeBoundingSphere(); lod.push([m, m.geometry.boundingSphere.center, 430]); }
 
   // ziemia: rysowana malarsko, w kolejności

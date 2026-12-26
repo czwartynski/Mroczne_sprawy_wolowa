@@ -57,6 +57,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | lokale.js | nocne przeszukiwanie: `LOKALE`, schowki `SCH`, torba, ludzie w środku, stan `s.lok`; pokój `lokal` w pokoje.js | przedmioty |
 | rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
 | dziennik.js, podpowiedzi.js | „Sprawy” (B): `sprawy()`, porzucanie zleceń; `podpowiedz(cel, znacznik)` = [lekka, wprost]. Nowy cel zadania: dopisz wzorzec do `P`, inaczej dostanie ogólną wskazówkę | nawigacja |
+| gmachy.js | dworzec (`DW` = wymiary, układ u,v), peron z wiatą, wieża ciśnień, szpital; `TARCZE` zegary, `LAMPY` łuny; szyby styl 13, klosz 14, podbitka 15 w world.js | dworzec |
 | zabytki.js | ratusz i zamek: obrysy, hełmy, szczyty, zegar; elewacje 10–12 w world.js | miasto |
 | rezerwa.js | lampka rezerwy, stacje `stacja(q, nazwa)`, dystrybutor, najbliższy CPN po drogach | auta |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
