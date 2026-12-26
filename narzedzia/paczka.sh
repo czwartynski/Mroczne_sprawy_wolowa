@@ -11,14 +11,14 @@ if "SKROT = '%s'"%k not in t:
     b=int(b)+1; t=re.sub(r"WERSJA = '[^']*',\s*DATA = '[^']*',\s*SKROT = '[^']*'","WERSJA = '%s.%d', DATA = '%s', SKROT = '%s'"%(a,b,datetime.date.today().strftime('%d.%m.%Y'),k),t); open('wersja.js','w').write(t)
 print('wersja gry %s.%s'%(a,b))
 P
-W=wydanie && rm -rf $W && mkdir $W && cp -r *.js *.css *.html *.json *.bin *.webmanifest ikona-*.png lib glosy .htaccess $W/
+W=wydanie && rm -rf $W && mkdir $W && cp -r *.js *.css *.html *.json *.bin *.webmanifest ikona-*.png lib glosy .htaccess licznik.php $W/
 python3 - <<'P'
 import os,hashlib,json,re
 L=[];h=hashlib.sha1()
 for d,_,F in sorted(os.walk('wydanie')):
     for f in sorted(F):
         p=os.path.join(d,f);r=os.path.relpath(p,'wydanie')
-        if r in ('sw.js','.htaccess') or r.endswith('.txt'): continue
+        if r in ('sw.js','.htaccess','licznik.php') or r.endswith('.txt'): continue
         h.update(r.encode()+open(p,'rb').read()); L.append('./' if r=='index.html' else r)
 t=open('wydanie/sw.js').read(); t=re.sub(r"WERSJA = '\w+'","WERSJA = '%s'"%h.hexdigest()[:10],t); t=re.sub(r'PLIKI = \[[^\]]*\]',lambda m:'PLIKI = '+json.dumps(L),t)
 for f in ('wydanie/sw.js','sw.js'): open(f,'w').write(t)

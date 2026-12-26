@@ -2,6 +2,7 @@
 import * as C from './core.js';
 import { toast } from './ui.js';
 import { prywatnosc } from './prywatnosc.js';
+import { licz } from './licznik.js';
 const { G } = C,
   K = i => 'wolow-zapis-' + i,
   NAZ = ['A', 'B', 'C'];
@@ -123,6 +124,7 @@ addEventListener('beforeinstallprompt', e => {
 });
 export function pwa() {
   prywatnosc();
+  licz('wejscie');
   try {
     if (
       ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) ||

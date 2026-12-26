@@ -61,6 +61,7 @@ import { setupFoto } from './foto.js';
 import { setupDzwieki } from './dzwieki.js';
 import { setupDrobne } from './drobne.js';
 import { taksowka } from './taxi.js';
+import { licz } from './licznik.js';
 import { setupRooms } from './rooms.js';
 import { setupStory, runStory, setPrison } from './story.js';
 const { G } = C;
@@ -558,6 +559,7 @@ async function boot() {
       C.tele(d.x, d.z);
     }
     $('#title').remove();
+    licz('start');
     G.cine = null;
     G.on = true;
     G.p.hp = C.s.hp || 100;

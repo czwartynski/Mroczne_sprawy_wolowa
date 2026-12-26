@@ -64,6 +64,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | pociag.js | wygląd i ruch składu: `buduj()` (parowóz typu Ol49, tender, 2 wagony, ambulans), `WAG`/`POL` = środki i pół długości członów, `POCZTA` = numer ambulansu, koła, wiązary, dym, sapanie; rozkład i napad są w akcje.js | akcje |
 | sceny.js | wstawki 3D z aktorami (przyjazd na peron, bank, podejście, komenda); silnik `scena()` w watki.js: kadr = `{od, do, na, t, f, cap, start, ukryj}`; każda raz na grę (`fl.sc_*`), boty pomijają | test `sceny` |
 | poczatek.js | nowa gra (`fl.nowy`) odsłania znaczniki rozdziałami: `G.etapGry()` 0,1,2,9 i `G.widac(spot)` | test `poczatek` |
+| licznik.js, licznik.php | anonimowy licznik wejść i startów (tylko na sekrety-wolowa.pl), panel po haśle pod `/licznik.php`; dane w `licznik-dane.php` na serwerze; gdy zmieniasz, co liczy, popraw tekst w prywatnosc.js | test `narzedzia/test_licznik.js` |
 | wersja.js | numer na tytule i w menu; podnosi go sam paczka.sh | test `wersja` |
 | zabytki.js | ratusz i zamek: obrysy, hełmy, szczyty, zegar; elewacje 10–12 w world.js | projektant-3d-budynki |
 | rezerwa.js | lampka rezerwy, stacje `stacja(q, nazwa)`, dystrybutor, najbliższy CPN po drogach | auta |

@@ -1,10 +1,11 @@
 // Pasek o pamięci przeglądarki na stronie tytułowej i opis w Ustawieniach. Gdy gra zacznie zapisywać albo wysyłać coś nowego, popraw też ten tekst.
 const KL = 'wolow-prywatnosc',
-  KROTKO = 'Ta gra nie używa ciasteczek, reklam ani statystyk. W pamięci przeglądarki trzyma tylko Twój zapis, ustawienia i pliki gry.',
+  KROTKO = 'Ta gra nie używa ciasteczek ani reklam i nie śledzi graczy. Strona liczy tylko, ile razy ją otwarto. W pamięci przeglądarki trzyma Twój zapis, ustawienia i pliki gry.',
   PELNE = [
-    'Gra nie używa plików cookie, reklam, statystyk ani śledzenia. Nie zakładasz konta i nie podajesz żadnych danych.',
+    'Gra nie używa plików cookie, reklam ani śledzenia. Nie zakładasz konta i nie podajesz żadnych danych.',
     'W pamięci Twojej przeglądarki gra trzyma: zapis gry i trzy miejsca na kopie, ustawienia (sterowanie, głos, trudność), album zdjęć z gry, pliki potrzebne do gry bez internetu oraz to, że ten komunikat został zamknięty. Bez tego gra zaczynałaby się za każdym razem od nowa.',
     'Te dane zostają na Twoim urządzeniu. Gra nigdzie ich nie wysyła.',
+    'Strona gry prowadzi zwykły licznik na serwerze autora: ile razy danego dnia i o której godzinie ją otwarto, ile razy zaczęto grę, z jakiego serwisu ktoś przyszedł (np. TikTok) i czy z telefonu, czy z komputera. To same sumy. Licznik nie zapisuje adresu IP ani niczego, po czym można rozpoznać osobę.',
     'Serwer, z którego wczytuje się strona, może jak każdy inny notować adres IP i godzinę wejścia. Odnośniki do buycoffee.to i czwartynski.pl prowadzą na osobne strony, które mają własne zasady.'
   ];
 const el = (t, x, k) => {

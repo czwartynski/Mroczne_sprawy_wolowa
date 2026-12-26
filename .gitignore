@@ -3,3 +3,4 @@ node_modules/
 __pycache__/
 tts/
 narzedzia/zgloszenia*.json*
+licznik-dane.php
