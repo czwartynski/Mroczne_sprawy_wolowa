@@ -1,4 +1,4 @@
-// Sterowanie telefonem: gałka pod lewym kciukiem tam, gdzie dotkniesz, płynny kierunek i tempo, przyciski w łuku pod prawym, pedały w aucie.
+// Sterowanie telefonem: gałka pod lewym kciukiem tam, gdzie dotkniesz, płynny kierunek i tempo, przyciski w łuku pod prawym. W aucie gałka to też gaz i hamulec.
 import * as C from './core.js';
 import { ui, $ } from './ui.js';
 const { G, clamp } = C,
@@ -100,6 +100,23 @@ export function setupDotyk() {
   str.addEventListener('pointerup', up);
   str.addEventListener('pointercancel', up);
   str.addEventListener('contextmenu', e => e.preventDefault());
+  /* każdy palec gra osobno: przeglądarka nie dostaje szansy zrobić z dwóch palców powiększania strony i przerwać dotyku */
+  const stop = e => e.cancelable && e.preventDefault();
+  for (const e of [str, $('#touch'), $('#c')]) for (const t of ['touchstart', 'touchmove']) e.addEventListener(t, stop, { passive: false });
+  for (const t of ['gesturestart', 'gesturechange']) D.addEventListener(t, stop, { passive: false });
+  D.addEventListener('touchmove', e => e.touches.length > 1 && !ui.open && stop(e), { passive: false });
+  /* drugi palec nie daje kliknięcia, więc pozostałe przyciski naciska się tutaj */
+  const dru = new Map();
+  D.addEventListener('pointerdown', e => {
+    const b = e.pointerType === 'touch' && !e.isPrimary && e.target.closest?.('button');
+    if (b && !b.closest('#touch,#prompt')) dru.set(e.pointerId, b);
+  });
+  D.addEventListener('pointerup', e => {
+    const b = dru.get(e.pointerId);
+    dru.delete(e.pointerId);
+    if (b && b === D.elementFromPoint(e.clientX, e.clientY)?.closest('button')) b.click();
+  });
+  D.addEventListener('pointercancel', e => dru.delete(e.pointerId));
   /* przyciski działają od dotknięcia, także gdy drugi palec trzyma gałkę (przeglądarka nie wysyła wtedy kliknięć) */
   for (const b of D.querySelectorAll('#touch button')) {
     b.addEventListener('contextmenu', e => e.preventDefault());

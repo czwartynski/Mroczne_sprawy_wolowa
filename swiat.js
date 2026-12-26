@@ -85,7 +85,9 @@ const dt_ = C.dotyk,
     ],
     [
       'Za kierownicą',
-      dt_ ? 'Lewy kciuk skręca, prawy trzyma Gaz albo Hamuj. Mury są twardsze od auta.' : 'W i S to gaz i hamulec, A i D skręt. Mury są twardsze od auta.',
+      dt_
+        ? 'Gałka do przodu to gaz, do siebie hamulec, w bok skręt. Mury są twardsze od auta.'
+        : 'W i S to gaz i hamulec, A i D skręt. Mury są twardsze od auta.',
       () => (T.j = (T.j || 0) + Math.abs(G.p.car?.v || 0) * 0.3) > 60,
       () => G.p.car
     ],

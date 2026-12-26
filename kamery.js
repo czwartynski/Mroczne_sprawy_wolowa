@@ -333,6 +333,7 @@ G.zaPlecy = dt => {
 /* ---------- sterowanie ---------- */
 function galka() {
   document.body.classList.toggle('zgalka', U.ster === 'tel');
+  document.body.classList.toggle('zped', !!U.ped);
 }
 export function ustawSter(k) {
   U.ster = k;
@@ -380,6 +381,13 @@ export function setupKamery() {
       ustawSter(K[(i + 1) % K.length]);
       show(4);
     });
+    if (U.ster === 'tel')
+      add(`Jazda: ${U.ped ? 'gałka skręca, osobne pedały' : 'sama gałka'}. Zmień`, () => {
+        U.ped = U.ped ? 0 : 1;
+        zap();
+        galka();
+        show(4);
+      });
     if (C.dotyk)
       add(`Czułość kamery: ${U.cz < 1 ? 'mała' : U.cz > 1 ? 'duża' : 'średnia'}. Zmień`, () => {
         U.cz = U.cz < 1 ? 1 : U.cz > 1 ? 0.65 : 1.5;

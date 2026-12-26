@@ -44,7 +44,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | wesele.js | wesele w remizie i kot Protokół | misje-poboczne |
 | koniec.js | bilans czynów `bil(k,z,t)`, portret gracza, gazeta na koniec | fabula |
 | ruch.js | znaki i pasy, `G.przepisy` dla aut, mandaty, światła, kierunkowskazy, uszkodzenia `c.usz` i rysunek auta | auta |
-| dotyk.js | telefon: gałka `G.an` {x,y,m}, przyciski od dotknięcia, pedały; układ w style.css pod `.zgalka` | nawigacja |
+| dotyk.js | telefon: gałka `G.an` {x,y,m}, przyciski od dotknięcia, jazda samą gałką (`U.ped` = osobne pedały); układ w style.css pod `.zgalka` | nawigacja |
 | kieszenie.js | przeszukiwanie leżących i poddających się: `G.kieszen` woła candidates(), `a.kiesz` zawartość, `a.podd` ręce w górze | postacie |
 | kamery.js | widoki w aucie i kabina, kamera za plecami, wybór sterowania `G.ster()` | auta |
 | foto.js, dzwieki.js | tryb foto z albumem (IndexedDB); dźwięk otoczenia i echo | dzwiek |

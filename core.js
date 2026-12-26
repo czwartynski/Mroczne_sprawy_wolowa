@@ -864,7 +864,7 @@ const osie = c => {
   return a > 2.4 ? [-a, -a / 2, 0, a / 2, f] : a > 0.9 ? [-a, 0, f] : a > 0.3 ? [-a, f] : [0];
 };
 /* gracz pedałuje albo dodaje gazu; bez tego rower toczy się sam */
-const naped = () => !!(G.keys.KeyW || G.keys.ArrowUp || G.an?.m > 0.1);
+const naped = () => !!(G.keys.KeyW || G.keys.ArrowUp || (!G.kamU?.ped && G.an && G.an.y * G.an.m > 0.12));
 /* rowerzysta albo motocyklista po stłuczce zsiada szybciej, niż planował */
 function spadl(o, f) {
   const a = new Actor(o.drvO || look(), o.x + Math.cos(o.yaw) * 1.1, o.z - Math.sin(o.yaw) * 1.1, 'ped');
@@ -930,9 +930,16 @@ function playerCar(dt) {
   let th = (K('KeyW') || K('ArrowUp') ? 1 : 0) - (K('KeyS') || K('ArrowDown') ? 1 : 0),
     st = (K('KeyA') || K('ArrowLeft') ? 1 : 0) - (K('KeyD') || K('ArrowRight') ? 1 : 0);
   const br = K('Space');
+  let moc = 1;
   if (G.an) {
     const x = G.an.x * G.an.m;
     st = -Math.sign(x) * Math.pow(Math.abs(x), 1.5);
+    if (!G.kamU?.ped) {
+      /* sama gałka: do przodu gaz (im dalej, tym mocniej), do siebie hamulec i wsteczny, wprost w bok auto się toczy */
+      const y = G.an.y * G.an.m;
+      th = y > 0.12 ? 1 : y < -0.35 ? -1 : 0;
+      moc = th > 0 ? clamp(0.3 + (Math.hypot(x, y) - 0.12) * 0.95, 0.3, 1) : 1;
+    }
   }
   if (G.ptr && !th && !st) {
     const g = groundPt(G.ptr.x, G.ptr.y);
@@ -956,7 +963,7 @@ function playerCar(dt) {
       toast(c.m.userData.bez ? 'Dalej już nie pojedzie. Nogi masz własne' : 'Silnik padł. Poszukaj innego auta.');
     }
   }
-  c.drive(th, st, br, dt, bo * (1 + lvl('jazda') * 0.05));
+  c.drive(th, st, br, dt, bo * moc * (1 + lvl('jazda') * 0.05));
   p.x = c.x;
   p.z = c.z;
   p.v = c.v;
@@ -2218,10 +2225,12 @@ export function input() {
     last = now;
   };
   c.addEventListener('pointerup', up);
-  c.addEventListener('pointercancel', () => {
+  c.addEventListener('pointercancel', e => {
+    /* przerwany jest tylko ten palec, reszta trzyma dalej */
+    pts.delete(e.pointerId);
+    if (dr?.id === e.pointerId) dr = null;
+    if (dn?.id !== e.pointerId) return;
     dn = null;
-    dr = null;
-    pts.clear();
     G.ptr = null;
   });
   c.addEventListener(
