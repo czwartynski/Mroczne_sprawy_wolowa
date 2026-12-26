@@ -12,14 +12,29 @@ export function kawa(klasa) {
   a.innerHTML = `<svg viewBox="-3 -3 35 35" shape-rendering="crispEdges" role="img" aria-label="Kod QR do strony buycoffee.to"><path fill="#f4ecd8" d="M-3-3h35v35h-35z"/><path fill="#14110c" d="${QR}"/></svg><span>Postaw kawę autorowi gry ☕</span>`;
   return a;
 }
-/* akapity zakładki „O autorze”; tekst przyśle autor */
-const O_AUTORZE = ['Tu będzie kilka słów od autora gry.'];
+/* zakładka „O autorze”: słowa autora, bez zmian; element z http to odnośnik */
+const O_AUTORZE = [
+  'Cześć! Tu Marek Czwartyński 👋',
+  'Jestem informatykiem i fotografem, a od niedawna także entuzjastą vibe codingu, czyli tworzenia projektów z pomocą AI. Nie nazywam się programistą, ale lubię wpadać na pomysły i zamieniać je w coś, z czego mogą korzystać inni.',
+  'Mam już za sobą kilka gier i aplikacji. Większość udostępniam zupełnie za darmo, więc zajrzyj i sprawdź, czy coś Ci się przyda:',
+  'https://www.czwartynski.pl/dev/',
+  'Jeśli któryś projekt przypadnie Ci do gustu, możesz postawić mi wirtualną kawę ☕ Każda pomaga mi opłacić narzędzia AI, dzięki którym powstają kolejne.',
+  'Bez presji – najważniejsze, żeby moje projekty sprawiały Ci frajdę!'
+];
 export function oAutorze(v) {
   v.innerHTML = '';
-  for (const t of O_AUTORZE) {
-    const p = document.createElement('p');
-    p.textContent = t;
+  O_AUTORZE.forEach((t, i) => {
+    const p = document.createElement(i ? 'p' : 'h3');
+    if (t.startsWith('http')) {
+      const a = document.createElement('a');
+      a.href = t;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = t;
+      p.append('🌐 ', a);
+    } else p.textContent = t;
+    p.className = 'oa';
     v.append(p);
-  }
+  });
   v.append(kawa('wU'));
 }

@@ -1,6 +1,7 @@
 // Zapis gry: trzy miejsca w przeglądarce, kod do przeniesienia na inne urządzenie, rejestracja PWA.
 import * as C from './core.js';
 import { toast } from './ui.js';
+import { prywatnosc } from './prywatnosc.js';
 const { G } = C,
   K = i => 'wolow-zapis-' + i,
   NAZ = ['A', 'B', 'C'];
@@ -19,7 +20,7 @@ const kod = o => {
 };
 const odkod = t => {
   t = t.trim();
-  if (!t.startsWith('WOLOW1:')) return null;
+  if (!t.startsWith('WOLOW1:') || t.length > 2e6) return null;
   try {
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(7).replace(/\s/g, '')), c => c.charCodeAt(0))));
     return o && o.v === 1 && Number.isFinite(o.m) && Number.isFinite(o.money) && o.inv && o.fl ? o : null;
@@ -121,6 +122,7 @@ addEventListener('beforeinstallprompt', e => {
   inst = e;
 });
 export function pwa() {
+  prywatnosc();
   try {
     if (
       ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) ||

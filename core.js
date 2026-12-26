@@ -48,6 +48,24 @@ export const fresh = () => ({
   stats: { ko: 0, jobs: 0 }
 });
 export let s = fresh();
+/* zapis może przyjść z cudzego kodu, a jego napisy trafiają do okien gry: bez znaków HTML, bez kluczy prototypu, z typami jak w świeżej grze */
+export function czysc(d) {
+  const tx = t => t.replace(/[<>"`]/g, ''),
+    cz = (q, g) => {
+      if (typeof q === 'string') return tx(q);
+      if (!q || typeof q !== 'object') return q;
+      if (g > 30) return null;
+      if (Array.isArray(q)) return q.map(x => cz(x, g + 1));
+      const o = {};
+      for (const k of Object.keys(q)) if (!['__proto__', 'constructor', 'prototype'].includes(k)) o[tx(k)] = cz(q[k], g + 1);
+      return o;
+    },
+    typ = x => (Array.isArray(x) ? 'lista' : x === null ? 'nic' : typeof x),
+    w = cz(d, 0),
+    f = fresh();
+  for (const k in f) if (k in w && typ(w[k]) !== typ(f[k])) delete w[k];
+  return w;
+}
 export function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
@@ -57,7 +75,7 @@ export function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (d && d.v === 1) {
-      s = { ...fresh(), ...d };
+      s = { ...fresh(), ...czysc(d) };
       return true;
     }
   } catch {}
@@ -70,7 +88,7 @@ export function reset() {
   save();
 }
 export const setS = d => {
-  s = { ...fresh(), ...d };
+  s = { ...fresh(), ...czysc(d) };
 };
 export const shots = new Map(); // id -> dataURL (tylko w tej sesji)
 export const SK = { skr: 'Skradanie', wlam: 'Włamania', jazda: 'Jazda', walka: 'Walka', gadka: 'Gadka', foto: 'Fotografia' };

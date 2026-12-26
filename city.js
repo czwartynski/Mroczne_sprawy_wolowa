@@ -1,5 +1,6 @@
 // Życie miasta: rozmowy, sklepy, frakcje, rada, sędzia, praca, zdjęcia, ekwipunek.
 import { kawa, oAutorze } from './kawa.js';
+import { oPrywatnosci } from './prywatnosc.js';
 import { WERSJA, DATA } from './wersja.js';
 import { rysujZapis } from './zapis.js';
 import * as W from './world.js';
@@ -1569,6 +1570,7 @@ export function openMenu(tab = 0) {
           o.close();
           G.job.fail('Porzucone');
         });
+      add('Prywatność: co gra zapisuje w przeglądarce', () => oPrywatnosci(v, () => show(4)));
       v.append(kawa('wU'));
     }
   };
