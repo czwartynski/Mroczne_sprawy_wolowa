@@ -4,6 +4,7 @@ import * as W from './world.js';
 import * as C from './core.js';
 import { ui, toast, ask, say, modal, picklock, lightsOut, safe, pump, radio, switchboard, dig, darkroom } from './ui.js';
 import { S } from './audio.js';
+import { przyjazd, bank, podejscie, komenda } from './sceny.js';
 import { SPOS, skok, slady } from './skok.js';
 import { PL, npc, social, judge, photoT, PHN, votes, HALINA, CL, roadNear, rep } from './city.js';
 const { G, Car, guard, lvl, xp, cash, give, has, dist, rnd } = C,
@@ -200,7 +201,9 @@ export const MS = [
         d = D.door;
       s().fl.started = 1;
       C.tele(d.x + d.nx * 2, d.z + d.nz * 2, Math.atan2(d.nx, d.nz));
-      await C.comic([
+      const film = await przyjazd();
+      if (film) C.tele(d.x + d.nx * 2, d.z + d.nz * 2, Math.atan2(d.nx, d.nz));
+      const kadry = [
         {
           s: sc(D, [7, 1.7, 9], [0, 2.4, 0], [hero(1, 3.4, 0.5, {}, 1.4)]),
           cap: 'Wołów, sierpień 1962. Ostatni pociąg wyrzucił mnie na peron jak niedopałek.'
@@ -216,7 +219,8 @@ export const MS = [
           ),
           say: 'Wrona? Mów mi, że to duch.'
         }
-      ]);
+      ];
+      await C.comic(film ? kadry.slice(2) : kadry);
       const q = at(d, d.nx * 9, d.nz * 9),
         b = cast(f, 'benek', q, 'Benek'),
         c = mine(f, 'taxi', q);
@@ -288,6 +292,7 @@ export const MS = [
         [0, 'Masz tu Druha i dwanaście klatek. Bank ma piwnicę, alarm i frontowe drzwi. Chcę zobaczyć wszystko.'],
         [0, 'Zdjęcie patrolu też. Milicjant chodzi wokół jak wskazówka zegara.']
       ]);
+      await bank();
       if (!has('aparat')) give('aparat');
       s().film = Math.max(12, s().film);
       const b = W.places.bank,
@@ -756,6 +761,7 @@ export const MS = [
         const [x, z] = W.nearFree(d.x + d.nx * 60, d.z + d.nz * 60);
         C.tele(x, z);
       }
+      await podejscie([C.LOOKS.plaszcz, { ...O.lewar, scarf: '#111' }, { ...O.stach, coat: '#2a2826', pants: '#1a1a1a' }]);
       await C.comic([
         {
           s: sc(b, [9, 1.6, 14], [0, 4, 0], [], [{ t: 'warszawa', at: [4, 9], r: 1.5, on: 0 }]),
@@ -969,6 +975,7 @@ export const MS = [
       });
       s().fl.lup2 = 1;
       const k = { o: O.kapitan, name: 'Kapitan Zaręba' };
+      await komenda(O.kapitan);
       await f.spot('Wezwanie na komendę. Lepiej przyjść samemu.', W.places.komenda.door, 'Stawić się', 2.8);
       const alibi = s().fl.b_jazz || s().fl.b_pod || s().fl.b_beat,
         jak = s().fl.jak;

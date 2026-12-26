@@ -879,8 +879,8 @@ export function setupZycie() {
     const dm = clamp(now - last, 0, 600);
     last = now;
     if (!G.bot) {
-      z.glod = clamp(z.glod - dm * 0.058 * (G.trud?.('glod') || 1), 0, 100);
-      z.sen = clamp(z.sen - dm * 0.05 * (G.trud?.('glod') || 1) * (inH(23, 5) ? 1.35 : 1), 0, 100);
+      z.glod = clamp(z.glod - dm * 0.058 * (G.trud?.('glod') || 1) * (G.etapGry() < 9 ? 0.5 : 1), 0, 100);
+      z.sen = clamp(z.sen - dm * 0.05 * (G.trud?.('glod') || 1) * (G.etapGry() < 9 ? 0.5 : 1) * (inH(23, 5) ? 1.35 : 1), 0, 100);
       z.kac = Math.max(0, z.kac - dm);
     }
     if ((w += dt) < 1) return;

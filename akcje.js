@@ -100,7 +100,7 @@ function sklad() {
         b(g, sz, 0.1, 0.08, 1.7, e * 1.42, 2.1, 0);
       }
     } else {
-      const o = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.05, 0.5) });
+      const o = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.95, 0.66, 0.32) });
       for (let k = 0; k < 6; k++)
         for (const e of [-1, 1]) {
           const w = b(g, o, 0.05, 0.75, 0.95, e * 1.36, 2.55, -3.9 + k * 1.56);
@@ -147,6 +147,19 @@ export function ruszPociag(od = tor.st - 330) {
   T.trz = 0;
   T.G.forEach(g => (g.visible = true));
 }
+/* wjazd na stację z podanej odległości i odjazd na rozkaz (scena na peronie) */
+export const staje = ile => {
+  ruszPociag(tor.st - ile);
+  T.odj = 0;
+  T.v = Math.sqrt(ile * 2.4);
+};
+export const odjazd = () => {
+  if (!T.on) return;
+  T.s = tor.st;
+  T.v = 0.6;
+  T.odj = 1;
+  S.whistle();
+};
 export const wagon = () => naTorze(T.s - WAG[2]);
 function pociag(dt) {
   for (let i = DYMP.length; i--;) {

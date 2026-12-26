@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as W from './world.js';
 import * as C from './core.js';
+import { mow, cisza } from './glosy.js';
 import { ask, toast } from './ui.js';
 import { S } from './audio.js';
 import { PL, npc, job, inH, social } from './city.js';
@@ -29,8 +30,12 @@ export function scena(K) {
     d.style.cssText =
       'position:fixed;inset:0;z-index:6;pointer-events:none;border:solid #000;border-width:11vh 0;box-sizing:border-box;transition:border-width .5s';
     const p = document.createElement('p');
-    p.style.cssText = 'position:absolute;left:8%;right:8%;bottom:-8.5vh;margin:0;text-align:center;color:#ece4d2;font-size:clamp(14px,2vw,20px)';
-    d.append(p);
+    p.style.cssText =
+      'position:absolute;left:4%;right:4%;top:calc(100% + 1.6vh);margin:0;text-align:center;color:#ece4d2;line-height:1.25;font-size:clamp(12px,min(1.7vw,3.4vh),20px)';
+    const po = document.createElement('button');
+    po.textContent = 'Pomiń';
+    po.style.cssText = 'position:absolute;right:14px;top:-8.5vh;pointer-events:auto;opacity:.75';
+    d.append(p, po);
     document.body.append(d);
     let i = -1,
       t = 0,
@@ -48,13 +53,14 @@ export function scena(K) {
         e.stopImmediatePropagation();
         if (e.type !== 'pointerdown' && e.type !== 'keydown') return;
         e.preventDefault?.();
-        skip = 1;
+        skip = e.target === po || e.code === 'Escape' ? 2 : 1;
       },
       ev = ['pointerdown', 'pointerup', 'keydown', 'click'];
     ev.forEach(q => addEventListener(q, st, true));
     const koniec = () => {
         ev.forEach(q => removeEventListener(q, st, true));
         d.remove();
+        cisza();
         G.cine = null;
         G.god = g0;
         G.kino = 0;
@@ -64,10 +70,13 @@ export function scena(K) {
         k = K[++i];
         t = 0;
         if (!k) return koniec();
-        p.textContent = k.txt || '';
+        k.start?.();
+        p.textContent = k.txt || k.cap || '';
+        if (k.cap) mow('Narrator', k.cap);
       };
     G.cine = (cam, dt) => {
       if (skip) {
+        if (skip > 1) i = K.length;
         skip = 0;
         nast();
         if (!k) return;
@@ -83,7 +92,7 @@ export function scena(K) {
         cam.fov = k.f || 42;
         cam.updateProjectionMatrix();
       }
-      G.p.m.visible = true;
+      G.p.m.visible = !k.ukryj;
       if (q >= 1) nast();
     };
     nast();

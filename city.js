@@ -1162,7 +1162,7 @@ export const CLIPS = [
   [
     'bank',
     'Skok stulecia',
-    'W nocy 19 sierpnia 1962 r. z oddziału Narodowego Banku Polskiego przy placu Sobieskiego 6 zniknęło ponad 12,5 mln zł. Przeciętna pensja wynosiła wtedy około 1,7 tys. zł.'
+    'W nocy 19 sierpnia 1962 r. z oddziału Narodowego Banku Polskiego przy placu Sobieskiego 6 zniknęło 12 531 000 zł, w tym 3,5 mln w banknotach używanych. Przeciętna pensja wynosiła wtedy około 1,7 tys. zł.'
   ],
   [
     'ratusz',
@@ -1191,6 +1191,21 @@ export const CLIPS = [
     'liceum',
     'Chłopak, który patrzył w górę',
     'Mirosław Hermaszewski dorastał w Wołowie i zaczynał od szybowców. W listopadzie 1961 r. wstąpił do szkoły lotniczej w Dęblinie. W 1978 r. poleciał w kosmos jako pierwszy Polak, a w 2011 r. został Honorowym Obywatelem Wołowa.'
+  ],
+  [
+    'szpital',
+    'Fałszywa wymiana',
+    'Numery nowych pięćsetek trafiły do niemal wszystkich sklepów w kraju. Żeby wypłoszyć sprawców, ogłoszono nieprawdziwą wiadomość o wymianie pieniędzy. Zaczęli wydawać szybciej i to ich zgubiło.'
+  ],
+  [
+    'zamek',
+    'Tryb doraźny',
+    'Proces ruszył 4 grudnia 1962 r. przed Sądem Wojewódzkim we Wrocławiu. Groziła kara śmierci. Oprócz siedmiu uczestników skazano dwadzieścia osób z rodziny i znajomych, za paserstwo, pomoc albo milczenie.'
+  ],
+  [
+    'karol',
+    'Czego nie ma w aktach',
+    'Milicja odzyskała 11 572 000 zł. Część banknotów sprawcy spalili kilka dni przed zatrzymaniem. Niemal wszystkie akta procesu zniszczyła we Wrocławiu powódź z 1997 r.'
   ]
 ];
 
@@ -1214,8 +1229,7 @@ export function setupCity() {
   const V = C.scene,
     D = q => q.door,
     sg = (b, t, o) => W.sign(V, t, b, o);
-  sg(P.bank, 'NARODOWY BANK POLSKI', { neon: 0, c: '#e8dfc8', bg: '#1d1a16', w: 5.5 });
-  sg(P.komenda, 'KOMENDA MO', { c: '#7fb0ff', w: 4 });
+  sg(P.komenda, 'KOMENDA MO', { c: '#7fb0ff', w: 2.9, y: 3.62 });
   sg(P.kino, 'KINO ZEW', { c: '#ff4a3a', y: 5, w: 5 });
   sg(PL.bar, 'POD BYKIEM', { c: '#ff4a3a', w: 4 });
   sg(PL.mhd, 'DELIKATESY', { c: '#ffd27a', w: 4 });

@@ -155,17 +155,54 @@ export function modal(html, cls = '') {
   return o;
 }
 /* strona komiksu: [{cv, cap, say, span}] */
+const UKL = { 1: [6], 2: [6, 6], 3: [6, 3, 3], 4: [4, 2, 2, 4] };
+/* telefon w pionie: kadry jeden pod drugim, najwyżej kwadratowe */
+const wysKadru = n => Math.min(innerWidth - 28, (innerHeight - 28 - 12 * (n - 1)) / n);
+/* proporcje kadru i-tego z n na tym ekranie */
+export const comicKadr = (n, i) => {
+  const waski = innerWidth <= 700,
+    k = waski ? 6 : UKL[n][i],
+    rz = waski ? n : Math.round(UKL[n].reduce((a, b) => a + b, 0) / 6);
+  return Math.min(3.6, Math.max(0.6, (((innerWidth - 28) * k) / 6 - 10) / ((waski ? wysKadru(n) : (innerHeight - 28 - 12 * (rz - 1)) / rz) - 8)));
+};
+function dymek(f, k, cv) {
+  const W = f.clientWidth,
+    H = f.clientHeight,
+    m = Math.max(W / cv.width, H / cv.height),
+    gx = W / 2 + (cv._gl[0] - 0.5) * cv.width * m,
+    gy = H / 2 + (cv._gl[1] - 0.5) * cv.height * m,
+    c = f.querySelector('figcaption'),
+    gora = c && c.offsetTop < H / 2 ? c.offsetTop + c.offsetHeight + 8 : 10;
+  let w = k.offsetWidth,
+    h = k.offsetHeight,
+    mx = '',
+    x = Math.min(W - w - 12, Math.max(12, gx - w * 0.35)),
+    y = gy - H * 0.13 - h - 14,
+    bok = 0;
+  if (y < gora) {
+    bok = gx > W / 2 ? -1 : 1;
+    k.style.maxWidth = Math.max(110, (bok < 0 ? gx : W - gx) - H * 0.16 - 14) + 'px';
+    w = k.offsetWidth;
+    h = k.offsetHeight;
+    mx = k.style.maxWidth;
+    x = Math.min(W - w - 12, Math.max(12, bok < 0 ? gx - w - H * 0.16 : gx + H * 0.16));
+    y = Math.min(H - h - 12, Math.max(gora, gy - h * 0.7));
+  }
+  k.style.cssText = `left:${x}px;top:${y}px;right:auto;${mx && `max-width:${mx};`}--o:${Math.min(w - 26, Math.max(14, gx - x))}px`;
+  k.classList.add(bok ? (bok < 0 ? 'zp' : 'zl') : 'zd');
+}
 export function comicPage(P) {
   return new Promise(res => {
     const c = $('#comic');
     c.innerHTML = '';
     ui.open++;
-    const sp = { 1: [6], 2: [6, 6], 3: [6, 3, 3], 4: [4, 2, 2, 4] }[P.length];
+    const sp = UKL[P.length];
     P.forEach((p, i) => {
       const f = document.createElement('figure');
       f.style.gridColumn = 'span ' + sp[i];
       f.style.animationDelay = i * 0.55 + 's';
       f.append(p.cv);
+      if (p.cv._gl) p.cv.style.transformOrigin = `${p.cv._gl[0] * 100}% ${p.cv._gl[1] * 100}%`;
       if (p.cap) {
         const k = document.createElement('figcaption');
         k.textContent = p.cap;
@@ -183,7 +220,14 @@ export function comicPage(P) {
     b.className = 'nx';
     b.textContent = 'Dalej';
     c.append(b);
+    c.style.gridAutoRows = innerWidth <= 700 ? wysKadru(P.length) + 'px' : '';
+    c.style.alignContent = innerWidth <= 700 ? 'center' : '';
     c.classList.add('on');
+    c.querySelectorAll('.say').forEach(k => {
+      const f = k.parentNode,
+        cv = f.querySelector('canvas');
+      if (cv._gl) dymek(f, k, cv);
+    });
     const t0 = performance.now();
     const go = e => {
       if (performance.now() - t0 < 500 || (e.type === 'keydown' && !['Space', 'Enter', 'KeyE'].includes(e.code))) return;

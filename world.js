@@ -1,6 +1,6 @@
 // Świat: siatka kolizji, mapa światła latarni, budynki, ulice, drzewa, deszcz.
 import { zabytki, obrysRatusza, drzwiRatusza } from './zabytki.js';
-import { obrysDworca, drzwiDworca } from './gmachy.js';
+import { obrysDworca, drzwiDworca, drzwiBanku, drzwiKomendy } from './gmachy.js';
 import * as THREE from 'three';
 export const X0 = -1150,
   Z0 = -840,
@@ -362,7 +362,7 @@ export const nodes = [],
   lampPos = [];
 export const buildings = [],
   bsiat = new Map();
-const GMACHY = /^(ratusz|zamek|dworzec|szpital)$/,
+const GMACHY = /^(ratusz|zamek|dworzec|szpital|bank|komenda)$/,
   wP = (P, x, z) => {
     let c = false;
     for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
@@ -819,6 +819,8 @@ export function build(M, scene) {
     mlyn: 2,
     dworzec: 12,
     szpital: 12,
+    bank: 12,
+    komenda: 12,
     wieza: 8
   };
   for (const [k, h0, rect, P, RC] of M.b) {
@@ -1194,6 +1196,8 @@ export function build(M, scene) {
 
   places.ratusz.door = drzwiRatusza();
   places.dworzec.door = drzwiDworca();
+  places.bank.door = drzwiBanku();
+  places.komenda.door = drzwiKomendy();
   zabytki({ chunk, col, places, roads, solid, idx, free, signs });
   for (const [k, g] of chunks) {
     const m = g.mesh(facadeMat);

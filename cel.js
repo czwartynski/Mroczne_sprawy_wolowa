@@ -71,7 +71,7 @@ export function miejsca() {
     g = G.glowny(),
     p = G.p;
   for (const q of G.spots) {
-    if (!q.icon || !q.name || q.x > 1340 || (q.when && !q.when())) continue;
+    if (!q.icon || !q.name || q.x > 1340 || !G.widac(q) || (q.when && !q.when())) continue;
     const n = q.name,
       k = n + '|' + Math.round(q.x / 25) + ',' + Math.round(q.z / 25);
     if (N.has(k) || n === 'Fabuła') continue;
@@ -111,7 +111,7 @@ export function zMapy(x, z, r) {
   const j = zMk();
   if (j && Math.hypot(j.x - x, j.z - z) < r) return doZlecenia();
   for (const q of G.spots)
-    if (q.icon && q.x < 1340 && (!q.when || q.when())) {
+    if (q.icon && q.x < 1340 && G.widac(q) && (!q.when || q.when())) {
       const e = Math.hypot(q.x - x, q.z - z);
       if (e < d) {
         d = e;

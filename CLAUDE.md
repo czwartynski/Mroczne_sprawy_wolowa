@@ -8,7 +8,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | rooms.js | pomieszczenia: każde budowane przy wejściu, usuwane przy wyjściu | wnetrza |
 | people.js, ludzie.bin | postacie: siatka ze szkieletem, ubrania, twarze, `person`, `animate` | postacie |
 | models.js | samochody (`car`, `lights`), wspólne materiały | auta |
-| core.js | stan `s`, pętla, kamera, `Flow`, strażnicy, gwiazdki, kadry `shot`, komiks | wydajnosc |
+| core.js | stan `s`, pętla, kamera, `Flow`, strażnicy, gwiazdki, kadry `shot`, komiks (kreska `tusz`, dymek omija głowę; układ w ui.js, test `plansza`) | wydajnosc |
 | city.js | sklepy, przedmioty, rozmowy, klany, radni, prace, menu | miasto-zycie |
 | ulica.js | zadania od przechodniów, pamięć ludzi | misje-poboczne |
 | targ.js | targowisko: giełda plotek o ludziach, patrolach i robocie | misje-poboczne |
@@ -57,7 +57,9 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | lokale.js | nocne przeszukiwanie: `LOKALE`, schowki `SCH`, torba, ludzie w środku, stan `s.lok`; pokój `lokal` w pokoje.js | przedmioty |
 | rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
 | dziennik.js, podpowiedzi.js | „Sprawy” (B): `sprawy()`, porzucanie zleceń; `podpowiedz(cel, znacznik)` = [lekka, wprost]. Nowy cel zadania: dopisz wzorzec do `P`, inaczej dostanie ogólną wskazówkę | nawigacja |
-| gmachy.js | dworzec (`DW` = wymiary, układ u,v), peron z wiatą, wieża ciśnień, szpital; `TARCZE` zegary, `LAMPY` łuny; szyby styl 13, klosz 14, podbitka 15 w world.js | projektant-3d-budynki; test `dworzec` |
+| gmachy.js | dworzec (`DW` = wymiary, układ u,v), peron z wiatą, wieża ciśnień, szpital, bank i komenda (`uklady[k].F(u,v)` = punkt w układzie budynku, `drzwiBanku`, `drzwiKomendy`); `TARCZE` zegary, `LAMPY` łuny; szyby styl 13, klosz 14, podbitka 15 w world.js | projektant-3d-budynki; testy `dworzec`, `gmach2` |
+| sceny.js | wstawki 3D z aktorami (przyjazd na peron, bank, podejście, komenda); silnik `scena()` w watki.js: kadr = `{od, do, na, t, f, cap, start, ukryj}`; każda raz na grę (`fl.sc_*`), boty pomijają | test `sceny` |
+| poczatek.js | nowa gra (`fl.nowy`) odsłania znaczniki rozdziałami: `G.etapGry()` 0,1,2,9 i `G.widac(spot)` | test `poczatek` |
 | wersja.js | numer na tytule i w menu; podnosi go sam paczka.sh | test `wersja` |
 | zabytki.js | ratusz i zamek: obrysy, hełmy, szczyty, zegar; elewacje 10–12 w world.js | projektant-3d-budynki |
 | rezerwa.js | lampka rezerwy, stacje `stacja(q, nazwa)`, dystrybutor, najbliższy CPN po drogach | auta |
@@ -75,7 +77,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 ## Oszczędzanie tokenów
 - Agenci (.claude/agents): główna sesja planuje i odbiera, agent wykonuje. Zanim któregoś uruchomisz, wczytaj skill `nadzor` (komu, jak zlecić, jak odebrać). Drobną zmianę zrób sam.
 - Obciążenie agentów (`model` i `effort` w nagłówku): lekkie zwiad, programista-junior, grafik-3d-kontrola, projektant-3d-obiekty, tester, balans, wydajnosc, przedmioty, realia, dzwiek; średnie większość; duże projektant-3d-budynki, auta, miasto, nawigacja, akcje; największe fabula, postacie, przejscie. Gdy lekki agent utknie, podnieś `effort` o stopień, zamiast ponawiać to samo.
-- Szukaj `grep -n`, czytaj wycinki `sed -n`, linie bywają długie: dodaj `| cut -c1-300`.
+- Szukaj `grep -n`, czytaj wycinki `sed -n`, kod formatuje prettier (`.prettierrc.json`, do 160 znaków w linii): czytaj tylko potrzebny wycinek. Po większej zmianie: `npx prettier --write plik.js`.
 - Nie czytaj map.json, ludzie.bin, glosy/. Zmieniaj tylko swój plik; cudzy zgłoś w raporcie.
 - Raport końcowy: najwyżej 10 zdań: co zrobione, co sprawdzone, co nie działa.
 - Zrzuty 960×540, najwyżej kilka na zadanie, najlepiej sklejone w jeden arkusz.

@@ -539,7 +539,7 @@ export function setupWspin() {
   const R = W.rng(77),
     dr = W.doorsAll;
   for (const b of W.buildings) {
-    if (!b.dach || b.h > 15 || b.h < 3 || /wieza|karny|ratusz|zamek|dworzec|szpital/.test(b.k)) continue;
+    if (!b.dach || b.h > 15 || b.h < 3 || /wieza|karny|ratusz|zamek|dworzec|szpital|bank|komenda/.test(b.k)) continue;
     let best = null,
       m = -1;
     const n = b.P.length;

@@ -28,6 +28,7 @@ export const ustawTrud = n => {
   C.save();
 };
 G.nowaGra = () => {
+  s().fl.nowy = 1;
   let n = 1;
   try {
     n = +(localStorage.getItem(KB) ?? 1);
@@ -119,6 +120,9 @@ const dt_ = C.dotyk,
     ['Jedzenie i sen', 'Pilnuj sytości i snu. Bar mleczny karmi, Halina ma kanapę, a melina będzie twoja.', () => (T.g = (T.g || 0) + 0.3) > 14],
     ['Zapis', 'Gra zapisuje się sama. W menu, w zakładce Zapis, masz trzy własne miejsca. Powodzenia, Wrona.', () => (T.h = (T.h || 0) + 0.3) > 14]
   ];
+/* część kroków czeka, aż na mapie będzie co oglądać */
+const OD = { Radio: 1, Mapa: 1, 'Jedzenie i sen': 1, Zapis: 1, Ekwipunek: 2, Cień: 2 },
+  pas = q => (!q[3] || q[3]()) && G.etapGry() >= (OD[q[0]] || 0);
 let T = {};
 const tut = () => {
   const d = document.createElement('div');
@@ -152,7 +156,7 @@ function samouczek() {
     td.className = '';
     return;
   }
-  if (ok && K[2]() && (!K[3] || K[3]())) {
+  if (ok && pas(K) && K[2]()) {
     s().tut++;
     T = {};
     S.good();
@@ -164,8 +168,8 @@ function samouczek() {
     return;
   }
   /* krok, który teraz nie pasuje, ustępuje miejsca pierwszemu pasującemu */
-  if (ok && K[3] && !K[3]()) {
-    const j = KROKI.findIndex((q, n) => n > i && (!q[3] || q[3]()));
+  if (ok && !pas(K)) {
+    const j = KROKI.findIndex((q, n) => n > i && pas(q));
     if (j > 0) {
       const [x] = KROKI.splice(j, 1);
       KROKI.splice(i, 0, x);
@@ -177,7 +181,7 @@ function samouczek() {
     const o = $('#obj').getBoundingClientRect();
     td.style.top = Math.max(innerWidth < 700 ? 150 : 90, o.bottom + 12) + 'px';
   } else td.style.top = '';
-  const vis = ok && !ui.open && (!K[3] || K[3]());
+  const vis = ok && !ui.open && pas(K);
   td.className = vis ? 'on' : '';
   if (td._ !== i + K[0]) {
     td._ = i + K[0];

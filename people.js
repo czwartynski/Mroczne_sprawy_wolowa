@@ -682,6 +682,37 @@ export function animate(m, dt, v = 0, st = {}) {
     for (const q of u.dl) q.scale.setScalar(z ? 0.001 : 1);
     for (const q of u.pi) q.scale.setScalar(z ? 1 : 0.001);
   }
+  /* palacz: papieros w ustach, prawa dłoń zwinięta */
+  const pa = st.smoke ? 1 : 0;
+  if (pa !== (u.pap ? 1 : 0)) {
+    if (pa) {
+      PAP ||= papieros();
+      u.pap = new THREE.Mesh(PAP[0], PAP[1]);
+      u.pap.position.set(0.018, 0.012, 0.128);
+      u.pap.rotation.set(0.16, 0.2, 0);
+      u.hd.add(u.pap);
+    } else {
+      u.pap.removeFromParent();
+      u.pap = null;
+    }
+  }
+  if (pa || u.pd) {
+    u.pd = pa;
+    u.dl[1].scale.setScalar(pa || z ? 0.001 : 1);
+    u.pi[1].scale.setScalar(pa || z ? 1 : 0.001);
+  }
+}
+let PAP = null;
+function papieros() {
+  const g = new THREE.CylinderGeometry(0.0045, 0.0045, 0.075, 6)
+      .toNonIndexed()
+      .rotateX(Math.PI / 2)
+      .translate(0, 0, 0.03),
+    p = g.attributes.position,
+    c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.set(p.getZ(i) > 0.066 ? [2.6, 0.7, 0.15] : [0.62, 0.59, 0.52], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return [g, new THREE.MeshBasicMaterial({ vertexColors: true })];
 }
 function ruch(m, dt, v, st) {
   const u = m.userData,
@@ -947,7 +978,7 @@ function ruch(m, dt, v, st) {
     }
   if (st.smoke) {
     const q = Math.max(0, Math.sin(u.t * 0.35));
-    R(u.A[1][0], -0.3 - q * 0.62, 0, 0.12 - q * 0.1);
-    R(u.A[1][1], -0.7 - q * 1.45, -0.25 * q);
+    R(u.A[1][0], -0.3 - q * 0.71, -0.7 * q, 0.12 + q * 0.06);
+    R(u.A[1][1], -0.7 - q * 1.29, -0.17 * q);
   }
 }

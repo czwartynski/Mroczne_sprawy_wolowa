@@ -276,7 +276,7 @@ export function zabytki({ chunk, col, places, roads, solid, idx, free, signs }) 
       return [(m[0] - p[0]) / l, (m[1] - p[1]) / l];
     };
 
-  gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listwa, naroze, kolo, osm, helm });
+  gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listwa, naroze, kolo, osm, helm, lampa });
 
   /* ---------- zamek ---------- */
   const Z = places.zamek;

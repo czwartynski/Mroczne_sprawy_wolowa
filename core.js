@@ -9,7 +9,7 @@ import { POJ, LAKIER, ruch } from './pojazdy.js';
 import { car, lights, CARN, skinMat } from './models.js';
 import { person, animate } from './people.js';
 import * as Snd from './audio.js';
-import { $, ui, toast, ask, comicPage } from './ui.js';
+import { $, ui, toast, ask, comicPage, comicKadr } from './ui.js';
 const { S } = Snd,
   { U } = W,
   V3 = THREE.Vector3;
@@ -2552,6 +2552,48 @@ function ink(cv, w, h, hard = 0.8, post = 0.55) {
     }
   x.putImageData(new ImageData(o, w, h), 0, 0);
 }
+/* kreska plansz: kontur z wygładzonej jasności, cztery plamy tonu, raster w półcieniu, chłodny cień i ciepłe światło */
+function tusz(cv, w, h) {
+  const x = cv.getContext('2d', { willReadFrequently: true }),
+    I = x.getImageData(0, 0, w, h),
+    d = I.data,
+    n = w * h,
+    g = new Float32Array(n),
+    b = new Float32Array(n),
+    sk = h / 480,
+    st = (a, c, v) => {
+      const t = v < a ? 0 : v > c ? 1 : (v - a) / (c - a);
+      return t * t * (3 - 2 * t);
+    };
+  for (let i = 0; i < n; i++) g[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255;
+  for (let y = 1; y < h - 1; y++)
+    for (let i = y * w + 1, e = y * w + w - 1; i < e; i++)
+      b[i] = (g[i] * 4 + (g[i - 1] + g[i + 1] + g[i - w] + g[i + w]) * 2 + g[i - w - 1] + g[i - w + 1] + g[i + w - 1] + g[i + w + 1]) / 16;
+  const kr = 2.6 * sk;
+  for (let y = 2; y < h - 2; y++)
+    for (let X = 2; X < w - 2; X++) {
+      const i = y * w + X,
+        gx = b[i + 1] - b[i - 1] + (b[i + 1 - w] - b[i - 1 - w] + b[i + 1 + w] - b[i - 1 + w]) * 0.5,
+        gy = b[i + w] - b[i - w] + (b[i + w - 1] - b[i - w - 1] + b[i + w + 1] - b[i - w + 1]) * 0.5,
+        l0 = b[i] * 0.6 + g[i] * 0.4,
+        kon = st(0.09, 0.34, Math.abs(gx) + Math.abs(gy)) * st(0.02, 0.16, l0) * 0.82;
+      let l = Math.min(1, l0 * 1.22 + 0.015);
+      const q = l * 5,
+        f = Math.floor(q);
+      l = l * 0.35 + ((f + st(0.32, 0.68, q - f)) / 5) * 0.65;
+      if (l > 0.09 && l < 0.46) {
+        const r = Math.cos((X + y) / kr) * Math.cos((X - y) / kr);
+        l *= 1 - 0.3 * st(0.1, 0.55, r) * (1 - Math.abs(l - 0.27) / 0.2);
+      }
+      l *= 1 - kon;
+      const j = i * 4,
+        k = l / (g[i] + 0.03),
+        c = st(0, 0.75, l),
+        T = [10 + 236 * c, 14 + 214 * c, 27 + 163 * c];
+      for (let m = 0; m < 3; m++) d[j + m] = d[j + m] * k * 0.55 + T[m] * 0.45;
+    }
+  x.putImageData(I, 0, 0);
+}
 export function shot(o, w = 720, h = 460) {
   const sv = { p: cam.position.clone(), q: cam.quaternion.clone(), f: cam.fov, v: G.p?.m.visible, t: s.t, li: lampL.intensity },
     tmp = [];
@@ -2564,6 +2606,11 @@ export function shot(o, w = 720, h = 460) {
     hid.push([a.m, a.m.visible]);
     a.m.visible = !!o.world;
   }
+  if (!o.world)
+    for (const c of G.cars) {
+      hid.push([c.m, c.m.visible]);
+      c.m.visible = false;
+    }
   if (mkM) mkM.forEach(m => (m.visible = false));
   if (ping) ping.visible = false;
   for (const a of o.a || []) {
@@ -2583,7 +2630,7 @@ export function shot(o, w = 720, h = 460) {
     scene.add(m);
     tmp.push(m);
   }
-  cam.fov = o.f || 42;
+  cam.fov = (o.f || 42) * (o.tusz && w / h > 2.6 ? 1.22 : o.tusz && w / h < 1.3 ? 1.32 : 1);
   cam.updateProjectionMatrix();
   cam.position.set(P[0] + o.e[0], o.e[1], P[1] + o.e[2]);
   cam.lookAt(P[0] + o.l[0], o.l[1], P[1] + o.l[2]);
@@ -2616,7 +2663,13 @@ export function shot(o, w = 720, h = 460) {
   if (A > B) sw = sh * B;
   else sh = sw / B;
   cv.getContext('2d').drawImage(el, (el.width - sw) / 2, (el.height - sh) / 2, sw, sh, 0, 0, w, h);
-  if (!o.raw) ink(cv, w, h);
+  if (!o.raw) (o.tusz ? tusz : ink)(cv, w, h);
+  /* gdzie jest głowa mówiącego, żeby dymek jej nie zasłonił */
+  const mw = (o.a || []).find(a => a.pose?.talk) || (o.a || []).at(-1);
+  if (mw) {
+    const q = new V3(P[0] + mw.x, (mw.y || 0) + 1.62, P[1] + mw.z).project(cam);
+    cv._gl = [(q.x * (el.width / sw) + 1) / 2, (1 - q.y * (el.height / sh)) / 2];
+  }
   tmp.forEach(m => {
     scene.remove(m);
     m.traverse(q => {
@@ -2639,9 +2692,11 @@ export function shot(o, w = 720, h = 460) {
 }
 export async function comic(list) {
   if (G.bot && !G.botShots) return;
-  const ps = list.map(q => {
-    const o = q.s;
-    return { cv: shot(o, 760, 480), cap: q.cap, say: q.say };
+  const MX = [380e3, 700e3, 1050e3][G.q ?? 1] || 700e3;
+  const ps = list.map((q, i) => {
+    const A = comicKadr(list.length, i),
+      h = Math.round(Math.sqrt(MX / Math.max(1, A)));
+    return { cv: shot({ ...q.s, tusz: 1 }, Math.round(h * A), h), cap: q.cap, say: q.say };
   });
   await comicPage(ps);
 }

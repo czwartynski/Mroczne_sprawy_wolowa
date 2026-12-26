@@ -395,7 +395,8 @@ const losuj = (typ, i) => {
 };
 export const propozycja = () => {
   const p = G.p;
-  if (!G.on || G.bot || G.job || G.hold || G.cine || G.photo || G.foto || G.dying || G.areszt || p.indoor || p.y < -1 || G.stars) return null;
+  if (!G.on || G.bot || G.etapGry() < 1 || G.job || G.hold || G.cine || G.photo || G.foto || G.dying || G.areszt || p.indoor || p.y < -1 || G.stars)
+    return null;
   return (p.car && p.car.hp > 0 && AUTA[p.car.type]) || STROJ[s().look] || null;
 };
 export async function przyjmij() {

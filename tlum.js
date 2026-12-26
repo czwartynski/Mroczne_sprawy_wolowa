@@ -279,7 +279,18 @@ export function setupTlum() {
     if ((w += dt) < 2) return;
     w = 0;
     const U = s().uraz;
-    if (U?.length && U[0].d <= s().day && !G.stars && !G.hold && !G.p.indoor && !G.p.car && !G.job && G.time - gwizd > 240 && Math.random() < 0.12) {
+    if (
+      U?.length &&
+      U[0].d <= s().day &&
+      !G.stars &&
+      !G.hold &&
+      !G.p.indoor &&
+      !G.p.car &&
+      !G.job &&
+      G.etapGry() > 2 &&
+      G.time - gwizd > 240 &&
+      Math.random() < 0.12
+    ) {
       gwizd = G.time;
       const u = U.shift(),
         k = rnd(6.28),

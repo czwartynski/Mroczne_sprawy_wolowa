@@ -24,6 +24,7 @@ import { setupAuta } from './auta.js';
 import { setupAkcja } from './akcja.js';
 import { setupRozmowy } from './rozmowy.js';
 import { setupPamiec } from './pamiec.js';
+import { setupPoczatek } from './poczatek.js';
 import { setupSzyldy } from './szyldy.js';
 import { setupKlub } from './klub.js';
 import { setupEkran } from './ekran.js';
@@ -105,7 +106,7 @@ function drawMap(x, w, h, cx, cz, k, rot, big) {
     if (big || sk < 2.2) rysujNazwy(x, k, Math.round((big ? 12 : 11) * sk), cx, cz, w, h);
   }
   for (const q of G.spots)
-    if (q.icon && (!q.when || q.when())) {
+    if (q.icon && G.widac(q) && (!q.when || q.when())) {
       x.save();
       x.translate(q.x - W.X0, q.z - W.Z0);
       x.rotate(-rot);
@@ -524,6 +525,7 @@ async function boot() {
   setupKlub();
   setupEkran();
   setupSzyldy();
+  setupPoczatek();
   W.build.finishLight();
   const d = W.places.dworzec.door;
   const had = C.load();

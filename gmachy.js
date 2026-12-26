@@ -10,9 +10,24 @@ export const DW = {
   pld: [84, 92.8, -642, -633.3],
   anx: [92.8, 95.2, -640.6, -634.6],
   gan: [76.2, 83.2, -646, -642.4],
-  per: [40, 100, -663.4, -653.6],
+  per: [40, 100, -663.3, -655.8],
   drzwi: 75.3
 };
+const uklad = (e, n) => ({ e, n, F: (u, v) => [e[0] * u + n[0] * v, e[1] * u + n[1] * v] }),
+  BA = uklad([0.8805, -0.4741], [0.4741, 0.8805]),
+  KM = uklad([0.99997, -0.00738], [0.00738, 0.99997]);
+export const uklady = { dworzec: uklad([0.5044, 0.86347], [0.86347, -0.5044]), bank: BA, komenda: KM };
+/* prawdziwe wejścia: bank od placu Sobieskiego, komenda pośrodku korpusu */
+export function drzwiBanku() {
+  const w = BA.F(354, 176.2),
+    p = BA.F(352.3, 176.2);
+  return { x: p[0], z: p[1], nx: -BA.e[0], nz: -BA.e[1], wx: w[0], wz: w[1], L: 7.6 };
+}
+export function drzwiKomendy() {
+  const w = KM.F(124.83, -11),
+    p = KM.F(124.83, -9.1);
+  return { x: p[0], z: p[1], nx: KM.n[0], nz: KM.n[1], wx: w[0], wz: w[1], L: 27 };
+}
 /* tarcze zegarów na dworcu, wskazówki rysuje zabytki.js */
 export const TARCZE = [];
 /* lampy pod wiatą: łuny dokłada szyldy.js */
@@ -71,7 +86,7 @@ export function drzwiDworca() {
   return { x: p[0], z: p[1], nx: N[0], nz: N[1], wx: w[0], wz: w[1], L: 9.4 };
 }
 
-export function gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listwa, naroze, kolo, osm, helm }) {
+export function gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listwa, naroze, kolo, osm, helm, lampa }) {
   const CEG = col('#5f3222'),
     CEG2 = col('#40221a'),
     COK = col('#33231f'),
@@ -169,7 +184,8 @@ export function gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listw
         const q = K(x, 0, d);
         g.box(q[0], q[2], sx, sz, y + a, y + b, an, k, 7);
       },
-      op = o.op;
+      op = o.op,
+      ra = o.c || BIEL;
     if (op) {
       B(0, 0.02, w + 0.36, 0.08, -0.1, h + 0.18, op);
       B(0, 0.08, w + 0.5, 0.2, -0.2, -0.08, op);
@@ -177,9 +193,9 @@ export function gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listw
     }
     const d = op ? 0.065 : 0.02;
     g.poly([K(-w / 2, y, d), K(w / 2, y, d), K(w / 2, y + h, d), K(-w / 2, y + h, d)], F, SZKLO, [[ran(), ran(), 1, 0]], 13);
-    for (const s of [-1, 1]) B(s * (w / 2 - 0.03), d, 0.07, 0.05, 0, h, BIEL);
-    for (const a of [0, h - 0.07, h * 0.64]) B(0, d, w, 0.05, a, a + 0.07, BIEL);
-    for (let i = 1; i < (o.n || 2); i++) B(-w / 2 + (w * i) / (o.n || 2), d, 0.06, 0.05, 0, h, BIEL);
+    for (const s of [-1, 1]) B(s * (w / 2 - 0.03), d, 0.07, 0.05, 0, h, ra);
+    for (const a of [0, h - 0.07, h * 0.64]) B(0, d, w, 0.05, a, a + 0.07, ra);
+    for (let i = 1; i < (o.n || 2); i++) B(-w / 2 + (w * i) / (o.n || 2), d, 0.06, 0.05, 0, h, ra);
   };
   /* belka między dwoma punktami */
   const belka = (g, a, b, t, c) => {
@@ -572,8 +588,8 @@ export function gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listw
     }
     tab(50.5, 0, pd);
     tab(80, 0, pd);
-    tab(66, 3.2, n, 3);
-    tab(66, -3.2, n, 3);
+    tab(66, 2.9, n, 3);
+    tab(66, -2.9, n, 3);
     {
       signs.push({
         t: 'POCZEKALNIA',
@@ -933,5 +949,533 @@ export function gmachy({ chunk, col, places, signs, blok, kat, mury, dach, listw
       [-152.1, SB[2], ty]
     ])
       rura(g, F(u, v), f, 0.1, H - 0.3);
+  }
+
+  /* spód okapu albo płyty gzymsu: prostokąt u0..u1, v0..v1 powiększony o d */
+  const spod = (g, F, [u0, u1, v0, v1], d, y, c) =>
+    g.poly(
+      [F(u0 - d, v0 - d), F(u1 + d, v0 - d), F(u1 + d, v1 + d), F(u0 - d, v1 + d)].map(([x, z]) => [x, y, z]),
+      [0, -1, 0],
+      c,
+      Z0,
+      7
+    );
+
+  /* ---------- bank: ściana frontowa na plac Sobieskiego, u w głąb budynku, v wzdłuż frontu ---------- */
+  const Bk = places.bank;
+  if (Bk?.door) {
+    const g = chunk(Bk.cx, Bk.cz),
+      F = BA.F,
+      e = BA.e,
+      n = BA.n,
+      w = [-e[0], -e[1]],
+      s = [-n[0], -n[1]],
+      an = kat(w),
+      H = 13;
+    const TYNK = col('#8f8878'),
+      OP = col('#aaa28f'),
+      COK2 = col('#66625a'),
+      BL = col('#6f7679'),
+      KRA = col('#15161a');
+    const PR = ([a, b, c, d]) => [F(a, c), F(b, c), F(b, d), F(a, d)],
+      FF = [s, e, n, w],
+      KO = [354, 365.2, 156.9, 178.2],
+      PN = [365.2, 368.8, 173, 178.2],
+      KL = [365.2, 366.6, 165.4, 169.1],
+      RY = [353.4, 356, 165.3, 170.6],
+      c = 167.95;
+    const bryla2 = (R, h, dol = 1) => {
+      const L = PR(R);
+      mury(g, L, 0, h, TYNK, 12, 0.35);
+      if (!dol) return;
+      listwa(g, L, 0, 1.35, 0.16, COK2, 12);
+      for (let y = 1.75; y < 4.6; y += 0.42) listwa(g, L, y, y + 0.035, 0.03, COK2, 7);
+      listwa(g, L, 4.72, 4.86, 0.3, OP);
+      listwa(g, L, 4.86, 5.06, 0.62, OP);
+      listwa(g, L, 5.06, 5.14, 0.74, BL);
+      for (const y of [8.25, 8.95, 11.45, 12.5]) if (y < h) listwa(g, L, y, y + 0.1, 0.16, COK2, 7);
+    };
+    bryla2(KO, H);
+    spod(g, F, KO, 0.7, H - 0.13, OP);
+    spod(g, F, PN, 0.7, H - 0.13, OP);
+    for (const R of [KO, PN, KL, RY]) spod(g, F, R, 0.3, 4.87, OP);
+    bryla2(PN, H);
+    bryla2(KL, 10.4);
+    bryla2(RY, 4.9);
+    /* fryz arkadowy i okap */
+    for (const [R, boki] of [
+      [KO, [0, 1, 2, 3]],
+      [PN, [0, 1, 2]]
+    ]) {
+      const L = PR(R);
+      listwa(g, L, H - 0.14, H + 0.02, 0.5, BL);
+      for (const i of boki) {
+        const a = L[i],
+          b = L[(i + 1) % 4],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          k = Math.round(l / 0.55),
+          f = FF[i];
+        for (let j = 0; j < k; j++) {
+          const t = (j + 0.5) / k;
+          g.box(a[0] + (b[0] - a[0]) * t + f[0] * 0.06, a[1] + (b[1] - a[1]) * t + f[1] * 0.06, 0.26, 0.14, H - 0.4, H - 0.14, kat(f), OP, 7);
+        }
+      }
+    }
+    dach(g, F(359.6, 156.9), F(359.6, 178.2), 11.2, H, 3.3, BL, 5, 5);
+    dach(g, F(359.6, 175.6), F(368.8, 175.6), 5.2, H, 1.8, BL, 0, 2.4);
+    {
+      const [p, q, r, t] = PR(KL);
+      g.poly(
+        [
+          [p[0], 11.2, p[1]],
+          [t[0], 11.2, t[1]],
+          [r[0], 10.3, r[1]],
+          [q[0], 10.3, q[1]]
+        ],
+        [e[0], 2, e[1]],
+        BL,
+        Z0,
+        7
+      );
+    }
+    /* okna: krata na parterze, wyżej łuk odcinkowy */
+    const krata = (p, f, y, sz, h) => {
+      const K = pl(p, f),
+        a = kat(f);
+      for (let x = -sz / 2 + 0.08; x < sz / 2; x += 0.17) {
+        const q = K(x, 0, 0.13);
+        g.box(q[0], q[2], 0.025, 0.025, y, y + h, a, KRA, 7);
+      }
+      for (const t of [0.12, 0.5, 0.88]) {
+        const q = K(0, 0, 0.13);
+        g.box(q[0], q[2], sz, 0.03, y + h * t, y + h * t + 0.03, a, KRA, 7);
+      }
+    };
+    const pietra = (p, f, sz = 1.15, dol = 1) => {
+      for (const [y, h] of [
+        [5.65, 1.85],
+        [9.2, 1.75]
+      ])
+        okno(g, p, f, y, sz, h, 0.13, { bh: 1, par: COK2 });
+      okp(g, p, f, 11.8, 0.5, 0.48, { n: 1 });
+      if (dol) {
+        okp(g, p, f, 1.8, 0.95, 2.05);
+        krata(p, f, 1.8, 0.95, 2.05);
+      }
+    };
+    for (const v of [159, 161.55, 164.1, 171.9, 174, 176.2]) pietra(F(354, v), w, 1.15, 0);
+    for (const u of [356.2, 359.2, 362.2, 366.6]) pietra(F(u, 178.2), n);
+    for (const u of [359.7, 364]) pietra(F(u, 156.9), s);
+    for (const v of [158.8, 162.4, 171.2]) pietra(F(365.2, v), e, 1.05, v < 170 ? 1 : 0);
+    pietra(F(368.8, 175.6), e);
+    okno(g, F(354, 158.9), w, 1.8, 1, 1.55, 0.5, { bh: 1, par: COK2 });
+    krata(F(354, 158.9), w, 1.8, 1, 1.9);
+    for (const [v, u] of [
+      [162.9, 354],
+      [c, 353.4],
+      [172.4, 354]
+    ])
+      for (const d of [-1.2, 0, 1.2]) {
+        const p = F(u, v + d);
+        okp(g, p, w, 1.8, 0.85, 2.05);
+        krata(p, w, 1.8, 0.85, 2.05);
+      }
+    /* ryzalit: pilastry, spływy, wieżyczka z podwójnym oknem i ciężkim gzymsem */
+    {
+      const T = [353.4, 357.5, 165.95, 169.95],
+        L = PR(T),
+        top = 15.3,
+        p = F(353.4, c),
+        K = pl(p, w);
+      mury(g, L, 5.1, top, TYNK, 12, 0.6);
+      for (const y of [8.25, 8.95, 11.45]) listwa(g, L, y, y + 0.1, 0.16, COK2, 7);
+      for (const x of [-1.72, 1.72]) {
+        const q = K(x, 0, 0.06);
+        g.box(q[0], q[2], 0.56, 0.3, 5.1, top, an, OP, 12);
+      }
+      for (const x of [-2.35, 2.35]) {
+        const q = K(x, 0, 0.04);
+        g.box(q[0], q[2], 0.55, 0.22, 1.35, 4.72, an, OP, 12);
+        g.box(q[0], q[2], 0.68, 0.3, 4.4, 4.72, an, OP, 7);
+      }
+      for (const [d, a, b] of [
+        [0.3, top, top + 0.22],
+        [0.7, top + 0.22, top + 0.42],
+        [1.05, top + 0.42, top + 0.62]
+      ]) {
+        const q = F(355.45, c);
+        g.box(q[0], q[1], 4 + d, 4.1 + d, a, b, an, OP, 7);
+        spod(g, F, [353.45, 357.45, c - 2.05, c + 2.05], d / 2, a, OP);
+      }
+      {
+        const q = F(355.4, c);
+        g.box(q[0], q[1], 5, 5.1, top + 0.6, top + 0.72, an, BL, 7);
+        spod(g, F, [355.4, 355.4, c, c], 2.52, top + 0.61, BL);
+        spod(g, F, [353.05, 357.75, c - 1.4, c + 1.4], 0, top + 1.16, BL);
+        g.box(q[0], q[1], 2.5, 4.4, top + 0.7, top + 1.15, an, OP, 12);
+        g.box(q[0], q[1], 2.8, 4.7, top + 1.15, top + 1.25, an, BL, 7);
+      }
+      for (const [y, h] of [
+        [5.65, 1.85],
+        [9.2, 1.75]
+      ])
+        okno(g, p, w, y, 1.55, h, 0.14, { bh: 1, par: COK2 });
+      for (const x of [-0.44, 0.44]) {
+        const q = K(x, 0, 0);
+        okno(g, [q[0], q[2]], w, 12, 0.62, 1.15, 0.31, { bh: 1, par: COK2 });
+      }
+      for (const z of [-1, 1]) {
+        const x0 = z * 2.42,
+          y0 = 5.72;
+        for (let i = 0; i < 26; i++) {
+          const P = (k, o) => {
+            const a = (k / 26) * 9.4,
+              R = 0.5 - (k / 26) * 0.4 + o;
+            return K(x0 + z * Math.cos(a) * R, y0 + Math.sin(a) * R, 0.2);
+          };
+          g.poly([P(i, -0.05), P(i + 1, -0.05), P(i + 1, 0.05), P(i, 0.05)], [w[0], 0, w[1]], OP, Z0, 7);
+        }
+        kolo(g, [K(x0, 0, 0.12)[0], K(x0, 0, 0.12)[2]], w, y0, 0.55, TYNK, 18);
+        const A = i => {
+          const t = i / 8;
+          return [z * (2 + 0.62 * (1 - t) ** 2), 5.15 + 2.3 * t];
+        };
+        for (let i = 0; i < 8; i++) {
+          const a = A(i),
+            b = A(i + 1);
+          g.poly([K(z * 1.95, a[1], 0.08), K(a[0], a[1], 0.08), K(b[0], b[1], 0.08), K(z * 1.95, b[1], 0.08)], [w[0], 0, w[1]], OP, Z0, 7);
+        }
+      }
+      signs.push({
+        t: 'NARODOWY BANK POLSKI',
+        d: { wx: p[0], wz: p[1], nx: w[0], nz: w[1], x: p[0] + w[0] * 2, z: p[1] + w[1] * 2 },
+        y: 4.31,
+        c: '#d8cfb6',
+        w: 3.7,
+        bg: '#1d1a16',
+        neon: 0
+      });
+    }
+    /* brama pod jasnym łukiem, tabliczka z numerem */
+    {
+      const D = Bk.door,
+        p = [D.wx, D.wz],
+        K = pl(p, w),
+        J = col('#c2baa6');
+      for (const x of [-1.02, 1.02]) {
+        const q = K(x, 0, 0.04);
+        g.box(q[0], q[2], 0.32, 0.24, 0, 2.45, an, J, 7);
+      }
+      const a = luk(1.72, 2.45, 0.86, 14),
+        b = luk(2.36, 2.45, 1.18, 14);
+      for (let i = 0; i < 14; i++)
+        g.poly(
+          [K(a[i][0], a[i][1], 0.16), K(a[i + 1][0], a[i + 1][1], 0.16), K(b[i + 1][0], b[i + 1][1], 0.16), K(b[i][0], b[i][1], 0.16)],
+          [w[0], 0, w[1]],
+          J,
+          Z0,
+          7
+        );
+      okno(g, p, w, 0.12, 1.72, 2.33, 0.86, { bh: 1, dr: 1 });
+      const q = K(0, 0, 0.35);
+      g.box(q[0], q[2], 2.5, 0.7, 0, 0.12, an, COK2, 7);
+      const m = K(1.68, 0, 0.02);
+      signs.push({
+        t: 'PL. SOBIESKIEGO 6',
+        d: { wx: m[0], wz: m[2], nx: w[0], nz: w[1], x: m[0], z: m[2] },
+        y: 2.62,
+        c: '#e6e0cf',
+        w: 0.86,
+        bg: '#22355a',
+        neon: 0
+      });
+      lampa(g, [K(1.75, 0, 0)[0], K(1.75, 0, 0)[2]], w, 3.6);
+    }
+    for (const [u, v, f] of [
+      [354, 157.2, w],
+      [354, 177.9, w],
+      [354, 165.1, w],
+      [354, 170.9, w],
+      [368.5, 178.2, n]
+    ])
+      rura(g, F(u, v), f, 0.1, H - 0.2);
+    for (const [u, v] of [
+      [360.5, 171.6],
+      [362.6, 161],
+      [358.4, 164]
+    ])
+      komin(g, F(u, v), H + 1.8, 2.6, an, 0.9);
+  }
+
+  /* ---------- komenda: dawny gmach z barokowymi szczytami ---------- */
+  const Ko = places.komenda;
+  if (Ko?.door) {
+    const g = chunk(Ko.cx, Ko.cz),
+      F = KM.F,
+      e = KM.e,
+      n = KM.n,
+      w = [-e[0], -e[1]],
+      s = [-n[0], -n[1]],
+      an = kat(n),
+      H = 8.3,
+      FF = [s, e, n, w];
+    const TYNK = col('#9c8a68'),
+      ROZ = col('#7d5140'),
+      KAP = col('#4c423b'),
+      DA = col('#4f2a22'),
+      BL = col('#25282b'),
+      COK2 = col('#5c4038'),
+      RAMA = col('#2b2018');
+    const PR = ([a, b, c, d]) => [F(a, c), F(b, c), F(b, d), F(a, d)],
+      KO = [111.25, 138.6, -20.9, -11],
+      SK = [138.4, 147, -22.9, -8.9];
+    for (const R of [KO, SK]) {
+      const L = PR(R);
+      mury(g, L, 0, H, TYNK, 12, 0.45);
+      listwa(g, L, 0, 0.7, 0.14, COK2, 12);
+      listwa(g, L, 4.05, 4.5, 0.1, ROZ, 12);
+      listwa(g, L, 4.5, 4.58, 0.2, ROZ);
+      listwa(g, L, H - 0.62, H - 0.34, 0.16, ROZ);
+      listwa(g, L, H - 0.34, H - 0.12, 0.5, KAP);
+      spod(g, F, R, 0.75, H - 0.11, KAP);
+      listwa(g, L, H - 0.12, H + 0.04, 0.9, BL);
+    }
+    /* oś okienna: opaska z uszami, płycina pod oknem; sl = ślepa blenda */
+    const os = (p, f, y, h, sl) => {
+      const K = pl(p, f),
+        a = kat(f),
+        B = (x, d, sx, sz, y0, y1, c) => {
+          const q = K(x, 0, d);
+          g.box(q[0], q[2], sx, sz, y0, y1, a, c, 7);
+        };
+      B(0, 0.02, 1.62, 0.07, y - 1.02, y + h + 0.24, ROZ);
+      B(0, 0.04, 1.3, 0.09, y - 0.9, y - 0.2, TYNK);
+      B(0, 0.08, 1.8, 0.16, y + h + 0.24, y + h + 0.36, ROZ);
+      B(0, 0.09, 1.5, 0.2, y - 0.14, y - 0.04, KAP);
+      if (sl) B(0, 0.04, 1.22, 0.09, y, y + h, TYNK);
+      else {
+        okp(g, [K(0, 0, 0.06)[0], K(0, 0, 0.06)[2]], f, y, 1.2, h, { c: RAMA });
+      }
+    };
+    const pilaster = (p, f, sz = 0.5) => {
+      const K = pl(p, f),
+        a = kat(f),
+        B = (d, sx, gl, y0, y1, c) => {
+          const q = K(0, 0, d);
+          g.box(q[0], q[2], sx, gl, y0, y1, a, c, 7);
+        };
+      B(0.05, sz, 0.12, 4.58, H - 0.95, ROZ);
+      B(0.075, sz - 0.2, 0.12, 4.8, H - 1.1, TYNK);
+      for (const [i, y] of [
+        [0, 0],
+        [1, 0.16],
+        [2, 0.32]
+      ].entries())
+        B(0.09 + i * 0.03, sz + 0.1 + i * 0.12, 0.2 + i * 0.05, H - 0.95 + y[1], H - 0.95 + y[1] + 0.12, KAP);
+      B(0.09, sz + 0.1, 0.24, 3.8, 4.1, KAP);
+      B(0.07, sz - 0.12, 0.2, 3.55, 3.8, KAP);
+    };
+    const G1 = 1.45,
+      H1 = 2,
+      G2 = 5.45,
+      H2 = 1.95,
+      k = (138.4 - 111.25) / 9,
+      U = Array.from({ length: 9 }, (_, i) => 111.25 + k * (i + 0.5));
+    U.forEach((u, i) => {
+      const p = F(u, -11);
+      if (i !== 4) os(p, n, G1, H1);
+      os(p, n, G2, H2);
+      const q = F(u, -20.9);
+      os(q, s, G1, H1, i === 7);
+      os(q, s, G2, H2);
+      if (i) {
+        pilaster(F(u - k / 2, -11), n);
+        pilaster(F(u - k / 2, -20.9), s);
+      }
+    });
+    for (const v of [-19.2, -15.95, -12.7]) {
+      os(F(111.25, v), w, G1, H1, 1);
+      os(F(111.25, v), w, G2, H2, v === -15.95);
+    }
+    for (const v of [-20.6, -17.6, -14.3, -11.2]) pilaster(F(111.25, v), w);
+    pilaster(F(111.6, -11), n);
+    pilaster(F(111.6, -20.9), s);
+    for (const [v, f] of [
+      [-8.9, n],
+      [-22.9, s]
+    ]) {
+      for (const u of [139.95, 142.7, 145.45]) {
+        os(F(u, v), f, G1, H1);
+        os(F(u, v), f, G2, H2);
+      }
+      for (const u of [138.75, 141.3, 144.1, 146.65]) pilaster(F(u, v), f);
+    }
+    for (const v of [-20.6, -17.4, -14.4, -11.2]) {
+      os(F(147, v), e, G1, H1, v === -14.4);
+      os(F(147, v), e, G2, H2);
+    }
+    for (const v of [-22.5, -19, -15.9, -12.8, -9.3]) pilaster(F(147, v), e);
+    /* esowaty szczyt: linia boku od podstawy do kalenicy, blaszana czapa, ślimaki, dwa okna i oculus */
+    const esy = (p, f, W) => {
+      const K = pl(p, f),
+        h = W / 2,
+        PT = [
+          [h, 0],
+          [h, 0.35]
+        ],
+        S = [f[0], 0, f[1]],
+        T = [-f[0], 0, -f[1]];
+      const luczek = (x0, y0, x1, y1, m) => {
+        for (let i = 1; i <= 7; i++) {
+          const t = i / 7,
+            a = m ? 1 - Math.cos(t * 1.5708) : Math.sin(t * 1.5708);
+          PT.push([x0 + (x1 - x0) * a, y0 + (y1 - y0) * t]);
+        }
+      };
+      luczek(h, 0.35, h * 0.66, 2.5, 0);
+      PT.push([h * 0.6, 2.62], [h * 0.6, 3]);
+      luczek(h * 0.6, 3, h * 0.33, 4.7, 0);
+      PT.push([h * 0.29, 4.8], [h * 0.27, 5.3]);
+      luczek(h * 0.27, 5.3, 0.02, 6.25, 1);
+      const UV = q => [q[0] + 20, 1, 99, 0.4];
+      for (let i = 0; i < PT.length - 1; i++) {
+        const a = PT[i],
+          b = PT[i + 1];
+        if (b[1] - a[1] > 0.001)
+          for (const [d, N] of [
+            [0.05, S],
+            [-0.45, T]
+          ])
+            g.poly(
+              [K(-a[0], H + a[1], d), K(a[0], H + a[1], d), K(b[0], H + b[1], d), K(-b[0], H + b[1], d)],
+              N,
+              TYNK,
+              [UV([-a[0]]), UV(a), UV(b), UV([-b[0]])],
+              12
+            );
+        for (const z of [-1, 1]) {
+          const m = K(z, 0, 0),
+            o = K(0, 0, 0);
+          g.poly(
+            [K(z * a[0], H + a[1], 0.16), K(z * b[0], H + b[1], 0.16), K(z * b[0], H + b[1], -0.55), K(z * a[0], H + a[1], -0.55)],
+            [m[0] - o[0], 0.8, m[2] - o[2]],
+            BL,
+            Z0,
+            7
+          );
+          const L = 0.14;
+          g.poly(
+            [
+              K(z * a[0], H + a[1], 0.16),
+              K(z * b[0], H + b[1], 0.16),
+              K(z * Math.max(0, b[0] - L), H + b[1] - 0.05, 0.16),
+              K(z * Math.max(0, a[0] - L), H + a[1] - 0.05, 0.16)
+            ],
+            S,
+            ROZ,
+            Z0,
+            7
+          );
+        }
+      }
+      for (const z of [-1, 1])
+        for (const [x, y, r] of [
+          [h * 0.86, 0.75, 0.42],
+          [h * 0.52, 2.95, 0.42]
+        ])
+          for (let i = 0; i < 22; i++) {
+            const P = (j, o) => {
+              const a = (j / 22) * 9,
+                R = r * (1 - (j / 22) * 0.8) + o;
+              return K(z * (x + Math.cos(a) * R), H + y + Math.sin(a) * R, 0.09);
+            };
+            g.poly([P(i, -0.05), P(i + 1, -0.05), P(i + 1, 0.05), P(i, 0.05)], S, ROZ, Z0, 7);
+          }
+      for (const x of [-0.95, 0.95]) {
+        const q = K(x, 0, 0.06),
+          a = kat(f);
+        g.box(q[0], q[2], 1.02, 0.1, H + 0.75, H + 2.45, a, ROZ, 7);
+        g.box(q[0], q[2], 1.2, 0.24, H + 0.62, H + 0.75, a, KAP, 7);
+        const r = K(x, 0, 0.1);
+        okp(g, [r[0], r[2]], f, H + 0.85, 0.72, 1.45);
+      }
+      {
+        const q = K(0, 0, 0.08),
+          r = K(0, 0, 0.12);
+        kolo(g, [q[0], q[2]], f, H + 3.75, 0.58, ROZ, 18);
+        kolo(g, [r[0], r[2]], f, H + 3.75, 0.42, SZKLO, 18);
+      }
+      const t = K(0, 0, -0.2);
+      g.cone(t[0], t[2], 0.05, H + 6.2, H + 7.4, 5, BL, 0, 0.02, 7);
+      g.box(t[0], t[2], 0.5, 0.03, H + 6.95, H + 7.02, kat(f), BL, 7);
+    };
+    esy(F(111.3, -15.95), w, 9.9);
+    esy(F(142.7, -8.95), n, 8.6);
+    esy(F(142.7, -22.85), s, 8.6);
+    dach(g, F(111.6, -15.95), F(142.7, -15.95), 9.9, H, 5.5, DA);
+    dach(g, F(142.7, -22.5), F(142.7, -9.3), 8.6, H, 5.4, DA);
+    /* lukarny z łukowym daszkiem */
+    for (const [v, f, z] of [
+      [-11, n, 1],
+      [-20.9, s, -1]
+    ])
+      for (const u of [113.9, 119, 124.1, 129.2, 134.3]) {
+        const p = F(u, v - z * 0.55),
+          K = pl(p, f),
+          a = kat(f),
+          q = K(0, 0, -1.3);
+        g.box(q[0], q[2], 2.1, 2.6, H - 0.1, H + 1.85, a, BL, 7);
+        for (const x of [-0.48, 0.48]) {
+          const r = K(x, 0, 0.02);
+          okp(g, [r[0], r[2]], f, H + 0.45, 0.82, 1.2);
+        }
+        const A = luk(2.5, H + 1.85, 0.42, 6);
+        for (let i = 0; i < 6; i++) {
+          g.poly(
+            [K(A[i][0], A[i][1], 0.25), K(A[i + 1][0], A[i + 1][1], 0.25), K(A[i + 1][0], A[i + 1][1], -3.2), K(A[i][0], A[i][1], -3.2)],
+            [0, 1, 0],
+            BL,
+            Z0,
+            7
+          );
+          g.poly([K(0, H + 1.85, 0.25), K(A[i][0], A[i][1], 0.25), K(A[i + 1][0], A[i + 1][1], 0.25)], [f[0], 0, f[1]], BL, Z0, 7);
+        }
+      }
+    for (const [u, v] of [
+      [116.5, -15.4],
+      [125, -16.6],
+      [133, -15.4],
+      [142.2, -18]
+    ])
+      komin(g, F(u, v), H + 4.4, 2.4, an, 1.1);
+    /* wejście: kamienna opaska, podest, dwie latarnie, tablica pod spodem łuku w gzymsie */
+    {
+      const D = Ko.door,
+        p = [D.wx, D.wz],
+        K = pl(p, n),
+        B = (x, d, sx, sz, y0, y1, c) => {
+          const q = K(x, 0, d);
+          g.box(q[0], q[2], sx, sz, y0, y1, an, c, 7);
+        };
+      B(0, 0.04, 2, 0.12, 0, 3.05, ROZ);
+      B(0, 0.12, 2.3, 0.3, 3.05, 3.2, KAP);
+      okno(g, [K(0, 0, 0.1)[0], K(0, 0, 0.1)[2]], n, 0.2, 1.4, 2.6, 0.05, { bh: 1, dr: 1 });
+      B(0, 0.55, 2.6, 1.1, 0, 0.12, KAP);
+      B(0, 0.4, 2.2, 0.8, 0.12, 0.2, KAP);
+      for (const x of [-3.1, 3.1]) {
+        const q = K(x, 0, 0);
+        lampa(g, [q[0], q[2]], n, 4.9);
+      }
+      kolo(g, [K(0, 0, 0.1)[0], K(0, 0, 0.1)[2]], n, H - 0.1, 0.95, ROZ, 12, -1.5708, 3.1416);
+      kolo(g, [K(0, 0, 0.5)[0], K(0, 0, 0.5)[2]], n, H - 0.1, 0.8, KAP, 12, -1.5708, 3.1416);
+    }
+    for (const [u, v, f] of [
+      [111.25, -11.3, w],
+      [138.1, -11, n],
+      [138.1, -20.9, s],
+      [146.8, -8.9, n],
+      [111.25, -20.6, w]
+    ])
+      rura(g, F(u, v), f, 0.1, H - 0.4);
   }
 }
