@@ -11,11 +11,12 @@ import { setupOkna } from './okna.js';
 import { setupTarg } from './targ.js';
 import { pwa } from './zapis.js';
 import { WERSJA, DATA } from './wersja.js';
+import { kawa } from './kawa.js';
 {
   const w = document.createElement('small');
   w.id = 'wer';
   w.textContent = `wersja ${WERSJA}, ${DATA}`;
-  document.querySelector('#title')?.append(w);
+  document.querySelector('#title')?.append(kawa('naT'), w);
 }
 import { setupZycie } from './zycie.js';
 import { setupKronika } from './kronika.js';

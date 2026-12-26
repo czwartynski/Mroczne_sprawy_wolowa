@@ -1,4 +1,5 @@
 // Życie miasta: rozmowy, sklepy, frakcje, rada, sędzia, praca, zdjęcia, ekwipunek.
+import { kawa, oAutorze } from './kawa.js';
 import { WERSJA, DATA } from './wersja.js';
 import { rysujZapis } from './zapis.js';
 import * as W from './world.js';
@@ -1461,7 +1462,7 @@ function lure() {
 
 /* ---------- menu ---------- */
 export function openMenu(tab = 0) {
-  const T = ['Umiejętności', 'Ekipa', 'Frakcje i rada', 'Sterowanie', 'Ustawienia', 'Notes', 'Kronika', 'Zapis'],
+  const T = ['Umiejętności', 'Ekipa', 'Frakcje i rada', 'Sterowanie', 'Ustawienia', 'Notes', 'Kronika', 'Zapis', 'O autorze'],
     o = modal(
       `<button class="x">Wróć do gry</button><h2>Sekrety Wołowa</h2><div class="tabs"></div><div class="v"></div><p class="wer">wersja ${WERSJA}, ${DATA}</p>`
     ),
@@ -1511,6 +1512,7 @@ export function openMenu(tab = 0) {
         RAD.map(r => `<p style="margin:4px 0"><b>${r.n}</b>: ${x.council[r.id] === 1 ? 'głosuje z tobą' : x.council[r.id] ? 'spalony' : r.d}</p>`).join('') +
         `<h3>Sąsiedzi</h3>${G.sasOpis?.() || ''}<p>Co mówi o tobie miasto: <b>${G.portret?.() || ''}</b></p>`;
     if (i === 7) return rysujZapis(v);
+    if (i === 8) return oAutorze(v);
     if (i === 6) return G.kronika?.(v);
     if (i === 5) {
       v.innerHTML = '';
@@ -1567,6 +1569,7 @@ export function openMenu(tab = 0) {
           o.close();
           G.job.fail('Porzucone');
         });
+      v.append(kawa('wU'));
     }
   };
   T.forEach((t, i) => {

@@ -1,4 +1,5 @@
 // Żywsze miasto: poziom trudności, samouczek, gazeta następnego dnia, pory roku ze śniegiem i śladami, radio w aucie.
+import { kawa } from './kawa.js';
 import * as THREE from 'three';
 import * as W from './world.js';
 import * as C from './core.js';
@@ -305,6 +306,12 @@ function czytaj() {
     k.append(a);
   });
   o.s.querySelector('.s').textContent = `Pogoda: ${n.p} Ogłoszenia: ${n.o.join(' ')}`;
+  /* co drugi numer ma ogłoszenie z odnośnikiem */
+  if (n.dz % 2 === 0) {
+    const a = kawa('wG');
+    a.querySelector('span').textContent = 'Autor tej gry przyjmie kawę. Dużą. Zbożowej nie zwraca, ale wzdycha. Oferty: buycoffee.to';
+    o.s.querySelector('.gaz').append(a);
+  }
 }
 export async function kupGazete() {
   const n = numer();
@@ -437,6 +444,12 @@ const SPIK = [
     'Kącik porad. Kawę zbożową można parzyć dwa razy. Prawdziwej i tak nie ma.',
     'Konkurs! Kto pierwszy zadzwoni, ten ma telefon. Gratulujemy.'
   ],
+  /* żart o autorze gry: najwyżej raz na dziesięć minut */
+  KAWA = [
+    'Redakcja ustaliła, kto to wszystko wymyślił. Należy mu się wielka kawa. Prawdziwej w sklepach nie ma, więc należy mu się tym bardziej.',
+    'List od słuchacza: „Autorowi tej gry postawiłbym kawę”. Popieramy. Dyrektor też poprosił, ale jemu odmówiono.',
+    'Autor tej gry nie śpi od tygodnia. Lekarz zaleca kawę, dużą. My tylko powtarzamy, co jest na recepcie.'
+  ],
   MIL = [
     'Wszystkie wozy: szukamy człowieka w kapeluszu. Powtarzam, w kapeluszu. Tak, wiem, że wszyscy.',
     'Centrala do trzynastki: skończyliście ten obiad? To jedźcie na drugi.',
@@ -448,6 +461,8 @@ const POSC = ['Centrala do wszystkich: ucieka! Kierunek: przed nami!', 'Uwaga, p
     'Z ostatniej chwili: samochód uderzył w kamienicę. Administracja prosi, by nie robić tego przed remontem.',
     'Zima zaskoczyła drogowców. Drogowcy twierdzą, że to oni ją zaskoczyli.'
   ];
+let kawT = 90,
+  kawI = 0;
 const stacja = n => {
   stc = n;
   Snd.A.st = G.p.car ? n : 1;
@@ -486,7 +501,10 @@ function radio(dt) {
     t = G.stars ? pickR(POSC) : MIL[rI++ % MIL.length];
   } else {
     const L = gz().L;
-    t = L.kraksa && Math.random() < 0.5 ? EXT[0] : zima() && Math.random() < 0.3 ? EXT[1] : SPIK[rI++ % SPIK.length];
+    if (G.time > kawT && Math.random() < 0.2) {
+      kawT = G.time + 600;
+      t = KAWA[kawI++ % KAWA.length];
+    } else t = L.kraksa && Math.random() < 0.5 ? EXT[0] : zima() && Math.random() < 0.3 ? EXT[1] : SPIK[rI++ % SPIK.length];
   }
   toast(`♪ ${stc === 4 ? 'Centrala MO' : 'Spiker'}: „${t}”`, 7500);
   mow(stc === 4 ? 'Radio milicyjne' : 'Spiker radiowy', t, { radio: 1 }).catch(() => {});
