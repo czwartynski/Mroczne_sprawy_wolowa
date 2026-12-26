@@ -38,7 +38,7 @@ def render(E,out,only=None):
     dl={k:len(np.load(f'vo/{k}.npy'))/48000 for k,_,_ in E['V']}
     p=None
     if only is None:
-        p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',E['name']+'.wav','-c:v','libx264','-preset','fast','-crf','20','-maxrate','7500k','-bufsize','12M','-pix_fmt','yuv420p','-profile:v','high','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-vf','scale=out_color_matrix=bt709','-c:a','aac','-b:a','256k','-af','volume=-2.1dB,alimiter=limit=0.75:level=false','-ar','48000','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
+        p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',E['name']+'.wav','-c:v','libx264','-preset','fast','-crf','20','-maxrate','7500k','-bufsize','12M','-pix_fmt','yuv420p','-profile:v','high','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-vf','scale=out_color_matrix=bt709','-c:a','aac','-b:a','256k','-af','volume=-1.6dB,alimiter=limit=0.75:level=false','-ar','48000','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
     sw=start(E,'swit');cache={}
     for f in (range(F) if only is None else [round(q*FPS) for q in only]):
         T=f/FPS;c=next(q for q in reversed(cl) if q[0]<=T+1e-6 and q[4]>0);t0,nm,s,v,d,fx=c;u=T-t0
@@ -82,7 +82,7 @@ def render(E,out,only=None):
             if nm=='sejf' and t0<10:
                 q=min(1,max(0,(u-.15)/2.3));q=1-(1-q)**3;kw=int(12531000*q) if q<1 else 12531000;L.append(warstwa([(f'{kw:,}'.replace(',',' ')+' ZŁ',AN(150),ZL,6),('zniknęło jednej nocy',CP(54),KR,0)],1270))
             if nm=='miasto':L.append(warstwa([('19 sierpnia 1962',CP(62),KR,0),('WOŁÓW',AN(210),KR,0)],560,al=min(1,u/.35)))
-            if nm in KARTY and 16<t0<19:L.append(warstwa([(KARTY[nm][0],AN(230),KR,0),(KARTY[nm][1],CP(62),ZL,0)],1400,sc=round(1+.2*np.exp(-u*22),2)))
+            if nm in KARTY and 15<t0<18.6:L.append(warstwa([(KARTY[nm][0],AN(230),KR,0),(KARTY[nm][1],CP(62),ZL,0)],1400,sc=round(1+.2*np.exp(-u*22),2)))
             w=start(E,'warsztat')
             if w<=T<start(E,'klub'):L.append(warstwa([('JEDNO MIASTO',AN(150),KR,0)],1270))
             if nm=='klub' and t0<30 and u>.1:L.append(warstwa([('SIEDEM SPOSOBÓW',AN(136),KR,0),('NA BANK',AN(136),ZL,0)],1290))

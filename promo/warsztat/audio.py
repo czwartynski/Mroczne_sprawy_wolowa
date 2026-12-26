@@ -154,7 +154,7 @@ def make(E):
         x=np.load(f'vo/{k}.npy').astype(float);ak=x[abs(x)>.02];x=np.tanh(x*(.19/np.sqrt((ak**2).mean())));add('vo',t,x,1.12 if st in'BE' else 1)
     wet=np.stack([fftconvolve(bus['mus'][:,c]*.35+bus['sfx'][:,c]*.18+bus['vo'][:,c]*.10,ir[:,c])[:N] for c in(0,1)],1)
     # przyciszanie tła pod głosem; pełna cisza w czerni
-    e=np.convolve(np.abs(bus['vo'][:,0]),np.ones(7200)/7200,'same');du=1/(1+5.5*e)
+    e=np.convolve(np.abs(bus['vo'][:,0]),np.ones(7200)/7200,'same');du=1/(1+13*e)
     mix=(bus['mus']*.9+bus['sfx']*.85+wet*.8)*du[:,None]+bus['vo']*.95
     tlo=bus['mus']*.9*du[:,None]+bus['sfx']*.85*du[:,None]+wet*.8*du[:,None]
     for (k,t,st) in E['V']:

@@ -4,7 +4,7 @@ Pionowe 1080×1920, 30 kl./s, do Reels, TikToka i Facebooka. Wszystkie ujęcia p
 
 | Plik | Długość | Otwarcie |
 |---|---|---|
-| `sekrety-wolowa-trailer-51s.mp4` | 51 s | „Ten bank okradziono podnośnikiem samochodowym” |
+| `sekrety-wolowa-trailer-50s.mp4` | 50 s | „Ten bank okradziono podnośnikiem” |
 | `sekrety-wolowa-rolka-19s.mp4` | 19 s | „Największy skok na bank w historii Polski? Nie Warszawa. Nie Kraków. Wołów.” |
 | `sekrety-wolowa-rolka-16s.mp4` | 16 s | „Ten napad wydarzył się naprawdę...” |
 
@@ -13,8 +13,8 @@ Fakty (data, kwota, podnośnik, los sprawców): [Wikipedia, Napad na bank w Woł
 ## Zmiana rolki (z folderu `promo/warsztat`)
 
 1. `node run.js 1080 1920 30 full bank2 sejf` nagrywa kadry z `shots.js` do `klatki/`.
-2. `python3 vo.py` nagrywa lektora (`pip install piper-tts scipy numpy pillow`, modele Piper w `tts/`).
+2. `python3 vo.py` nagrywa lektora (`pip install sherpa-onnx soundfile piper-tts scipy numpy pillow`; w `tts/` modele Supertonic 3 i Piper mc_speech z wydań k2-fsa/sherpa-onnx). Głos zmienia `GL` w `vo.py`.
 3. `python3 audio.py` składa muzykę i efekty, wszystkie syntezowane w kodzie.
 4. `python3 film.py dluga` (albo `krotka`, `pietnastka`) montuje film. Cięcia i teksty są w `edl.py`.
 
-Głosy mają to samo zastrzeżenie licencyjne co głosy w grze: patrz „Źródła i licencje” w głównym README. Czcionki: Anton i Courier Prime (SIL OFL 1.1).
+Lektor i Wrona: Supertonic 3 (licencja modelu OpenRAIL-M). Kapitan Zaręba: Piper mc_speech, z tym samym zastrzeżeniem co głosy w grze (główny README). Czcionki: Anton i Courier Prime (SIL OFL 1.1).

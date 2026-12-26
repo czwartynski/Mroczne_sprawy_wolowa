@@ -1,10 +1,10 @@
 # C: (kadr, start w źródle [s], tempo, długość [s], efekt)  | None = czerń
 # efekty: b=uderzenie (wstrząs+zoom) f=błysk biały r=błysk czerwony s=powolny najazd
 LONG=dict(name='dluga',
-C=[('bank2',0.15,1,1.45,'b'),('dziura',.2,1.2,.2,'f'),('bank2',1.75,.75,1.8,''),
+C=[('bank2',0.15,1,1.45,'b'),('dziura',.2,1.2,.2,'f'),('bank2',1.75,.9,1.1,''),
 ('sejf',0,.97,3.05,'b'),(None,0,1,.4,''),
 ('miasto',0,1,3.2,'s'),
-('pociag',1.2,1,2.6,''),('peron',.6,1,2.6,''),
+('pociag',1.2,1,2.6,''),('peron',.1,.95,2.6,''),
 ('p_zenek',.2,1,1.0,'b'),('p_lampa',.1,1,.42,'b'),('p_benek',.1,1,.42,'b'),('p_lewar',.1,1,.66,'b'),('p_stach',.2,1,.3,'b'),('p_halina',.0,.9,.85,'b'),
 ('warsztat',.2,1.4,.5,'b'),('kanal',.2,2,.2,''),('kosciol',.2,2,.2,''),('klub',.2,.9,1.35,'f'),('walka',0,1,1.25,'b'),('bar',.3,2,.17,''),('zima',.3,2,.2,''),('dzien',.3,2,.13,''),('bank',.9,2,.3,'r'),
 (None,0,1,.25,''),
@@ -16,7 +16,7 @@ C=[('bank2',0.15,1,1.45,'b'),('dziura',.2,1.2,.2,'f'),('bank2',1.75,.75,1.8,''),
 ('klub',1.2,2,.1,'f'),('skarb',1,2,.14,''),('p_halina',.5,1,.24,'r'),('poscig2',1.2,1,.09,''),('p_zareba0',0,1,.0,''),('peron',2,1,.12,''),('zima',.5,1,.2,'f'),('bank',.4,1,.09,''),('p_zenek',.6,1,.3,'r'),
 ('swit',0,.45,4.2,'E')],
 # (id głosu, czas, styl)  N=narrator duże, W=cytat
-V=[('podnosnik',.12,'N'),('zniknelo',3.55,'N'),('naprawde',7.7,'N'),('pociag',10.75,'W'),('ludzi',15.3,'W'),('nikt',23.05,'W')],
+V=[('podnosnik',.12,'N'),('zniknelo',2.85,'N'),('naprawde',7.0,'N'),('pociag',10.05,'W'),('ludzi',14.6,'W'),('nikt',22.35,'W')],
 T=[])
 SHORT=dict(name='krotka',
 C=[('sejf',0,1.1,1.65,'b'),('skarb',0,1,1.6,''),
@@ -46,7 +46,7 @@ e=start(LONG,'swit');LONG['V']+=[('historia',e+.25,'E')]
 o=start(SHORT,'poscig2');SHORT['V']+=[('tamci',o+.15,'N'),('aty',o+2.45,'B')]
 e=start(SHORT,'swit');SHORT['V']+=[('historia',e+.2,'E')]
 e=start(TRZY,'swit');TRZY['V']+=[('dolacz',e+.08,'E')]
-TXT={'napad':'Ten napad|wydarzył się|naprawdę...','jeden':'Jeden bank|jeden podnośnik|12,5 miliona','dolacz':'','podnosnik':'Ten bank|okradziono|podnośnikiem|samochodowym','zniknelo':'','naprawde':'To|wydarzyło się|naprawdę','pociag':'Ostatni pociąg|wyrzucił mnie na peron|jak niedopałek.','ludzi':'Do takiej roboty|potrzeba ludzi.','nikt':'Nikt nic nie mówił.|Lewar brzęknął raz|i wszyscy przestaliśmy|oddychać.','numery':'Numery banknotów|ma każda sklepowa.|Od Szczecina|po Przemyśl.','czas':'A ja mam czas.','tamci':'Prawdziwi|sprawcy|wpadli','aty':'A ty?','historia':'','najwiekszy':'Największy skok|na bank|w historii|Polski?','warszawa':'Nie Warszawa','krakow':'Nie Kraków','wolow':'Wołów','polmiliona':'Dwanaście i pół|miliona|jedna noc'}
+TXT={'napad':'Ten napad|wydarzył się|naprawdę...','jeden':'Jeden bank|jeden podnośnik|12,5 miliona','dolacz':'','podnosnik':'Ten bank|okradziono|podnośnikiem','zniknelo':'','naprawde':'To|wydarzyło się|naprawdę','pociag':'Ostatni pociąg|wyrzucił mnie na peron|jak niedopałek.','ludzi':'Do takiej roboty|potrzeba ludzi.','nikt':'Nikt nic nie mówił.|Lewar brzęknął raz|i wszyscy przestaliśmy|oddychać.','numery':'Numery banknotów|ma każda sklepowa.|Od Szczecina|po Przemyśl.','czas':'A ja mam czas.','tamci':'Prawdziwi|sprawcy|wpadli','aty':'A ty?','historia':'','najwiekszy':'Największy skok|na bank|w historii|Polski?','warszawa':'Nie Warszawa','krakow':'Nie Kraków','wolow':'Wołów','polmiliona':'Dwanaście i pół|miliona|jedna noc'}
 KARTY={'p_lampa':('LAMPA','telewizory i plany'),'p_benek':('BENEK','taksówkarz'),'p_lewar':('LEWAR','ślusarz'),'p_stach':('STACH','rymarz'),'p_halina':('HALINA','śpiewa w barze')}
 for E in(LONG,SHORT,TRZY): E['D']=sum(c[3] for c in E['C'])
 if __name__=='__main__':
