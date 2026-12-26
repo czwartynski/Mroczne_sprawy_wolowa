@@ -17,7 +17,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | skok.js | siedem sposobów na bank `SPOS`, `skok(f,P)`, skutki u kapitana `slady` | fabula |
 | zycie.js | głód, sen, zaufanie, rzemieślnicy (`G.fach`), kartki, ksiądz, browar; progi `G.bramka` | miasto-zycie |
 | klub.js | nocny klub „Kaskada” (pokój `klub`): `GOSCIE` (na co miękną, co wiedzą), stan nocy `s.fl.klub`, tajniak, zespół `takt` | misje-poboczne |
-| szyldy.js | wszystkie napisy miasta w jednym atlasie (2 wywołania rysowania), nowe zakłady `NOWE`, witryny, budki i neony CPN | grafika |
+| szyldy.js | wszystkie napisy miasta w jednym atlasie (2 wywołania rysowania), nowe zakłady `NOWE`, witryny, budki i neony CPN | grafik-2d |
 | ekran.js | pełny ekran: przycisk tytułowy, Ustawienia, klawisz U | grafika |
 | pamiec.js | pamięć miasta: `zapamietaj(a, czyn)`, `s.mem`, donos, krycie przed MO, ceny `G.cenaMiasta`, rozpoznanie po ubraniu i fryzurze `szansa` | misje-poboczne |
 | rozmowy.js | typy przechodniów, noc, ufność; `rozmowa(a)` | misje-poboczne |
@@ -57,9 +57,9 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | lokale.js | nocne przeszukiwanie: `LOKALE`, schowki `SCH`, torba, ludzie w środku, stan `s.lok`; pokój `lokal` w pokoje.js | przedmioty |
 | rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
 | dziennik.js, podpowiedzi.js | „Sprawy” (B): `sprawy()`, porzucanie zleceń; `podpowiedz(cel, znacznik)` = [lekka, wprost]. Nowy cel zadania: dopisz wzorzec do `P`, inaczej dostanie ogólną wskazówkę | nawigacja |
-| gmachy.js | dworzec (`DW` = wymiary, układ u,v), peron z wiatą, wieża ciśnień, szpital; `TARCZE` zegary, `LAMPY` łuny; szyby styl 13, klosz 14, podbitka 15 w world.js | dworzec |
-| wersja.js | numer na tytule i w menu; podnosi go sam paczka.sh | wersja |
-| zabytki.js | ratusz i zamek: obrysy, hełmy, szczyty, zegar; elewacje 10–12 w world.js | miasto |
+| gmachy.js | dworzec (`DW` = wymiary, układ u,v), peron z wiatą, wieża ciśnień, szpital; `TARCZE` zegary, `LAMPY` łuny; szyby styl 13, klosz 14, podbitka 15 w world.js | projektant-3d-budynki; test `dworzec` |
+| wersja.js | numer na tytule i w menu; podnosi go sam paczka.sh | test `wersja` |
+| zabytki.js | ratusz i zamek: obrysy, hełmy, szczyty, zegar; elewacje 10–12 w world.js | projektant-3d-budynki |
 | rezerwa.js | lampka rezerwy, stacje `stacja(q, nazwa)`, dystrybutor, najbliższy CPN po drogach | auta |
 | audio.js, glosy.js, glosy/ | muzyka i efekty na żywo; nagrani lektorzy | dzwiek |
 
@@ -73,8 +73,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 - Pora dnia ma działać: sklepy, patrole i zadania zależą od `s.t` (minuty).
 
 ## Oszczędzanie tokenów
-- Agentów (.claude/agents) używaj, gdy praca dotyczy kilku obszarów naraz: jeden agent na obszar, a na koniec `tester`; po zmianie fabuły, zapisu, aresztu lub walki także `przejscie`. Drobną zmianę zrób sam.
-- Obciążenie agentów (`model` i `effort` w nagłówku): lekkie tester, balans, wydajnosc, przedmioty, realia, dzwiek; średnie większość; duże auta, miasto, nawigacja, akcje; największe fabula, postacie, przejscie. Gdy lekki agent utknie, podnieś `effort` o stopień, zamiast ponawiać to samo.
+- Agenci (.claude/agents): główna sesja planuje i odbiera, agent wykonuje. Zanim któregoś uruchomisz, wczytaj skill `nadzor` (komu, jak zlecić, jak odebrać). Drobną zmianę zrób sam.
+- Obciążenie agentów (`model` i `effort` w nagłówku): lekkie zwiad, programista-junior, grafik-3d-kontrola, projektant-3d-obiekty, tester, balans, wydajnosc, przedmioty, realia, dzwiek; średnie większość; duże projektant-3d-budynki, auta, miasto, nawigacja, akcje; największe fabula, postacie, przejscie. Gdy lekki agent utknie, podnieś `effort` o stopień, zamiast ponawiać to samo.
 - Szukaj `grep -n`, czytaj wycinki `sed -n`, linie bywają długie: dodaj `| cut -c1-300`.
 - Nie czytaj map.json, ludzie.bin, glosy/. Zmieniaj tylko swój plik; cudzy zgłoś w raporcie.
 - Raport końcowy: najwyżej 10 zdań: co zrobione, co sprawdzone, co nie działa.

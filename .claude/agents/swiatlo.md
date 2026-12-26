@@ -3,6 +3,7 @@ name: swiatlo
 description: "Światło, klimat noir, bloom, mokry bruk, kadry komiksu. Użyj, gdy obraz jest za ciemny, płaski albo przepalony."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

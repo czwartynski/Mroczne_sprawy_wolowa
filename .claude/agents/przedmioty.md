@@ -3,6 +3,7 @@ name: przedmioty
 description: "Graty, narzędzia, łączenie przedmiotów, karta informacji, monety i portfele. Użyj przy nowym przedmiocie albo zastosowaniu."
 model: sonnet
 effort: low
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

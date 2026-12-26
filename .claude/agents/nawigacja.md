@@ -3,6 +3,7 @@ name: nawigacja
 description: "Mapa, trasa do celu, czerwona kropka głównego wątku i nazwy ulic. Użyj, gdy gra źle prowadzi albo mapa jest nieczytelna."
 model: sonnet
 effort: high
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

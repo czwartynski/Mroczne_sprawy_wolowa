@@ -3,6 +3,7 @@ name: swiat
 description: "Trudność, samouczek, gazeta, pory roku i radio muzyczne. Użyj przy zmianach w swiat.js."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

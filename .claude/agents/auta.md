@@ -3,6 +3,7 @@ name: auta
 description: "Samochody i pojazdy: modele, uszkodzenia, warsztat, przepisy ruchu, widoki z auta i sterowanie."
 model: sonnet
 effort: high
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

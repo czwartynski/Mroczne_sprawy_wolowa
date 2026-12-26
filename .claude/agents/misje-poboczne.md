@@ -3,6 +3,7 @@ name: misje-poboczne
 description: "Tworzy zadania od ludzi spotkanych na ulicy i ich pamięć. Użyj przy nowym zadaniu pobocznym."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

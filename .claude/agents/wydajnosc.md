@@ -3,6 +3,7 @@ name: wydajnosc
 description: "Pilnuje płynności na telefonie: wywołania rysowania, trójkąty, pamięć. Użyj po dużych zmianach grafiki."
 model: haiku
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

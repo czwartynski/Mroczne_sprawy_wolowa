@@ -3,6 +3,7 @@ name: fabula
 description: "Pilnuje fabuły, chronologii, motywów i tonu w story.js. Użyj przy nowym rozdziale, zmianie dialogu lub zakończenia."
 model: opus
 effort: high
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

@@ -3,6 +3,7 @@ name: zagadki
 description: "Projektuje minigry i zagadki w ui.js. Użyj przy nowej minigrze lub zmianie trudności."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

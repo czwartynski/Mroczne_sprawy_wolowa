@@ -3,6 +3,7 @@ name: postacie
 description: "Modele ludzi, ubrania, twarze i animacje. Użyj, gdy postać wygląda sztywno lub potrzebny jest nowy strój."
 model: opus
 effort: high
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

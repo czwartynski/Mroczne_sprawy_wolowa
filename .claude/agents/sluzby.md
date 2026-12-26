@@ -3,6 +3,7 @@ name: sluzby
 description: "Zlecenia pod klawiszem J: karetka, radiowóz, straż, taksówka, dostawy, stroje, radio centrali i kogut. Użyj przy nowym zleceniu albo zgłoszeniu."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

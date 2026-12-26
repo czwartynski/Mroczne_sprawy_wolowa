@@ -3,6 +3,7 @@ name: dzwiek
 description: "Muzyka, efekty i nagrania lektorów. Użyj przy nowych kwestiach, głosach lub dźwiękach."
 model: sonnet
 effort: low
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

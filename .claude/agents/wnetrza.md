@@ -3,6 +3,7 @@ name: wnetrza
 description: "Buduje pomieszczenia jako osobne sceny. Użyj przy nowym wnętrzu lub zmianie istniejącego."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

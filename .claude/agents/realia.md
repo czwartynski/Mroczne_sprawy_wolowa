@@ -3,6 +3,7 @@ name: realia
 description: "Sprawdza mapę Wołowa i realia roku 1962. Użyj przy nowych miejscach, przedmiotach, cenach i faktach."
 model: sonnet
 effort: low
+tools: Read, Edit, Write, Bash, Grep, Glob, WebSearch, WebFetch
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

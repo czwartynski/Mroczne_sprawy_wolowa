@@ -3,6 +3,7 @@ name: miasto
 description: "Wygląd ulic, elewacji, kościołów, nieba i pór dnia oraz wspinaczka po dachach. Użyj przy zmianach w world.js i wspin.js."
 model: sonnet
 effort: high
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

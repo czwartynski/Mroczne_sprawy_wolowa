@@ -2,3 +2,4 @@ wydanie/
 node_modules/
 __pycache__/
 tts/
+narzedzia/zgloszenia*.json*

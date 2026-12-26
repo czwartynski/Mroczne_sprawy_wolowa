@@ -3,6 +3,7 @@ name: miasto-zycie
 description: "Sklepy, prace, klany, radni, potrzeby, sąsiedzi, godzina milicyjna i noclegi. Użyj przy zmianach symulacji życia."
 model: sonnet
 effort: medium
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

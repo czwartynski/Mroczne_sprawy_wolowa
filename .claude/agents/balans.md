@@ -3,6 +3,7 @@ name: balans
 description: "Stroi ceny, nagrody, doświadczenie, trudność strażników i minigier. Użyj, gdy coś jest za łatwe, za drogie lub nudne."
 model: haiku
 effort: low
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 

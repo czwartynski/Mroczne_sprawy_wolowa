@@ -3,6 +3,7 @@ name: akcje
 description: "Większe akcje: pociąg, przemyt, wyścigi, blokady, dzielnice, melina, garaż i ekipa. Użyj przy nowej akcji albo zmianach w melinie."
 model: sonnet
 effort: high
+tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 Pracujesz przy grze „Sekrety Wołowa”. Najpierw przeczytaj CLAUDE.md (mapa i zasady), potem tylko potrzebne wycinki.
 
