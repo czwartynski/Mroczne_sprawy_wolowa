@@ -12,7 +12,8 @@ import { osoba, town, minie, raz } from './zycie.js';
 import { bitwa } from './akcja.js';
 import { scena } from './watki.js';
 import { O as LUD } from './story.js';
-import { zdarz, zlep } from './swiat.js';
+import { zdarz } from './swiat.js';
+import { buduj, WAG, POL, POCZTA } from './pociag.js';
 const { G, pickR, clamp, dist, lvl, xp, cash, has, give, rnd, angd } = C,
   s = () => C.s;
 const los = v => Math.random() < clamp(v, 0.05, 0.95),
@@ -25,8 +26,7 @@ const dolu = () => (PL.melina && s().mel ? { ...PL.melina.door, n: 'meliny' } : 
 /* ================= pociąg ================= */
 let T = null,
   tor = null;
-const ROZKL = [10, 340, 560, 780, 990, 1200],
-  WAG = [0, 11.4, 22.2, 33];
+const ROZKL = [10, 340, 560, 780, 990, 1200];
 export const rozklad = () => ROZKL.map(m => `${String((m / 60) | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
 const naTorze = q => {
   const { P, L } = tor;
@@ -41,105 +41,12 @@ const naTorze = q => {
     z1 = P[i * 2 + 1];
   return { x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k, yaw: Math.atan2(x1 - x0, z1 - z0) };
 };
-function sklad() {
-  const mt = c => new THREE.MeshStandardMaterial({ color: c }),
-    cz_ = mt('#17181a'),
-    cr = mt('#6a1c14'),
-    zi = mt('#2c3f34'),
-    br = mt('#4a3524'),
-    sz = mt('#5c5a55'),
-    G_ = [],
-    B = new THREE.BoxGeometry(1, 1, 1),
-    K = new THREE.CylinderGeometry(1, 1, 1, 18);
-  const b = (g, m, w, h, d, x, y, z) => {
-      const q = new THREE.Mesh(B, m);
-      q.scale.set(w, h, d);
-      q.position.set(x, y, z);
-      q.castShadow = true;
-      g.add(q);
-      return q;
-    },
-    c = (g, m, r, l, x, y, z, rx = 0, rz = 0) => {
-      const q = new THREE.Mesh(K, m);
-      q.scale.set(r, l, r);
-      q.position.set(x, y, z);
-      q.rotation.set(rx, 0, rz);
-      q.castShadow = true;
-      g.add(q);
-      return q;
-    };
-  const kola = (g, L, r) => {
-    for (const z of L) for (const e of [-1, 1]) c(g, cr, r, 0.14, e * 0.75, r + 0.1, z, 0, Math.PI / 2);
-  };
-  const lo = new THREE.Group();
-  b(lo, cz_, 2.4, 0.35, 9.6, 0, 1.15, 0);
-  c(lo, cz_, 0.85, 6, 0, 2.2, 1.4, Math.PI / 2);
-  c(lo, sz, 0.87, 0.12, 0, 2.2, 4.4, Math.PI / 2);
-  c(lo, cz_, 0.26, 1, 0, 3.4, 3.6);
-  c(lo, cz_, 0.34, 0.16, 0, 3.95, 3.6);
-  c(lo, cz_, 0.32, 0.5, 0, 3.2, 1.6);
-  b(lo, zi, 2.6, 2.2, 2.4, 0, 2.4, -2.9);
-  b(lo, cz_, 2.9, 0.14, 2.9, 0, 3.6, -2.9);
-  b(lo, cr, 2.6, 0.5, 0.18, 0, 0.9, 4.9);
-  kola(lo, [-3.4, -1.4, 0.4, 2.2], 0.72);
-  kola(lo, [3.9], 0.42);
-  const la = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 3.2, 2) }));
-  la.position.set(0, 3.05, 4.55);
-  lo.add(la);
-  G_.push(lo);
-  for (const [i, m] of [zi, br, zi].entries()) {
-    const g = new THREE.Group();
-    b(g, cz_, 2.4, 0.25, 9.8, 0, 1, 0);
-    b(g, m, 2.7, 2.3, 9.6, 0, 2.25, 0);
-    const d = c(g, sz, 1.42, 9.8, 0, 3.38, 0, Math.PI / 2);
-    d.scale.set(1.42, 9.8, 0.42);
-    kola(g, [-3.6, -2.2, 2.2, 3.6], 0.42);
-    if (i === 1) {
-      for (const e of [-1, 1]) {
-        b(g, zi, 0.08, 1.9, 1.9, e * 1.38, 2.1, 0);
-        b(g, sz, 0.1, 0.08, 1.7, e * 1.42, 2.1, 0);
-      }
-    } else {
-      const o = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.95, 0.66, 0.32) });
-      for (let k = 0; k < 6; k++)
-        for (const e of [-1, 1]) {
-          const w = b(g, o, 0.05, 0.75, 0.95, e * 1.36, 2.55, -3.9 + k * 1.56);
-          w.castShadow = false;
-        }
-    }
-    G_.push(g);
-  }
-  const VM = W.lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), { key: 'pociag', snow: 1 });
-  G_.forEach(g => {
-    zlep(g, VM);
-    g.visible = false;
-    C.scene.add(g);
-  });
-  return G_;
-}
-const DYMP = [];
-let dymT = null;
-function dym(x, z) {
-  if (DYMP.length > 26) return;
-  if (!dymT) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const q = c.getContext('2d'),
-      g = q.createRadialGradient(32, 32, 2, 32, 32, 31);
-    g.addColorStop(0, 'rgba(255,255,255,.8)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    q.fillStyle = g;
-    q.fillRect(0, 0, 64, 64);
-    dymT = new THREE.CanvasTexture(c);
-  }
-  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: dymT, transparent: true, depthWrite: false, opacity: 0.4, color: '#8a8782' }));
-  m.position.set(x, 4.3, z);
-  C.scene.add(m);
-  DYMP.push({ m, t: 0 });
-}
 /* stan: s = położenie czoła, v, faza jazda|stoi */
 export function ruszPociag(od = tor.st - 330) {
-  if (!T.G) T.G = sklad();
+  if (!T.G) {
+    T.P = buduj(C.scene, G.q);
+    T.G = T.P.G;
+  }
   T.on = 1;
   T.s = od;
   T.v = 15;
@@ -158,22 +65,15 @@ export const odjazd = () => {
   T.s = tor.st;
   T.v = 0.6;
   T.odj = 1;
-  S.whistle();
+  gwizd();
 };
-export const wagon = () => naTorze(T.s - WAG[2]);
+/* konduktor, a zaraz po nim parowóz */
+const gwizd = () => {
+  S.whistle();
+  S.gwizd(Math.max(0, 1 - dist(naTorze(T.s), G.p) / 420) ** 2, 0.9);
+};
+export const wagon = () => naTorze(T.s - WAG[POCZTA]);
 function pociag(dt) {
-  for (let i = DYMP.length; i--;) {
-    const d = DYMP[i];
-    d.t += dt;
-    d.m.position.y += dt * 1.6;
-    d.m.scale.setScalar(1.1 + d.t * 1.7);
-    d.m.material.opacity = 0.42 * (1 - d.t / 2.6);
-    if (d.t > 2.6) {
-      C.scene.remove(d.m);
-      d.m.material.dispose();
-      DYMP.splice(i, 1);
-    }
-  }
   if (!T.on) {
     const m = s().t;
     if (T.m !== undefined && !G.hold)
@@ -182,6 +82,7 @@ function pociag(dt) {
         if (T.m < a && m >= a && m - T.m < 5) ruszPociag();
       }
     T.m = m;
+    T.P?.dym.licz(dt);
     return;
   }
   const st = tor.st,
@@ -195,14 +96,17 @@ function pociag(dt) {
       T.stal += dt;
       if (T.stal > 32 && !T.trz) {
         T.odj = 1;
-        S.whistle();
+        gwizd();
       }
     }
   }
   T.v += clamp(cel - T.v, -4 * dt, 1.5 * dt);
   T.s += T.v * dt;
   T.G.forEach((g, i) => {
-    const q = naTorze(T.s - WAG[i]);
+    /* człon leży na torze dwoma końcami, więc na łuku nie ścina zakrętu */
+    const a = naTorze(T.s - WAG[i] + POL[i] * 0.65),
+      b = naTorze(T.s - WAG[i] - POL[i] * 0.65),
+      q = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, yaw: Math.atan2(a.x - b.x, a.z - b.z) };
     g.position.set(q.x, 0, q.z);
     g.rotation.y = q.yaw;
     const d = dist(q, G.p);
@@ -214,7 +118,7 @@ function pociag(dt) {
         dz = G.p.z - q.z,
         wz = dx * S1 + dz * C1,
         bo = dx * C1 - dz * S1;
-      if (Math.abs(wz) < 5.4 && Math.abs(bo) < 1.75) {
+      if (Math.abs(wz) < POL[i] + 0.4 && Math.abs(bo) < 1.75) {
         const k = (bo < 0 ? -1 : 1) * 2.1,
           o = G.p.car || G.p;
         if (W.free(q.x + S1 * wz + C1 * k, q.z + C1 * wz - S1 * k, 0.3)) {
@@ -234,11 +138,7 @@ function pociag(dt) {
       }
     }
   });
-  if ((T.dy = (T.dy || 0) - dt) < 0 && T.G[0].visible) {
-    T.dy = T.v > 1 ? 0.16 : 0.5;
-    const q = naTorze(T.s + 3.6 - 0.1);
-    dym(q.x, q.z);
-  }
+  T.P.ruch(T.v, dt, dist(T.G[0].position, G.p), Math.min(...T.G.map(g => dist(g.position, G.p))));
   if (T.s >= L - 1) {
     T.on = 0;
     T.odj = 0;
@@ -281,7 +181,7 @@ async function napad(a) {
       T.stal = 99;
       G.p.carry = 0;
     });
-    f.goal('Pociąg wjeżdża. Nie stój na torach', naTorze(tor.st - WAG[2]));
+    f.goal('Pociąg wjeżdża. Nie stój na torach', naTorze(tor.st - WAG[POCZTA]));
     await f.until(() => T.v === 0 && T.s > tor.st - 4);
     S.whistle();
     const w = wagon(),
@@ -326,7 +226,7 @@ async function napad(a) {
         return dist(G.p, dr) < 1.9 && !G.p.car && (wykr || dist(k, dr) > 4 || !G.p.vis);
       });
     f.mk = [dr];
-    await lim('Podkradnij się do środkowego wagonu, gdy konwojent odejdzie');
+    await lim('Podkradnij się do wagonu pocztowego, gdy konwojent odejdzie');
     if (!ok_(await picklock(lvl('wlam'), 3))) {
       C.setStars(2);
       fail(f, 'Zamek zgrzytnął na cały peron');
@@ -357,7 +257,7 @@ async function napad(a) {
     serce(18);
     if (f.wyj === 1) {
       G.p.carry = 1;
-      const c = naTorze(tor.st + 210),
+      const c = naTorze(tor.st + 188),
         z = at(c, 1, 1);
       f.clean.push(() => {});
       f.goal(`Uciekaj torami do drezyny. Worki: ${wor}`, z);
@@ -366,7 +266,7 @@ async function napad(a) {
       await f.until(() => dist(G.p, z) < 4);
       G.p.carry = 0;
       await C.fade(() => {
-        const q = naTorze(tor.st + 760);
+        const q = naTorze(tor.st + 738);
         C.tele(q.x + 5, q.z);
         C.setStars(Math.max(0, G.stars - 2));
         s().t += 8;
@@ -1208,7 +1108,7 @@ export function setupAkcje(M) {
       const d = Math.hypot(P[i] - D.x, P[i + 1] - D.z);
       if (d < m[0]) m = [d, L.at(-1)];
     }
-    if (L.at(-1) > 1200 && (!b || m[0] < b.d)) b = { P, L, d: m[0], st: m[1] + 22 };
+    if (L.at(-1) > 1200 && (!b || m[0] < b.d)) b = { P, L, d: m[0], st: m[1] + 44 };
   }
   tor = b;
   T = { on: 0 };

@@ -58,6 +58,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | rowery.js | rowerzyści, rowery przy murach, właściciel w pościgu | auta |
 | dziennik.js, podpowiedzi.js | „Sprawy” (B): `sprawy()`, porzucanie zleceń; `podpowiedz(cel, znacznik)` = [lekka, wprost]. Nowy cel zadania: dopisz wzorzec do `P`, inaczej dostanie ogólną wskazówkę | nawigacja |
 | gmachy.js | dworzec (`DW` = wymiary, układ u,v), peron z wiatą, wieża ciśnień, szpital, bank i komenda (`uklady[k].F(u,v)` = punkt w układzie budynku, `drzwiBanku`, `drzwiKomendy`); `TARCZE` zegary, `LAMPY` łuny; szyby styl 13, klosz 14, podbitka 15 w world.js | projektant-3d-budynki; testy `dworzec`, `gmach2` |
+| pociag.js | wygląd i ruch składu: `buduj()` (parowóz typu Ol49, tender, 2 wagony, ambulans), `WAG`/`POL` = środki i pół długości członów, `POCZTA` = numer ambulansu, koła, wiązary, dym, sapanie; rozkład i napad są w akcje.js | akcje |
 | sceny.js | wstawki 3D z aktorami (przyjazd na peron, bank, podejście, komenda); silnik `scena()` w watki.js: kadr = `{od, do, na, t, f, cap, start, ukryj}`; każda raz na grę (`fl.sc_*`), boty pomijają | test `sceny` |
 | poczatek.js | nowa gra (`fl.nowy`) odsłania znaczniki rozdziałami: `G.etapGry()` 0,1,2,9 i `G.widac(spot)` | test `poczatek` |
 | wersja.js | numer na tytule i w menu; podnosi go sam paczka.sh | test `wersja` |

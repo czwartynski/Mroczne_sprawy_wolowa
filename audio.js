@@ -340,6 +340,44 @@ export const S = {
   whistle() {
     if (C) for (let i = 0; i < 3; i++) no(2300, C.currentTime + i * 0.18, 'square', 0.15, 0.05, 6000);
   },
+  /* parowóz: sapnięcie, syk pary, stuk na złączu szyn, gwizd na trzy tony */
+  sapniecie(k = 1, v = 5) {
+    if (!C || k < 0.01) return;
+    const t = C.currentTime,
+      d = Math.min(0.34, 0.16 + 0.5 / (1 + v));
+    ns(t, d, 0.5 * k, 420, 0.7, out, 'lowpass');
+    ns(t, d * 0.8, 0.16 * k, 1300, 0.8);
+  },
+  syk(k = 1) {
+    if (C && k > 0.01) ns(C.currentTime, 0.5, 0.07 * k, 5200, 0.6, out, 'highpass');
+  },
+  zlacze(k = 1, v = 5) {
+    if (!C || k < 0.01) return;
+    const t = C.currentTime,
+      d = Math.min(0.5, 2.2 / v);
+    for (const q of [0, d]) {
+      ns(t + q, 0.07, 0.4 * k, 210, 1.4);
+      ns(t + q, 0.03, 0.12 * k, 1700, 3);
+    }
+  },
+  gwizd(k = 1, za = 0) {
+    if (!C || k < 0.01) return;
+    for (const [o, l] of [
+      [0, 0.35],
+      [0.5, 1.5]
+    ]) {
+      const t = C.currentTime + za + o;
+      for (const [f, a] of [
+        [523, 1],
+        [659, 0.8],
+        [784, 0.7]
+      ]) {
+        no(f, t, 'triangle', l + 0.25, 0.09 * a * k, 3000, out, 0.07);
+        no(f * 2.01, t, 'sine', l + 0.2, 0.025 * a * k, 5000, out, 0.09);
+      }
+      ns(t, l + 0.2, 0.05 * k, 2600, 0.7);
+    }
+  },
   thud() {
     if (C) {
       no(55, C.currentTime, 'sine', 0.35, 0.8);

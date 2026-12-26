@@ -33,44 +33,44 @@ export async function przyjazd() {
       p.path = [];
       C.tele(q[0], q[2], y);
     };
-  staw(88, -656.4, 0);
+  staw(80.6, -656.5, 0);
   p.m.visible = false;
   staje(30);
   await scena([
     {
-      od: D(56, -657.4, 1.5),
-      do: D(60, -657.8, 1.7),
-      na: D(90, -654.6, 2),
+      od: D(44, -657.2, 1.35),
+      do: D(46.5, -657.7, 1.7),
+      na: D(78, -654.4, 2),
       t: 7.5,
       f: 38,
       ukryj: 1,
       cap: 'Wołów, sierpień 1962. Ostatni pociąg wyrzucił mnie na peron jak niedopałek.'
     },
     {
-      od: D(79.2, -657.6, 1.62),
-      do: D(78.6, -658.2, 1.6),
+      od: D(71.6, -657.7, 1.62),
+      do: D(71, -658.2, 1.6),
       na: () => [p.x, 1.5, p.z],
       t: 5.5,
       f: 36,
       start: () => {
-        staw(88, -656.4, 0);
-        const q = D(82.4, -658.3, 0);
+        staw(80.6, -656.5, 0);
+        const q = D(74.9, -658.2, 0);
         p.path = [[q[0], q[2]]];
       },
       cap: 'Pięć lat za cudze winy. Kieszenie puste, w płucach deszcz.'
     },
     {
-      od: D(86.5, -661.6, 1.7),
-      do: D(88.5, -661.2, 2.1),
+      od: D(80, -661.6, 1.7),
+      do: D(82, -661.2, 2.1),
       na: () => {
-        const q = D(78, -655.4, 1.5);
+        const q = D(70, -655.4, 1.5);
         return [(p.x + q[0]) / 2, 1.5, (p.z + q[2]) / 2];
       },
       t: 7,
       f: 46,
       start: () => {
         odjazd();
-        p.yaw = Math.atan2(...(([x, , z]) => [x - p.x, z - p.z])(D(80, -650, 0)));
+        p.yaw = Math.atan2(...(([x, , z]) => [x - p.x, z - p.z])(D(72, -650, 0)));
       }
     },
     {
