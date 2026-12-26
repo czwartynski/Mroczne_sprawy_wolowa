@@ -1,4 +1,5 @@
 // Życie miasta: rozmowy, sklepy, frakcje, rada, sędzia, praca, zdjęcia, ekwipunek.
+import { WERSJA, DATA } from './wersja.js';
 import { rysujZapis } from './zapis.js';
 import * as W from './world.js';
 import * as C from './core.js';
@@ -167,7 +168,7 @@ function lure() { const k = has('grzechotka') ? 'grzechotka' : has('butelka') ? 
 
 /* ---------- menu ---------- */
 export function openMenu(tab = 0) {
-  const T = ['Umiejętności', 'Ekipa', 'Frakcje i rada', 'Sterowanie', 'Ustawienia', 'Notes', 'Kronika', 'Zapis'], o = modal(`<button class="x">Wróć do gry</button><h2>Sekrety Wołowa</h2><div class="tabs"></div><div class="v"></div>`), v = o.s.querySelector('.v'), bar = (n, q, d) => `<p style="margin:8px 0"><b>${n}</b> ${d}<span style="display:block;height:10px;background:#0002"><span style="display:block;height:10px;width:${q}%;background:#c8281e"></span></span></p>`;
+  const T = ['Umiejętności', 'Ekipa', 'Frakcje i rada', 'Sterowanie', 'Ustawienia', 'Notes', 'Kronika', 'Zapis'], o = modal(`<button class="x">Wróć do gry</button><h2>Sekrety Wołowa</h2><div class="tabs"></div><div class="v"></div><p class="wer">wersja ${WERSJA}, ${DATA}</p>`), v = o.s.querySelector('.v'), bar = (n, q, d) => `<p style="margin:8px 0"><b>${n}</b> ${d}<span style="display:block;height:10px;background:#0002"><span style="display:block;height:10px;width:${q}%;background:#c8281e"></span></span></p>`;
   const show = i => { o.s.querySelectorAll('.tabs button').forEach((b, j) => b.classList.toggle('on', i === j)); const x = s();
     if (i === 0) { const E = { skr: 'cichsze kroki, trudniej cię dostrzec', wlam: 'szersze pola w zamkach i więcej czasu przy sejfie', jazda: 'mocniejszy silnik, lepsze stawki', walka: 'mocniejszy cios, skuteczniejsze straszenie', gadka: 'lepszy blef, tańsze kłopoty z MO', foto: 'zdjęcia z większej odległości' }; v.innerHTML = Object.keys(C.SK).map(k => bar(C.SK[k], lvl(k) * 20, `poziom ${lvl(k)} z 5: ${E[k]}`)).join('') + `<p>Sympatia miasta: ${x.town}. Wycinki: ${x.clips.length} z ${CLIPS.length}. Zlecenia: ${x.stats.jobs}.</p>`; }
     if (i === 1) { v.innerHTML = Object.keys(x.crew).length ? '' : '<p>Jeszcze nikogo nie masz.</p>'; const tr = wie('ekipa') ? 70 : 120; for (const k in x.crew) { v.insertAdjacentHTML('beforeend', bar(C.CREW[k], C.clv(k) * 20, `poziom ${C.clv(k)} z 5`)); const b = document.createElement('button'); b.className = 'op'; b.textContent = `Zapłać za trening (${tr} zł)`; b.disabled = x.money < tr || C.clv(k) > 4; b.onclick = () => { cash(-tr); x.crew[k] += 60; show(1); }; v.append(b); } }

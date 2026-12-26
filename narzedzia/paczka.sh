@@ -1,6 +1,17 @@
 #!/bin/sh
 # Składa wydanie/ (gotowy folder do wgrania na serwer): same pliki gry, sw.js z listą i wersją liczoną z zawartości.
-cd "$(dirname "$0")/.." && W=wydanie && rm -rf $W && mkdir $W && cp -r *.js *.css *.html *.json *.bin *.webmanifest ikona-*.png lib glosy $W/
+cd "$(dirname "$0")/.." && python3 - <<'P'
+# numer wersji: rośnie o jeden, gdy zmieniło się cokolwiek poza nim samym
+import glob,hashlib,re,datetime
+h=hashlib.sha1()
+for f in sorted(sum((glob.glob(p,recursive=True) for p in ('*.js','*.css','*.html','*.json','*.bin','lib/**/*.js','glosy/*.js')),[])):
+    if f not in ('wersja.js','sw.js'): h.update(f.encode()+open(f,'rb').read())
+t=open('wersja.js').read(); k=h.hexdigest()[:10]; a,b=re.search(r"WERSJA = '(\d+)\.(\d+)'",t).groups()
+if "SKROT = '%s'"%k not in t:
+    b=int(b)+1; t=re.sub(r"WERSJA = '[^']*', DATA = '[^']*', SKROT = '[^']*'","WERSJA = '%s.%d', DATA = '%s', SKROT = '%s'"%(a,b,datetime.date.today().strftime('%d.%m.%Y'),k),t); open('wersja.js','w').write(t)
+print('wersja gry %s.%s'%(a,b))
+P
+W=wydanie && rm -rf $W && mkdir $W && cp -r *.js *.css *.html *.json *.bin *.webmanifest ikona-*.png lib glosy $W/
 python3 - <<'P'
 import os,hashlib,json,re
 L=[];h=hashlib.sha1()
