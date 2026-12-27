@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /licznik.php
+
+Sitemap: https://sekrety-wolowa.pl/sitemap.xml

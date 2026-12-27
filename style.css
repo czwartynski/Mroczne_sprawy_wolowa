@@ -106,3 +106,4 @@ body.zgalka{touch-action:none;overscroll-behavior:none}.zgalka.wauto:not(.zped) 
 
 #padk{position:fixed;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;border:3px solid #ece4d2;background:#c8281ecc;box-shadow:0 0 0 2px #0b0b0c;z-index:20;pointer-events:none;display:none}#padk.on{display:block}
 .zpadem button:focus,.zpadem select:focus,.zpadem input:focus,.zpadem a:focus{outline:3px solid var(--red);outline-offset:2px}.zpadem .op:focus{background:var(--red);color:#fff;outline-color:#ece4d2;outline-offset:-3px}
+#title p a{color:inherit;text-underline-offset:3px;display:inline-block;padding:8px 6px;margin:-8px -6px}
