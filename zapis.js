@@ -37,7 +37,7 @@ export function wczytaj(o) {
 }
 function opis(q) {
   const s = q.s;
-  return `rozdział ${Math.min(16, s.m + 1)}, dzień ${s.day}, ${Math.floor(s.money)} zł. Zapisano ${new Date(q.kiedy).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}`;
+  return `${(s.m === 16 && s.fl?.dalej !== 'misje') || s.m > 19 ? 'wolna gra' : 'rozdział ' + (s.m + 1)}, dzień ${s.day}, ${Math.floor(s.money)} zł. Zapisano ${new Date(q.kiedy).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}`;
 }
 export function rysujZapis(v) {
   v.innerHTML =

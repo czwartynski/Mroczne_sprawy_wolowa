@@ -68,7 +68,11 @@ const RES = {
   'Ostatni pociąg': 'Pociąg do Wrocławia odjechał punktualnie. O jednego pasażera ciężej.',
   'Dwa bilety': 'Bank szuka kasjerki. Szuka też mydła.',
   'Dziurawy worek': 'Koperty bez nadawcy znaleziono w dwustu skrzynkach.',
-  'Szara eminencja': 'Rada miejska umorzyła śledztwo jednogłośnie.'
+  'Szara eminencja': 'Rada miejska umorzyła śledztwo jednogłośnie.',
+  'Za rogatką': 'Na szosie znaleziono Warszawę z pełnym bakiem. Kierowca nie zostawił nawet niedopałka.',
+  Protokół: 'Sprawca przyznał się do wszystkiego i nie podał ani jednego nazwiska poza własnym.',
+  'Cztery nazwiska': 'Zatrzymano czterech mężczyzn. Informator prosił o anonimowość. Miasto uszanowało to i przestało mu się kłaniać.',
+  'Worek pod lipą': 'Obława zakończona. Znaleziono dwa rowery, jeden zegarek i nic więcej.'
 };
 export function epilogi() {
   const x = s(),

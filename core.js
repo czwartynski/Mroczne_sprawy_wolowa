@@ -105,6 +105,7 @@ export function xp(k, n) {
 export function cash(n, why) {
   s.money = Math.max(0, s.money + n);
   S.cash();
+  if (n < 0) G.wydatek?.(-n);
   toast(`${n > 0 ? '+' : '−'}${Math.abs(n)} zł${why ? ', ' + why : ''}`);
 }
 export const has = (k, n = 1) => (s.inv[k] || 0) >= n;

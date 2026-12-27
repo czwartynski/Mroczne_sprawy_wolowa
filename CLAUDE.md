@@ -14,6 +14,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | targ.js | targowisko: giełda plotek o ludziach, patrolach i robocie | misje-poboczne |
 | okna.js | „miejski monitoring”: starsi ludzie w oknach, świadkowie, donosy na MO | misje-poboczne |
 | story.js | 16 rozdziałów `MS`, obsada `O`, plan skoku, zakończenia | fabula |
+| epilog.js | po napadzie: gratulacje z wyborem `dalej()` (`s.fl.dalej`), rozdziały 17–20 `EP` „Gorące pieniądze”, podejrzenia `s.fl.pod`, kryjówki `KR` | fabula |
 | skok.js | siedem sposobów na bank `SPOS`, `skok(f,P)`, skutki u kapitana `slady` | fabula |
 | zycie.js | głód, sen, zaufanie, rzemieślnicy (`G.fach`), kartki, ksiądz, browar; progi `G.bramka` | miasto-zycie |
 | klub.js | nocny klub „Kaskada” (pokój `klub`): `GOSCIE` (na co miękną, co wiedzą), stan nocy `s.fl.klub`, tajniak, zespół `takt` | misje-poboczne |

@@ -1,4 +1,4 @@
-// Fabuła: 16 rozdziałów. Każdy to { t: tytuł, run(f) }. Rzucone 'fail' = powtórka rozdziału.
+// Fabuła: 16 rozdziałów i cztery po napadzie (epilog.js). Każdy to { t: tytuł, run(f) }. Rzucone 'fail' = powtórka rozdziału.
 import * as THREE from 'three';
 import * as W from './world.js';
 import * as C from './core.js';
@@ -6,6 +6,7 @@ import { ui, toast, ask, say, modal, picklock, lightsOut, safe, pump, radio, swi
 import { S } from './audio.js';
 import { przyjazd, bank, podejscie, komenda } from './sceny.js';
 import { SPOS, skok, slady } from './skok.js';
+import { EP, dalej } from './epilog.js';
 import { PL, npc, social, judge, photoT, PHN, votes, HALINA, CL, roadNear, rep } from './city.js';
 const { G, Car, guard, lvl, xp, cash, give, has, dist, rnd } = C,
   s = () => C.s;
@@ -1229,7 +1230,8 @@ export const MS = [
         await end('Szara eminencja', 'Śledztwo umorzono. Od tej pory miasto pyta cię o zdanie, zanim zada pytanie.');
       }
     }
-  }
+  },
+  ...EP
 ];
 const clampS = n => Math.max(0, Math.min(4, n));
 const inPoly = p => {
@@ -1437,6 +1439,7 @@ export async function runStory() {
   if (running) return;
   running = 1;
   while (s().m < MS.length) {
+    if (s().m === 16 && s().fl.dalej !== 'misje') await dalej();
     const M = MS[s().m],
       f = new C.Flow('story');
     f.title = `${s().m + 1}. ${M.t}`;

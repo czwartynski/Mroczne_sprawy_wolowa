@@ -11,7 +11,7 @@ warnings.filterwarnings('ignore', category=DeprecationWarning)
 GRA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WYJ = os.path.join(GRA, 'glosy')
 MODELE = os.environ.get('GLOSY_MODELE', 'tts')
-PLIKI = ['story.js', 'pamiec.js', 'klub.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'dyzur.js', 'straz.js', 'bar.js', 'cela.js', 'lokale.js', 'rowery.js', 'centrala.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js', 'sceny.js']
+PLIKI = ['story.js', 'epilog.js', 'pamiec.js', 'klub.js', 'city.js', 'core.js', 'ulica.js', 'targ.js', 'rooms.js', 'okna.js', 'zycie.js', 'watki.js', 'wiezienie.js', 'akcja.js', 'skok.js', 'auta.js', 'kronika.js', 'swiat.js', 'melina.js', 'akcje.js', 'taxi.js', 'drobne.js', 'graty.js', 'rozmowy.js', 'dyzur.js', 'straz.js', 'bar.js', 'cela.js', 'lokale.js', 'rowery.js', 'centrala.js', 'sasiedzi.js', 'godzina.js', 'pokoje.js', 'wesele.js', 'ruch.js', 'koniec.js', 'sceny.js']
 NA_PACZKE = 60
 HZ = 22050
 
@@ -48,10 +48,11 @@ OBSADA = {
     'Ekipa': 'narrator', 'Wagon pocztowy': 'narrator', 'Ogłoszenie na drzwiach': 'narrator', 'Własne łóżko': 'narrator', 'Garaż': 'narrator', 'Paragraf': 'narrator', 'Bezpański pies': 'narrator',
     'Pani z jajkami': 'matka', 'Pan do pociągu': 'teofil', 'Pan po weselu': 'boss', 'Zdradzona pani': 'halina', 'Człowiek z workiem': 'cwaniak', 'Pan w szarym płaszczu': 'kapitan', 'Dziewczyna z walizką': 'irena', 'Organista Miech': 'sedzia',
     'Księgowy Zielonka': 'teofil', 'Kapitan Wrzos, po cywilnemu': 'kapitan', 'Eleonora, wdowa po notariuszu': 'sowa', 'Cinkciarz Dolek': 'cwaniak', 'Brygadzista Cyprian': 'boss', 'Wanda z centrali': 'irena', 'Kelner Rysio': 'cwaniak', 'Wiera Lorenc, śpiewa': 'halina', 'Szatniarz Ferdynand': 'lampa', 'Bramkarz Tadek': 'boss', 'Barman Zenobiusz': 'stach',
+    'Sklepowa': 'matka', 'Krawcowa': 'sowa', 'Barman': 'stach', 'Aptekarz': 'teofil', 'Sprzedawca z żelaznego': 'boss',
     'Dozorca Maliniak': 'lampa', 'Pani Rozalia': 'matka', 'Pastor Heyer': 'sedzia', 'Ksiądz Walenty': 'radny', 'Młody Iskra': 'cwaniak', 'Leon Gwiazdowski': 'teofil',
 }
 # dymki w komiksie (nie widać, kto mówi): początek tekstu -> głos
-DYMKI = {'Fokstrot zna pan': 'kobieta', 'Trzynaście lat liczę': 'kobieta', 'Proszę tędy. Tylko': 'sowa', 'Dzień dobry. Proszę usiąść i pom': 'lewar', 'Transport przyjechał': 'kapitan', 'Awans. Do': 'kapitan', 'Trzynaście lat zbierania': 'kapitan', 'Obywatel coś zgubił': 'milicjant', 'Wrona? Mów mi': 'benek', 'Pięć lat nikt': 'wrona', 'Obywatelka pozwoli': 'milicjant', 'Rada wyraża': 'radny'}
+DYMKI = {'Musimy pogadać. Nie': 'stach', 'Zapłacił gotówką': 'lampa', 'Fokstrot zna pan': 'kobieta', 'Trzynaście lat liczę': 'kobieta', 'Proszę tędy. Tylko': 'sowa', 'Dzień dobry. Proszę usiąść i pom': 'lewar', 'Transport przyjechał': 'kapitan', 'Awans. Do': 'kapitan', 'Trzynaście lat zbierania': 'kapitan', 'Obywatel coś zgubił': 'milicjant', 'Wrona? Mów mi': 'benek', 'Pięć lat nikt': 'wrona', 'Obywatelka pozwoli': 'milicjant', 'Rada wyraża': 'radny'}
 
 
 def norm(t):
