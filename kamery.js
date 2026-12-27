@@ -211,6 +211,7 @@ G.widok = (cam, dt) => {
     c = p.car;
   if (!c || !U.kam || p.indoor) {
     chowaj();
+    G.zalogaJa?.(true);
     return;
   }
   const u = c.m.userData,
@@ -239,7 +240,8 @@ G.widok = (cam, dt) => {
         q.setDrawRange(0, (q.index ? q.index.count : q.attributes.position.count) - u.kierN);
       }
     }
-    if (c.drv) c.drv.visible = !otw;
+    if (c.drv) c.drv.visible = false;
+    G.zalogaJa?.(false);
     pkt(E[0], E[1] + (c.by || 0) - (c.bp || 0) * E[2] + (c.br || 0) * E[0] + Math.sin(G.time * 13) * 0.003 * Math.min(1, Math.abs(c.v) / 8), E[2], oko);
     if (G.shake > 0) {
       G.shake -= dt;
@@ -289,6 +291,7 @@ G.widok = (cam, dt) => {
   }
   chowaj();
   if (c.drv) c.drv.visible = true;
+  G.zalogaJa?.(true);
   const L = u.L,
     R = { 2: [0, L + 5.2], 3: [Math.PI / 2, L + 4], 4: [-Math.PI / 2, L + 4], 5: [Math.PI, 5] }[U.kam],
     a = c.yaw + R[0] + od,

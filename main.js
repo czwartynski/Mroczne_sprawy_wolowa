@@ -47,6 +47,7 @@ import { setupGodzina } from './godzina.js';
 import { setupWesele } from './wesele.js';
 import { setupRuch } from './ruch.js';
 import { setupKamery } from './kamery.js';
+import './zaloga.js';
 import { setupDotyk } from './dotyk.js';
 import { setupKieszenie } from './kieszenie.js';
 import { setupFizyka } from './fizyka.js';

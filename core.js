@@ -705,6 +705,7 @@ export class Car {
     scene.remove(this.m);
     const i = G.cars.indexOf(this);
     if (i >= 0) G.cars.splice(i, 1);
+    G.zalogaPrecz?.(this);
     this.zsiad();
   }
   zsiad() {
@@ -873,7 +874,7 @@ export class Car {
           this.drv.rotation.z = rl;
         }
       } else this.zsiad();
-    }
+    } else G.zaloga?.(this, dt);
   }
 }
 const osie = c => {
@@ -902,7 +903,7 @@ function spadl(o, f) {
 export function enterCar(c) {
   const p = G.p;
   if (c.ai === 'traffic') {
-    const a = new Actor(look(false), c.x + Math.cos(c.yaw) * 1.7, c.z - Math.sin(c.yaw) * 1.7, 'ped');
+    const a = new Actor(c.drvO || look(false), c.x + Math.cos(c.yaw) * 1.7, c.z - Math.sin(c.yaw) * 1.7, 'ped');
     a.st = 'flee';
     crime(2, c.x, c.z, 'kradzież auta');
   }
@@ -1829,6 +1830,10 @@ function think(a, dt) {
     if (d > 90 && a.kind === 'gang') a.hostile = 0;
     return;
   }
+  if (a.st === 'uraz') {
+    G.urazony(a, d, dt);
+    return;
+  }
   if (a.st === 'fight') {
     if (d > 14) {
       route(a);
@@ -1970,6 +1975,7 @@ export function candidates() {
     const bh = Math.abs(angd(a.yaw, Math.atan2(a.x - p.x, a.z - p.z))) < 1.15;
     if ((a.kind === 'guard' || a.kind === 'mo') && bh && a.al < 1 && !a.hostile && (p.cr || a.kind === 'guard'))
       L.push({ d: d - 1.5, x: a.x, z: a.z, label: has('chusta') ? 'Uśpij chustą' : 'Ogłusz od tyłu', fn: () => takedown(a) });
+    else if (!a.hostile && G.moznaUspokoic?.(a)) L.push({ d: d - 1, x: a.x, z: a.z, label: `Uspokój: ${a.name}`, fn: () => G.uspokoj(a) });
     else if (!a.hostile && a.st !== 'flee' && a.st !== 'fight' && (a.fn || G.talk))
       L.push({
         d: d - (a.fn ? 1 : 0),

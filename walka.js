@@ -4,6 +4,7 @@ import * as W from './world.js';
 import * as C from './core.js';
 import { ui, toast } from './ui.js';
 import { S } from './audio.js';
+import './uspokoj.js';
 const { G, lvl, xp, dist, angd, clamp } = C,
   R = Math.random;
 const u = a => a.m.userData,
@@ -107,11 +108,13 @@ G.bij = () => {
     } else if (sila > 0.6) t.chw = Math.max(t.chw || 0, 0.26);
     cisz(t);
     t.cd = Math.max(t.cd || 0, 0.5);
+    const obcy = !wr && G.neutralny(t);
     t.hurt(dmg, 1);
     if (t.down) {
       pchnij(t, Math.sin(p.yaw), Math.cos(p.yaw), 1.6);
       G.wolno = 0.16;
     } else if ((t.kind === 'gang' || t.kind === 'mo' || t.st === 'fight') && !(t.garT > 0) && R() < 0.24 + (t.zomo ? 0.3 : 0)) t.garT = 0.9 + R();
+    if (G.przypadek(t, obcy)) return;
     xp('walka', 4);
     G.onCios?.(t);
     if (wr && t.kind === 'ped') C.crime(2, t.x, t.z, 'napaść z narzędziem');
@@ -131,6 +134,7 @@ function po(t) {
     C.crime(1, t.x, t.z, 'bójka');
     C.s.town -= 1;
     if (!t.down && t.st !== 'fight') {
+      t.pose.fight = 0;
       if (t.nerve > 0.62 && !t.o.woman) t.st = 'fight';
       else {
         t.st = 'flee';

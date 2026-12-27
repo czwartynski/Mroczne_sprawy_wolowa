@@ -115,6 +115,7 @@ export async function taksowka(auto, gdzie) {
     car.keep = 1;
     f.clean.push(() => {
       car.keep = swoje ? k0 : 0;
+      car.pas = null;
     });
     toast(st0 > 1.3 ? 'Nocna taryfa: stawka razy półtora' : st0 > 1 ? 'Godziny szczytu: klienci płacą lepiej' : 'Zwykła zmiana. Wozisz, dopóki chcesz');
     f.goal('Wsiądź do taksówki', car);
@@ -131,6 +132,7 @@ export async function taksowka(auto, gdzie) {
       suma = 0;
     for (;;) {
       if (!kol.length) kol = G.taxiKol?.slice() || PAS.map((_, i) => i).sort(() => Math.random() - 0.5);
+      car.pas = null;
       const P = PAS[kol.pop()],
         [im, hi, sr, dob, zle, odp, dobra, typ, o] = P,
         P0 = postoj(G.p, 1e9),
@@ -156,6 +158,7 @@ export async function taksowka(auto, gdzie) {
       }
       a.kill();
       if (w === 1) continue;
+      car.pas = o;
       let cel = typ === 'szybko' ? W.places.dworzec.door : im === 'Organista Miech' ? W.places.wawrzyniec.door : drzwi(d, 230, 620);
       if (dist(cel, d) < 150) cel = drzwi(d, 230, 620);
       let D = dist(cel, d),
