@@ -884,7 +884,7 @@ const osie = c => {
   return a > 2.4 ? [-a, -a / 2, 0, a / 2, f] : a > 0.9 ? [-a, 0, f] : a > 0.3 ? [-a, f] : [0];
 };
 /* gracz pedałuje albo dodaje gazu; bez tego rower toczy się sam */
-const naped = () => !!(G.keys.KeyW || G.keys.ArrowUp || (!G.kamU?.ped && G.an && G.an.y * G.an.m > 0.12));
+const naped = () => !!(G.gaz > 0 || G.keys.KeyW || G.keys.ArrowUp || (!G.kamU?.ped && G.an && G.an.y * G.an.m > 0.12));
 /* rowerzysta albo motocyklista po stłuczce zsiada szybciej, niż planował */
 function spadl(o, f) {
   const a = new Actor(o.drvO || look(), o.x + Math.cos(o.yaw) * 1.1, o.z - Math.sin(o.yaw) * 1.1, 'ped');
@@ -960,6 +960,10 @@ function playerCar(dt) {
       th = y > 0.12 ? 1 : y < -0.35 ? -1 : 0;
       moc = th > 0 ? clamp(0.3 + (Math.hypot(x, y) - 0.12) * 0.95, 0.3, 1) : 1;
     }
+  }
+  if (G.gaz) {
+    /* spusty pada */ th = Math.sign(G.gaz);
+    moc = th > 0 ? clamp(0.25 + G.gaz * 0.75, 0.25, 1) : 1;
   }
   if (G.ptr && !th && !st) {
     const g = groundPt(G.ptr.x, G.ptr.y);

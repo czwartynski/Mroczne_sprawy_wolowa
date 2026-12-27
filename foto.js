@@ -310,6 +310,11 @@ export async function album() {
   await rys();
 }
 export function setupFoto() {
+  G.fotoObrot = (a, b) => {
+    if (!F) return;
+    F.yaw -= a;
+    F.pit = clamp(F.pit + b, -0.9, 1.2);
+  };
   C.KEYS.KeyP = tryb;
   addEventListener(
     'keydown',

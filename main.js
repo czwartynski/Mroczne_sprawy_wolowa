@@ -49,6 +49,7 @@ import { setupRuch } from './ruch.js';
 import { setupKamery } from './kamery.js';
 import './zaloga.js';
 import { setupDotyk } from './dotyk.js';
+import { setupPad } from './pad.js';
 import { setupKieszenie } from './kieszenie.js';
 import { setupFizyka } from './fizyka.js';
 import { dziennik } from './dziennik.js';
@@ -276,15 +277,16 @@ G.hud = () => {
               .filter(Boolean)
           )
         ].slice(0, C.dotyk ? 3 : 1),
-    tx = L.join('|');
+    zn = G.padE?.() || (C.dotyk ? '' : 'E'),
+    tx = L.join('|') + zn;
   if (pr._ !== tx) {
     pr._ = tx;
     pr.innerHTML = '';
     for (const t of L) {
       const b = document.createElement('button');
-      if (!C.dotyk) {
+      if (zn) {
         const k = document.createElement('b');
-        k.textContent = 'E';
+        k.textContent = zn;
         b.append(k);
       }
       b.append(t);
@@ -512,6 +514,7 @@ async function boot() {
   setupFoto();
   setupKamery();
   setupDotyk();
+  setupPad();
   setupKieszenie();
   setupFizyka();
   setupCel();

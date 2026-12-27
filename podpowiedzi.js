@@ -5,7 +5,7 @@ import { ulicaPrzy } from './ulice.js';
 import { dotyk } from './core.js';
 const { G, dist } = C;
 /* {E|Akcja}: klawisz na komputerze | przycisk na telefonie */
-const kl = t => t.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => (dotyk ? `przycisk „${b}”` : a));
+const kl = t => t.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => (G.padE?.() ? G.padNaz(a) : dotyk ? `przycisk „${b}”` : a));
 const P = [
   [
     /połącz lewar z rurami|połącz je z lewarem/,

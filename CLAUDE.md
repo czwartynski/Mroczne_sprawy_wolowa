@@ -22,6 +22,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | ekran.js | pełny ekran: przycisk tytułowy, Ustawienia, klawisz U | grafika |
 | pamiec.js | pamięć miasta: `zapamietaj(a, czyn)`, `s.mem`, donos, krycie przed MO, ceny `G.cenaMiasta`, rozpoznanie po ubraniu i fryzurze `szansa` | misje-poboczne |
 | zaloga.js | ludzie w autach z dachem (`G.zaloga(c, dt)` z `Car.sync`): kierowca, towarzysze, `c.pas` = pasażer z tyłu; test `zaloga` | grafika |
+| pad.js | pad PS/Xbox (Gamepad API, układ standard): udaje klawisze przez `keydown`, gałki `G.an`, spusty `G.gaz`, menu po `focus`, kursor `#padk` w minigrach i na mapie; test `node narzedzia/test_pad.js` | nawigacja |
 | uspokoj.js | przypadkowy cios w neutralnego: stan `uraz`, `G.uspokoj(a)`, potem zwykła rozmowa; test `uspokoj` | balans |
 | rozmowy.js | typy przechodniów, noc, ufność; `rozmowa(a)` | misje-poboczne |
 | kronika.js | `FAKTY` z Wikipedii, tabliczki, quiz | realia |
