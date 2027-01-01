@@ -874,7 +874,8 @@ export class Car {
           this.drv.rotation.z = rl;
         }
       } else this.zsiad();
-    } else G.zaloga?.(this, dt);
+    }
+    G.zaloga?.(this, dt);
   }
 }
 const osie = c => {

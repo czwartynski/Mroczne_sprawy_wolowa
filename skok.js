@@ -1,7 +1,8 @@
 // Siedem sposobów na bank. „cicho” (klasyczny) jest w story.js; tu sześć pozostałych. Każdy: warunek, przebieg, ślad na dalszą historię (s.fl.spos).
 import * as W from './world.js';
 import * as C from './core.js';
-import { ask, toast, safe, dig } from './ui.js';
+import { ask, toast, safe } from './ui.js';
+import { dig } from './podkop.js';
 import { S } from './audio.js';
 import { npc } from './city.js';
 import { O, sc } from './story.js';

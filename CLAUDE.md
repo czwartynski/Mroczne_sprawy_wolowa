@@ -21,7 +21,10 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | szyldy.js | wszystkie napisy miasta w jednym atlasie (2 wywołania rysowania), nowe zakłady `NOWE`, witryny, budki i neony CPN | grafik-2d |
 | ekran.js | pełny ekran: przycisk tytułowy, Ustawienia, klawisz U | grafika |
 | pamiec.js | pamięć miasta: `zapamietaj(a, czyn)`, `s.mem`, donos, krycie przed MO, ceny `G.cenaMiasta`, rozpoznanie po ubraniu i fryzurze `szansa` | misje-poboczne |
-| zaloga.js | ludzie w autach z dachem (`G.zaloga(c, dt)` z `Car.sync`): kierowca, towarzysze, `c.pas` = pasażer z tyłu; test `zaloga` | grafika |
+| zaloga.js | ludzie w autach z dachem (`G.zaloga(c, dt)` z `Car.sync`): kierowca, towarzysze, `c.pas` = pasażer z tyłu (wygląd albo tablica), też motor, rower, traktor, furmanka, autobus; test `zaloga` | grafika |
+| kabina.js | wnętrza aut z kabiny: deska, zegary, drzwi, działające lusterko; test `lusterko` | grafika |
+| podkop.js | `dig(umiejętność, etap, 'bank'/'wiezienie'/'kaplica')`: kopanie w przekroju 3D (pokoje `tunel_*`), testy `podkop`, `podkopw`, `podkopk`, `podkop2` | zagadki |
+| zamurem.js | wyjście z dziedzińca więzienia poza misją (znacznik przy furtce, potem klawisz); test `zamurem` | więzienie |
 | o-grze.html, robots.txt, sitemap.xml, obrazy/ | strona „O grze” i pliki dla wyszukiwarek; opis, obrazek i JSON-LD w `index.html` | publikacja |
 | pad.js | pad PS/Xbox (Gamepad API, układ standard): udaje klawisze przez `keydown`, gałki `G.an`, spusty `G.gaz`, menu po `focus`, kursor `#padk` w minigrach i na mapie; test `node narzedzia/test_pad.js` | nawigacja |
 | uspokoj.js | przypadkowy cios w neutralnego: stan `uraz`, `G.uspokoj(a)`, potem zwykła rozmowa; test `uspokoj` | balans |
@@ -122,7 +125,7 @@ Dotyk: `node narzedzia/test_dotyk.js h|v` stuka palcem w ludzi, okna i podpowied
 - `ustaw({x,z,n})`, `doWatku()`, `doZlecenia()`, `zMapy(x,z,r)`: droga po ulicach (niebieska na mapach, strzałki na jezdni, napis #cel). `G.glowny()` = czerwona kropka: znacznik misji, inaczej `f.nast`, ostatni znacznik albo „Wróć do fabuły”.
 - `f.prowadz(aktor, 'Stacha')` zamiast `aktor.leader = G.p`: zgubiony (ponad 38 m przez 3 s) czeka, a cel misji to „Odnajdź…”. Areszt i szpital nie kasują wtedy misji (wyjątek: trzeci parametr `lup` i misje z `G.zone`). Po odprowadzeniu `f.esk = null`.
 - Testy: `nawig`, `zgubiony`.
-- ulice.js: nazwy ulic z `W.roads[].name` (skracane w `skrot`), `rysujNazwy` na mapach, `ulicaPrzy(x,z)` = ulica pod nogami w #cel.
+- ulice.js: nazwy ulic z `W.roads[].name` (skracane w `skrot`), `rysujNazwy` na mapach, `ulicaPrzy(x,z)` = ulica pod nogami w #cel. Ustawienie „Nazwy ulic”: aktualne / PRL / przedwojenne (`DAWNE`, tylko nazwy ze źródeł; brak dawnej = obecna), test `ulice`.
 
 ## Służby (dyzur.js, centrala.js, straz.js, kogut.js)
 - J (`przyjmij`): zlecenie wg auta (`AUTA`) albo stroju (`STROJ`); przy zajętym `G.job` pyta o rezygnację. Przycisk `#zlec` robi to samo na dotyk.

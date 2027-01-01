@@ -1,5 +1,6 @@
-// Nazwy ulic: napisy wzdłuż ulic na mapach, nazwa ulicy pod nogami, opis zaznaczonego punktu.
+// Nazwy ulic (aktualne, z czasów PRL albo przedwojenne): napisy wzdłuż ulic na mapach, nazwa ulicy pod nogami, opis zaznaczonego punktu.
 import * as W from './world.js';
+import { G } from './core.js';
 const IM =
   /^(Generała|Marszałka|Księdza|Wincentego|Jana(?= Matejki)|Józefa|Kazimierza|Władysława|Fryderyka|Marii|Jerzego|Elizy|Adama|Juliusza|Tadeusza|Stanisława|Franciszka|Henryka|Mikołaja|Hugo|Emilii|Jarosława|Bolesława|Stefana|Jana III(?= Sobieskiego)) /;
 export const skrot = n => {
@@ -11,8 +12,55 @@ export const skrot = n => {
   while (IM.test(n)) n = n.replace(IM, '');
   return p + n;
 };
-const pelna = n => (/^(pl\.|al\.|Rondo|Rynek|Droga|Obejście)/.test(n) ? n : 'ul. ' + n);
-let L = null;
+const pelna = n => (/^(pl\.|al\.|Rondo|Rynek|Droga|Obejście)/.test(n) || NIEM.has(n) ? n : 'ul. ' + n);
+/* tylko nazwy znalezione w źródłach (polska-org.pl, fotopolska.eu, Kurier Gmin, spis zabytków); ulica bez pewnej dawnej nazwy zostaje przy obecnej */
+export const DAWNE = {
+  prl: { 'Marszałka Józefa Piłsudskiego': 'Małgorzaty Fornalskiej', 'Piastów Śląskich': 'Hanki Sawickiej', Trzebnicka: 'Kosmonautów' },
+  niem: {
+    Rynek: 'Ring',
+    'plac Jana III Sobieskiego': 'Gymnasialplatz',
+    'Jana Pawła II': 'Wallstrasse',
+    'Marszałka Józefa Piłsudskiego': 'Steinauer Strasse',
+    'Wojska Polskiego': 'Leubuser Strasse',
+    'Adama Mickiewicza': 'Bismarckstrasse',
+    'Fryderyka Chopina': 'Neue Schulstrasse',
+    Poznańska: 'Winziger Strasse',
+    'Piastów Śląskich': 'Lange Strasse',
+    Zwycięstwa: 'Siegesstrasse',
+    Trzebnicka: 'Steindamm',
+    Browarna: 'Braugasse',
+    'Komuny Paryskiej': 'Feldstrasse',
+    'Inwalidów Wojennych': 'Mühlenstrasse'
+  }
+};
+const NIEM = new Set(Object.values(DAWNE.niem)),
+  TRYBY = { '': 'aktualne', prl: 'z czasów PRL, gdzie są znane', niem: 'przedwojenne, niemieckie, gdzie są znane' };
+let tryb = '',
+  L = null;
+try {
+  tryb = localStorage.getItem('ulice') || '';
+} catch {}
+if (!TRYBY[tryb]) tryb = '';
+export const nazwy = () => tryb;
+export function ustawNazwy(t) {
+  tryb = TRYBY[t] ? t : '';
+  try {
+    localStorage.setItem('ulice', tryb);
+  } catch {}
+  L = null;
+  pam.clear();
+}
+export function setupUlice() {
+  const u = G.ustawienia;
+  G.ustawienia = (add, show) => {
+    u?.(add, show);
+    add(`Nazwy ulic: ${TRYBY[tryb]}. Zmień`, () => {
+      const K = Object.keys(TRYBY);
+      ustawNazwy(K[(K.indexOf(tryb) + 1) % K.length]);
+      show(4);
+    });
+  };
+}
 const H = Math.hypot;
 /* odcinki tej samej ulicy sklejone w jak najdłuższe ciągi */
 function ciagi() {
@@ -22,7 +70,7 @@ function ciagi() {
     if (r.name) {
       const P = [];
       for (let i = 0; i < r.P.length; i += 2) P.push([r.P[i], r.P[i + 1]]);
-      const n = skrot(r.name);
+      const n = skrot(DAWNE[tryb]?.[r.name] || r.name);
       M.has(n) ? M.get(n).push(P) : M.set(n, [P]);
     }
   const bl = (a, b) => H(a[0] - b[0], a[1] - b[1]) < 1;

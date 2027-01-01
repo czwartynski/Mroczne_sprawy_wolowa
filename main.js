@@ -54,7 +54,8 @@ import { setupKieszenie } from './kieszenie.js';
 import { setupFizyka } from './fizyka.js';
 import { dziennik } from './dziennik.js';
 import { setupCel, rysujDroge, zMapy, doWatku, doZlecenia, ustaw, wybrany, miejsca } from './cel.js';
-import { rysujNazwy } from './ulice.js';
+import { rysujNazwy, setupUlice } from './ulice.js';
+import { setupZaMurem } from './zamurem.js';
 import { setupKogut } from './kogut.js';
 import { setupStraz } from './straz.js';
 import { setupCentrala } from './centrala.js';
@@ -513,6 +514,8 @@ async function boot() {
   setupRuch();
   setupFoto();
   setupKamery();
+  setupUlice();
+  setupZaMurem();
   setupDotyk();
   setupPad();
   setupKieszenie();

@@ -686,54 +686,6 @@ export const darkroom = () =>
       });
     }
   );
-export const dig = (skill = 1, stage = 1) =>
-  mini(
-    'Podkop, etap ' + stage,
-    'Kop tylko wtedy, gdy strażnik nad głową jest daleko. Kroki słychać: czerwony pasek oznacza, że stoi nad tobą.',
-    CV(520, 200) + '<button class="go">Kop (spacja)</button>',
-    (s, end, act, loop) => {
-      const x = s.querySelector('canvas').getContext('2d');
-      let p = 0,
-        a = 0,
-        t = Math.random() * 6;
-      const near = () => 0.5 + 0.5 * Math.sin(t * 0.9 + Math.sin(t * 0.37) * 2);
-      const F = () => {
-        const n = near();
-        p += 0.045 + skill * 0.007;
-        S.step(1.5);
-        if (n > 0.62) {
-          a += (n - 0.5) * 0.75;
-          S.bad();
-        }
-        if (p >= 1) end(true);
-        if (a >= 1) end(false);
-      };
-      act(F);
-      s.querySelector('.go').onclick = F;
-      loop(dt => {
-        t += dt;
-        a = Math.max(0, a - dt * 0.03);
-        const n = near();
-        x.fillStyle = '#17140f';
-        x.fillRect(0, 0, 520, 200);
-        x.fillStyle = '#6b6a66';
-        x.fillRect(0, 34, 520, 10);
-        x.fillStyle = n > 0.62 ? '#c8281e' : '#d9cfb6';
-        x.fillRect(260 + (1 - n) * 240 * Math.sign(Math.cos(t * 0.45)), 6, 14, 28);
-        x.fillStyle = '#3b2c1c';
-        x.fillRect(0, 44, 520, 96);
-        x.fillStyle = '#0b0b0c';
-        x.fillRect(0, 76, 520 * p, 36);
-        x.fillStyle = '#ece4d2';
-        x.font = '16px monospace';
-        x.fillText('Podejrzenia', 10, 182);
-        x.fillStyle = '#3a352b';
-        x.fillRect(130, 168, 370, 16);
-        x.fillStyle = '#c8281e';
-        x.fillRect(130, 168, 370 * Math.min(1, a), 16);
-      });
-    }
-  );
 /* rytm: zwraca trafność 0..1 */
 export const rhythm = (name, bpm = 110, len = 24) => {
   let hit = 0,

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as W from './world.js';
 import * as C from './core.js';
 import { $, toast, ui } from './ui.js';
+import { wnetrze, lusterko, odbicie, tarcze } from './kabina.js';
 const { G, clamp, angd } = C,
   U = { kam: 0, ster: 'auto' };
 try {
@@ -62,21 +63,17 @@ function kabina() {
   /* układ: kierowca w (0,0,0) na wysokości oczu, przód w +z, lewa strona auta w +x */
   b(1.62, 0.1, 0.34, -0.36, -0.4, 0.78, ciem, 0.12);
   b(1.62, 0.2, 0.05, -0.36, -0.52, 0.61, blach, -0.12);
-  b(0.055, 0.62, 0.05, 0.43, -0.08, 0.8, blach, -0.5);
-  b(0.055, 0.62, 0.05, -1.15, -0.08, 0.8, blach, -0.5);
-  b(1.66, 0.06, 0.1, -0.36, 0.21, 0.64, ciem);
-  b(0.025, 0.5, 0.03, -0.36, -0.09, 0.86, blach, -0.5);
-  b(0.24, 0.065, 0.02, -0.36, 0.125, 0.6, ciem);
-  const lus = b(0.225, 0.05, 0.01, -0.36, 0.125, 0.588, M('#93a0a8', 0.1, 0.9));
-  lus.rotation.y = 0.2;
+  const lus = lusterko(chrom);
+  g.add(lus);
   b(0.05, 0.05, 1.1, 0.46, -0.38, 0.1, blach);
   b(0.05, 0.05, 1.1, -1.18, -0.38, 0.1, blach);
   const cv = document.createElement('canvas');
-  cv.width = 256;
-  cv.height = 96;
+  cv.width = 512;
+  cv.height = 192;
   const tx = new THREE.CanvasTexture(cv);
   tx.colorSpace = THREE.SRGBColorSpace;
-  const zeg = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.128), new THREE.MeshBasicMaterial({ map: tx }));
+  tx.anisotropy = 8;
+  const zeg = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.128), new THREE.MeshBasicMaterial({ map: tx, transparent: true }));
   zeg.rotation.set(0, Math.PI, 0);
   g.add(zeg, desk);
   const os = new THREE.Group();
@@ -98,6 +95,7 @@ function kabina() {
   tr.rotation.x = Math.PI / 2;
   tr.position.z = 0.15;
   os.add(tr);
+  const rekaw = M('#2c2620', 0.9);
   const rek = [1, -1].map(e => {
     const r = new THREE.Group(),
       d = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 9), skora);
@@ -110,9 +108,9 @@ function kabina() {
       r.add(p);
     }
     os.add(r);
-    const ge = new THREE.CylinderGeometry(0.062, 0.038, 1, 12, 1, true);
+    const ge = new THREE.CylinderGeometry(0.056, 0.036, 1, 14, 1, true);
     ge.translate(0, 0.5, 0);
-    const ra = new THREE.Mesh(ge, M('#2c2620', 0.9));
+    const ra = new THREE.Mesh(ge, rekaw);
     g.add(ra);
     return { r, e, ra };
   });
@@ -122,7 +120,7 @@ function kabina() {
       o.frustumCulled = false;
     }
   });
-  return (kab = { g, os, zeg, desk, k, rek, cv, tx, t: 0, lus });
+  return (kab = { g, os, zeg, desk, k, rek, cv, tx, t: 0, lus, rekaw });
 }
 const OKO = {
   warszawa: [0.34, 1.27, -0.16],
@@ -136,55 +134,7 @@ const OKO = {
   autobus: [0.6, 2.1, 3.15]
 };
 function zegary(c, K) {
-  const x = K.cv.getContext('2d'),
-    v = Math.abs(c.v * 3.6);
-  x.fillStyle = '#0c0b09';
-  x.fillRect(0, 0, 256, 96);
-  const lum = W.U.uDay.value > 0.5 ? '#d8cfb4' : '#e8b45a';
-  const tar = (X, r, p, a) => {
-    x.strokeStyle = lum;
-    x.lineWidth = 2;
-    x.beginPath();
-    x.arc(X, 50, r, Math.PI * 0.8, Math.PI * 2.2);
-    x.stroke();
-    for (let i = 0; i <= a; i++) {
-      const q = Math.PI * (0.8 + (1.4 * i) / a);
-      x.beginPath();
-      x.moveTo(X + Math.cos(q) * r, 50 + Math.sin(q) * r);
-      x.lineTo(X + Math.cos(q) * (r - 7), 50 + Math.sin(q) * (r - 7));
-      x.stroke();
-    }
-    const q = Math.PI * (0.8 + 1.4 * clamp(p, 0, 1));
-    x.strokeStyle = '#e04a2a';
-    x.lineWidth = 3;
-    x.beginPath();
-    x.moveTo(X, 50);
-    x.lineTo(X + Math.cos(q) * (r - 4), 50 + Math.sin(q) * (r - 4));
-    x.stroke();
-  };
-  tar(70, 40, v / 120, 6);
-  tar(186, 28, (c.pal ?? 60) / 100, 4);
-  x.fillStyle = lum;
-  x.font = '700 17px monospace';
-  x.textAlign = 'center';
-  x.fillText(v | 0, 70, 82);
-  x.font = '12px monospace';
-  x.fillText('bak', 186, 82);
-  if (c.mig && G.time % 0.8 < 0.42) {
-    x.fillStyle = '#ffb01e';
-    x.beginPath();
-    const e = c.mig > 0 ? -1 : 1;
-    x.moveTo(128 + e * 14, 22);
-    x.lineTo(128 + e * 2, 14);
-    x.lineTo(128 + e * 2, 30);
-    x.fill();
-  }
-  if (c.m.userData.on) {
-    x.fillStyle = '#6aa0ff';
-    x.beginPath();
-    x.arc(128, 48, 5, 0, 7);
-    x.fill();
-  }
+  tarcze(K.cv.getContext('2d'), c);
   K.tx.needsUpdate = true;
 }
 const oko = new THREE.Vector3(),
@@ -259,16 +209,23 @@ G.widok = (cam, dt) => {
       q = swieze ? -G.camP + 0.16 : otw ? -0.3 : u.kier && u.L > 2.1 && u.L < 2.25 ? -0.2 : -0.075;
     cam.lookAt(oko.x + Math.sin(y) * Math.cos(q), oko.y + Math.sin(q), oko.z + Math.cos(y) * Math.cos(q));
     if (!otw) {
-      const Q = u.kier || [E[0], E[1] - 0.41, E[2] + 0.43, 0.42];
+      const Q = u.kier || [E[0], E[1] - 0.36, E[2] + 0.34, 0.5];
       K.desk.visible = !u.kier;
+      const wn = wnetrze(c);
+      if (K.wn !== wn) {
+        K.wn?.removeFromParent();
+        K.wn = wn;
+        if (wn) K.g.add(wn);
+        K.rekaw.color.set({ ...C.LOOKS[C.s.look], ...(C.s.wl || {}) }.coat || '#2c2620');
+      }
       K.desk.position.set(...E);
       K.os.position.set(Q[0], Q[1], Q[2]);
       K.os.rotation.x = Q[3];
-      if (u.kier) K.zeg.position.set(Q[0], Q[1] - 0.035, Q[2] + 0.14);
-      else K.zeg.position.set(E[0], E[1] - 0.45, E[2] + 0.55);
+      if (u.kier) K.zeg.position.set(Q[0], Q[1] + 0.004, Q[2] + 0.115);
+      else K.zeg.position.set(E[0], E[1] - 0.32, E[2] + 0.49);
       if (W.U.uDay.value < 0.6 && C.warm) {
         C.warm.position.set(c.x + S1 * (Q[2] - 0.3) + C1 * 0.1, Q[1] + 0.22, c.z + C1 * (Q[2] - 0.3) - S1 * 0.1);
-        C.warm.intensity = 0.5;
+        C.warm.intensity = 0.9;
       }
       skret += ((c.sl || 0) * 2.1 - skret) * Math.min(1, dt * 14);
       K.k.rotation.z = -skret;
@@ -286,6 +243,7 @@ G.widok = (cam, dt) => {
         K.t = 0.12;
         zegary(c, K);
       }
+      odbicie(c, K, u.kier ? wn.userData.lus : [E[0] - 0.42, E[1] + (c.type === 'autobus' ? 0.03 : 0.06), E[2] + 0.56], dt);
     }
     return true;
   }

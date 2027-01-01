@@ -1028,6 +1028,7 @@ async function drive(kind) {
     let car = new Car(kind, x[0], x[1], z, { keep: 1, owned: 1, parked: 1 });
     f.clean.push(() => {
       car.keep = 0;
+      car.pas = null;
       if (amb) C.dress(was);
     });
     toast(stawka > 1.3 ? 'Zmiana nocna: stawka wyższa, ulice puste' : stawka > 1 ? 'Godziny szczytu: klienci płacą lepiej' : 'Zwykła zmiana, zwykła stawka');
@@ -1055,6 +1056,7 @@ async function drive(kind) {
         () => inn() && W.podDrzwiami(car, d, 11) && Math.abs(car.v) < 1.5
       );
       a.kill();
+      car.pas = a.o;
       S.click();
       const to = amb ? base : farDoor(250, 650, d),
         hp = car.hp;
@@ -1065,6 +1067,7 @@ async function drive(kind) {
         W.podjazd(to),
         () => inn() && W.podDrzwiami(car, to) && Math.abs(car.v) < 1.5
       );
+      car.pas = null;
       const pay = 50 + i * 25 + lvl('jazda') * 8 - Math.round((hp - car.hp) * 0.6);
       cash(Math.round(Math.max(15, pay) * stawka), amb ? 'dyżur' : 'kurs');
       xp('jazda', 18);

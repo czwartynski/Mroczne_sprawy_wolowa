@@ -2,7 +2,8 @@
 // Czwarty worek: s.fl.wor (kryjówka), podejrzenia: s.fl.pod (0..10), Benek: s.fl.benek, śledztwo: s.fl.sledz.
 import * as W from './world.js';
 import * as C from './core.js';
-import { ask, modal, toast, dig } from './ui.js';
+import { ask, modal, toast } from './ui.js';
+import { dig } from './podkop.js';
 import { S } from './audio.js';
 import { PL, HALINA, votes } from './city.js';
 import { O, sc } from './story.js';
@@ -773,7 +774,7 @@ export const EP = [
         worek(f, 1);
         await f.spot('Zanieś worek za starą kaplicę', W.places.kaplica.door, 'Zacznij kopać', 3);
         for (let i = 1; i < 3; i++)
-          while (!(await dig(1 + lvl('wlam'), i))) {
+          while (!(await dig(1 + lvl('wlam'), i, 'kaplica'))) {
             pod(1, 'Ktoś przystanął na ścieżce');
             if (s().fl.pod > 7) fail(f, 'Pod kaplicą zrobiło się tłoczno');
           }

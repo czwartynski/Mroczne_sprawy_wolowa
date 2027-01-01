@@ -143,11 +143,14 @@ async function karetka(c, zg) {
     await ask(n, a1, ['Już dobrze. Jedziemy'], a);
     const r = await ask(n, a2, od, a);
     a.kill();
+    c.pas = a.o;
+    f.clean.push(() => (c.pas = null));
     const dobrze = r === ok;
     toast(dobrze ? 'Oddycha spokojniej' : 'Blednie. Jedź szybciej, ale równo', 3500);
     hp = c.hp;
     const z2 = await jedz(f, c, 'Do szpitala, równo i bez wstrząsów', H, dist(d, H) / 7 + (dobrze ? 50 : 32)),
       tr = Math.max(0, hp - c.hp);
+    c.pas = null;
     xp('jazda', 16);
     if (dobrze) xp('gadka', 6);
     s().town += z1 && z2 ? 3 : 1;
@@ -263,13 +266,16 @@ async function linia(c) {
       sum = 0,
       lu = 0,
       hp = c.hp;
-    const N = 4;
+    const N = 4,
+      W_ = (c.pas = []);
+    f.clean.push(() => (c.pas = null));
     toast('Kurs: cztery przystanki i dworzec', 4000);
     for (let i = 0; i < N; i++) {
       const d = adres(p, 130, 420),
         z = await jedz(f, c, `Przystanek ${i + 1} z ${N}: ${ul(d)}`, d, dist(p, d) / 5.5 + 50),
         k = 2 + ((Math.random() * 6) | 0);
       lu += k;
+      for (let j = 0; j < k && W_.length < 8; j++) W_.push(C.look());
       sum += k * 3 + (z ? 8 : 0);
       p = { x: d.x, z: d.z };
       toast(

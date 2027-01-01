@@ -1,2 +1,2 @@
 // Numer podnosi sam narzedzia/paczka.sh, gdy zmieni się zawartość gry.
-export const WERSJA = '1.37', DATA = '27.12.2026', SKROT = '1be106d80e';
+export const WERSJA = '1.38', DATA = '01.01.2027', SKROT = '150d46251b';

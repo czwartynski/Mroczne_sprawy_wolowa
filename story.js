@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import * as W from './world.js';
 import * as C from './core.js';
-import { ui, toast, ask, say, modal, picklock, lightsOut, safe, pump, radio, switchboard, dig, darkroom } from './ui.js';
+import { ui, toast, ask, say, modal, picklock, lightsOut, safe, pump, radio, switchboard, darkroom } from './ui.js';
+import { dig } from './podkop.js';
 import { S } from './audio.js';
 import { przyjazd, bank, podejscie, komenda } from './sceny.js';
 import { SPOS, skok, slady } from './skok.js';
@@ -653,7 +654,7 @@ export const MS = [
           }
           for (let i = 1; i < 4; i++) {
             await f.spot(`Szopa za murem. Podkop, etap ${i} z 3`, B.shed, 'Kop', 2.6);
-            if (!(await dig(lvl('wlam'), i))) {
+            if (!(await dig(lvl('wlam'), i, 'wiezienie'))) {
               f.why = 'Strażnicy usłyszeli kopanie';
               throw 'fail';
             }
@@ -924,13 +925,26 @@ export const MS = [
       G.hold = 1;
       const P = s().plan,
         L = s().fl.loud || 0,
-        c = mine(f, P.kier === 'nysa' ? 'nysa' : 'warszawa', W.places.bank.door);
+        znowu = s().fl.wpadka;
+      /* po wpadce worki nie czekają w aucie pod komendą: cały odwrót od nowa, spod banku i z pościgiem */
+      if (znowu) {
+        const d = W.places.bank.door;
+        await C.fade(() => {
+          C.tele(d.x + d.nx * 2, d.z + d.nz * 2);
+          s().t = 2 * 60;
+        });
+        toast('Łup przepadł razem z tobą. Odwrót od początku: noc, bank, worki w bagażniku', 6500);
+      }
+      const c = mine(f, P.kier === 'nysa' ? 'nysa' : 'warszawa', W.places.bank.door);
       if (P.kier !== 'ty') c.hp = 100 + C.clv('benek') * 20;
       const a = cast(f, 'benek', at(G.p, 2), 'Benek', { leader: G.p, ghost: 1 });
       f.prowadz(a, 'Benka', 1);
+      f.clean.push(() => {
+        if (f.why) s().fl.wpadka = 1;
+      });
       f.goal('Worki w bagażniku. Wsiadaj!', c);
       await f.until(() => G.p.car);
-      const st = clampS((L ? 2 + L : 1) - (s().fl.gang ? 1 : 0) - (s().fl.patrole ? 1 : 0));
+      const st = Math.max(znowu ? 2 : 0, clampS((L ? 2 + L : 1) - (s().fl.gang ? 1 : 0) - (s().fl.patrole ? 1 : 0)));
       if (st) C.setStars(st);
       s().fl.gang = 0;
       toast(st > 2 ? 'Ktoś zadzwonił. Całe miasto na sygnale.' : 'Na razie cicho');
@@ -944,6 +958,7 @@ export const MS = [
         return !G.stars && dist(G.p, B.kur) < 14;
       });
       await f.spot('Ukryj worki pod grzędą', B.kur, 'Schowaj łup', 3);
+      s().fl.wpadka = 0;
       xp('jazda', 60);
       await C.comic([
         {
@@ -1234,6 +1249,8 @@ export const MS = [
   ...EP
 ];
 const clampS = n => Math.max(0, Math.min(4, n));
+export const mur = B;
+export const zaMurem = p => p.x > -760 && p.x < -540 && p.z > -500 && p.z < -240 && inPoly(p);
 const inPoly = p => {
   const P = B.poly;
   if (!P) return p.x > -757 && p.x < -640;
