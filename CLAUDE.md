@@ -39,7 +39,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | melina.js | melina `s.mel` (pokój `melina` w rooms.js), garaż, skrytka, ekipa, pies `s.pies`, Lidia `G.lidiaDalej` | akcje |
 | akcje.js | pociąg, wyścigi, przemyt i `blokada`, dzielnice `s.dz`, kapitan `s.kap` | akcje |
 | wiezienie.js | odsiadka `G.odsiadka(dni)`, znajomości `s.znaj` | fabula |
-| watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta, Mirek (Hermaszewski: prawdziwa postać, tylko życzliwie, rozmowy oznaczone jako zmyślone; test `mirek`), skrzynka; `scena(kadry)` | misje-poboczne |
+| watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta Leon (zmyślony, inspirowany Hermaszewskim; prawdziwe nazwisko tylko w kronice, tak chciał autor; test `leon`), skrzynka; `scena(kadry)` | misje-poboczne |
 | gry.js | minigry ręczne, karty, kubki, pojedynek | zagadki |
 | zapis.js, sw.js, manifest.webmanifest | zapisy, kod przenoszenia, PWA | wydajnosc |
 | ui.js | okna, dialog `ask`, minigry | zagadki |

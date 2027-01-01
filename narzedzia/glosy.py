@@ -49,7 +49,7 @@ OBSADA = {
     'Pani z jajkami': 'matka', 'Pan do pociągu': 'teofil', 'Pan po weselu': 'boss', 'Zdradzona pani': 'halina', 'Człowiek z workiem': 'cwaniak', 'Pan w szarym płaszczu': 'kapitan', 'Dziewczyna z walizką': 'irena', 'Organista Miech': 'sedzia',
     'Księgowy Zielonka': 'teofil', 'Kapitan Wrzos, po cywilnemu': 'kapitan', 'Eleonora, wdowa po notariuszu': 'sowa', 'Cinkciarz Dolek': 'cwaniak', 'Brygadzista Cyprian': 'boss', 'Wanda z centrali': 'irena', 'Kelner Rysio': 'cwaniak', 'Wiera Lorenc, śpiewa': 'halina', 'Szatniarz Ferdynand': 'lampa', 'Bramkarz Tadek': 'boss', 'Barman Zenobiusz': 'stach',
     'Sklepowa': 'matka', 'Krawcowa': 'sowa', 'Barman': 'stach', 'Aptekarz': 'teofil', 'Sprzedawca z żelaznego': 'boss',
-    'Dozorca Maliniak': 'lampa', 'Pani Rozalia': 'matka', 'Pastor Heyer': 'sedzia', 'Ksiądz Walenty': 'radny', 'Młody Iskra': 'cwaniak', 'Leon Gwiazdowski': 'teofil', 'Mirek Hermaszewski': 'stach',
+    'Dozorca Maliniak': 'lampa', 'Pani Rozalia': 'matka', 'Pastor Heyer': 'sedzia', 'Ksiądz Walenty': 'radny', 'Młody Iskra': 'cwaniak', 'Leon Gwiazdowski': 'teofil',
 }
 # dymki w komiksie (nie widać, kto mówi): początek tekstu -> głos
 DYMKI = {'Musimy pogadać. Nie': 'stach', 'Zapłacił gotówką': 'lampa', 'Fokstrot zna pan': 'kobieta', 'Trzynaście lat liczę': 'kobieta', 'Proszę tędy. Tylko': 'sowa', 'Dzień dobry. Proszę usiąść i pom': 'lewar', 'Transport przyjechał': 'kapitan', 'Awans. Do': 'kapitan', 'Trzynaście lat zbierania': 'kapitan', 'Obywatel coś zgubił': 'milicjant', 'Wrona? Mów mi': 'benek', 'Pięć lat nikt': 'wrona', 'Obywatelka pozwoli': 'milicjant', 'Rada wyraża': 'radny'}
