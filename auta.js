@@ -242,7 +242,8 @@ async function kradnijKolo(c) {
         : 'Obracaj klucz, gdy znacznik jest w jasnym polu. Zgrzyt słychać na pół ulicy.',
       8,
       0.12 + stopM() * 0.025,
-      1.9
+      1.9,
+      ['kolo', { typ: c.type, kolor: c.color }]
     ),
     bl = 8 - (g.traf ?? (g.ok ? 7 : 4));
   if (bl > 3) G.halas?.(c.x, c.z, 12 + bl * 1.5, 'krzyk');
@@ -849,7 +850,13 @@ export function setupAuta() {
             await robota(
               'mech',
               42,
-              async u => (await takt('Dokręcanie', 'Dokręć śrubę, gdy znacznik jest w jasnym polu.', 9, 0.13 + u * 0.012, 1.7 + stopM() * 0.2)).ok,
+              async u =>
+                (
+                  await takt('Dokręcanie', 'Dokręć śrubę, gdy znacznik jest w jasnym polu.', 9, 0.13 + u * 0.012, 1.7 + stopM() * 0.2, [
+                    'kolo',
+                    { typ: 'warszawa' }
+                  ])
+                ).ok,
               'wlam',
               12
             );

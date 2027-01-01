@@ -1,6 +1,6 @@
 // Bar Pod Bykiem: siłowanie na rękę, rzutki, kości. Gracze siedzą w pokoju `bar` (rooms.js), rozmowy przez G.fach.
 import * as C from './core.js';
-import { ask, toast, mini, modal, GO, CV } from './ui.js';
+import { ask, toast, mini, modal, GO, CV, PAS, pasek } from './ui.js';
 import { S } from './audio.js';
 import { raz, bylo, town } from './zycie.js';
 const { G, lvl, xp, cash } = C,
@@ -49,14 +49,13 @@ export const silowanie = (um = 0, wrog = 1, kto = 'Boruta') =>
   mini(
     'Na rękę',
     'Pchaj, gdy pierścień zamyka się na dłoniach. Szarpanie na oślep zabiera oddech.',
-    CV(560, 270) + '<button class="go">Pchaj (spacja)</button>',
-    (q, end, act, loop) => {
+    PAS + '<button class="go">Pchaj<small> (spacja)</small></button>',
+    (q, end, act, loop, sc) => {
       const x = cx(q);
       let a = 0,
         t = 0,
         f = 0,
         od = 1,
-        dr = 0,
         kon = 0,
         uz = 0;
       const T = Math.max(0.72, 1.02 - wrog * 0.06),
@@ -65,7 +64,7 @@ export const silowanie = (um = 0, wrog = 1, kto = 'Boruta') =>
           const d = Math.abs(f - 1);
           if (d < 0.15 + um * 0.012 && !uz) {
             a += 0.2 + um * 0.018;
-            dr = 0.3;
+            sc.traf(1);
             uz = 1;
             S.thud();
           } else {
@@ -92,91 +91,14 @@ export const silowanie = (um = 0, wrog = 1, kto = 'Boruta') =>
             end(a > 0);
           }
         }
-        dr -= dt;
         a = cl(a, -1, 1);
-        sala(x, 560, 270, t);
-        x.fillStyle = '#3a2012';
-        x.fillRect(0, 212, 560, 58);
-        x.fillStyle = '#5a3420';
-        x.fillRect(0, 208, 560, 7);
-        for (const [X, c] of [
-          [66, '#23262c'],
-          [494, '#4a2a22']
-        ]) {
-          x.fillStyle = c;
-          x.beginPath();
-          x.ellipse(X, 214, 74, 92, 0, Math.PI, 0);
-          x.fill();
-          x.fillStyle = '#a57a62';
-          x.beginPath();
-          x.arc(X, 96, 27, 0, 7);
-          x.fill();
-          x.fillStyle = '#17130f';
-          if (X < 99) {
-            x.fillRect(X - 38, 72, 76, 9);
-            x.fillRect(X - 24, 50, 48, 24);
-          } else {
-            x.beginPath();
-            x.ellipse(X - 2, 78, 31, 13, 0, Math.PI, 0);
-            x.fill();
-            x.fillRect(X - 40, 76, 30, 5);
-            x.fillRect(X - 16, 106, 24, 5);
-          }
-        }
-        /* a>0: dłonie lecą w stronę przeciwnika */
-        const r = a * 1.02,
-          HX = 280 + Math.sin(r) * 96,
-          HY = 206 - Math.cos(r) * 92 + (dr > 0 ? Math.sin(t * 60) * 1.5 : 0);
-        x.lineCap = 'round';
-        for (const [E, c, b] of [
-          [214, '#23262c', '#a57a62'],
-          [346, '#4a2a22', '#94684f']
-        ]) {
-          x.strokeStyle = c;
-          x.lineWidth = 36;
-          x.beginPath();
-          x.moveTo(E < 280 ? 104 : 456, 176);
-          x.lineTo(E, 200);
-          x.stroke();
-          x.strokeStyle = b;
-          x.lineWidth = 25;
-          x.beginPath();
-          x.moveTo(E, 198);
-          x.lineTo(HX, HY);
-          x.stroke();
-        }
-        x.fillStyle = '#b0846c';
-        x.beginPath();
-        x.ellipse(HX, HY, 23, 19, r, 0, 7);
-        x.fill();
-        x.strokeStyle = '#6a4636';
-        x.lineWidth = 2;
-        for (let i = -1; i < 3; i++) {
-          x.beginPath();
-          x.moveTo(HX - 10 + i * 7, HY - 12);
-          x.lineTo(HX - 8 + i * 7, HY + 2);
-          x.stroke();
-        }
-        if (!kon) {
-          x.strokeStyle = Math.abs(f - 1) < 0.15 + um * 0.012 && !uz ? '#ffd27a' : 'rgba(236,228,210,.55)';
-          x.lineWidth = 4;
-          x.beginPath();
-          x.arc(HX, HY, 26 + Math.max(0, 1 - f) * 74, 0, 7);
-          x.stroke();
-        }
-        x.fillStyle = 'rgba(180,120,40,.85)';
-        x.fillRect(152 + Math.sin(t * 40) * (dr > 0 ? 1.5 : 0), 176, 20, 32);
-        x.fillStyle = '#efe4c8';
-        x.fillRect(152, 171, 20, 7);
-        pis(x, 'Ty', 66, 250);
-        pis(x, kto, 494, 250);
-        x.fillStyle = '#2a241c';
-        x.fillRect(190, 246, 180, 9);
+        Object.assign(sc, { v: a, f, uz, tol: 0.15 + um * 0.012 });
+        pasek(x, { v: 0.5 + a / 2, c: 0.96, w: 0.08, txt: `Ty ▸ ${kto}${od < 0.35 ? '   brak tchu!' : ''}`, kol: od < 0.35 ? '#ff5a4a' : '#d9cfb6' });
         x.fillStyle = od < 0.35 ? '#c8281e' : '#c9b88a';
-        x.fillRect(190, 246, 180 * od, 9);
-        pis(x, 'oddech', 280, 240, '#a89c82', 13);
+        x.fillRect(360, 9, 192 * od, 9);
       });
-    }
+    },
+    ['reka', {}]
   );
 /* rzutki: trzy lotki, ręka pływa; zwraca {ok, pkt} */
 export const rzutki = (um = 0, prog = 18, kac = 0) => {
@@ -184,8 +106,8 @@ export const rzutki = (um = 0, prog = 18, kac = 0) => {
   return mini(
     'Rzutki',
     `Trzy lotki. Rzuć, gdy celownik mija środek. Rywal ma ${prog}, żeby wygrać, musisz mieć więcej.`,
-    CV(560, 300) + '<button class="go">Rzuć (spacja)</button>',
-    (q, end, act, loop) => {
+    PAS + '<button class="go">Rzuć<small> (spacja)</small></button>',
+    (q, end, act, loop, sc) => {
       const x = cx(q),
         D = [],
         X0 = 280,
@@ -204,6 +126,9 @@ export const rzutki = (um = 0, prog = 18, kac = 0) => {
             d = Math.hypot(a - X0, b - Y0),
             n = d > RR ? 0 : 10 - (((d / RR) * 10) | 0);
           D.push([a, b, n]);
+          sc.dx = (a - X0) / RR;
+          sc.dy = (b - Y0) / RR;
+          sc.traf(n > 5);
           pkt += n;
           l = 0.65;
           S.thud();
@@ -217,55 +142,18 @@ export const rzutki = (um = 0, prog = 18, kac = 0) => {
       loop(dt => {
         t += dt;
         l -= dt;
-        sala(x, 560, 300, t);
-        x.fillStyle = '#2e1a10';
-        x.fillRect(X0 - 124, Y0 - 124, 248, 248);
-        x.strokeStyle = '#4a2c1a';
-        x.lineWidth = 4;
-        x.strokeRect(X0 - 124, Y0 - 124, 248, 248);
-        for (let i = 0; i < 10; i++) {
-          x.fillStyle = i > 8 ? '#8a1f16' : i % 2 ? '#1f1a15' : '#cbb98f';
-          x.beginPath();
-          x.arc(X0, Y0, (RR * (10 - i)) / 10, 0, 7);
-          x.fill();
-        }
-        for (const [a, b, n] of D) {
-          x.strokeStyle = '#c9a24a';
-          x.lineWidth = 4;
-          x.beginPath();
-          x.moveTo(a, b);
-          x.lineTo(a + 17, b + 13);
-          x.stroke();
-          x.fillStyle = '#a3261c';
-          x.beginPath();
-          x.moveTo(a + 14, b + 10);
-          x.lineTo(a + 33, b + 14);
-          x.lineTo(a + 24, b + 27);
-          x.fill();
-        }
-        if (l <= 0 && !kon) {
-          const [a, b] = P();
-          x.strokeStyle = '#ff5a3c';
-          x.lineWidth = 3;
-          x.beginPath();
-          x.arc(a, b, 11, 0, 7);
-          x.moveTo(a - 18, b);
-          x.lineTo(a + 18, b);
-          x.moveTo(a, b - 18);
-          x.lineTo(a, b + 18);
-          x.stroke();
-        }
-        x.fillStyle = '#15110d';
-        x.fillRect(436, 92, 104, 122);
-        x.strokeStyle = '#5a3a24';
-        x.strokeRect(436, 92, 104, 122);
-        pis(x, 'kreda', 488, 116, '#8a8478', 14);
-        pis(x, `Ty ${pkt}`, 488, 148);
-        pis(x, `On ${prog}`, 488, 176);
-        pis(x, D.map(d => d[2]).join(' '), 488, 202, '#c9b88a', 15);
-        pis(x, `Lotki: ${3 - D.length}`, 78, 156);
+        const [a, b] = P();
+        sc.x = (a - X0) / RR;
+        sc.y = (b - Y0) / RR;
+        pasek(x, {
+          txt: `Ty ${pkt}   On ${prog}   ${D.map(d => d[2]).join(' + ')}`,
+          L: D.map(d => d[2] > 5),
+          n: 3,
+          m: [['punkty', pkt / 30, pkt > prog ? '#8fd06a' : '#c9b88a']]
+        });
       });
-    }
+    },
+    ['rzutki', {}]
   ).then(ok => ({ ok, pkt }));
 };
 /* kości: do dwudziestu jeden; um = zręczność przy podmianie */

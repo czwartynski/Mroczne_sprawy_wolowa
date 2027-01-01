@@ -1,7 +1,7 @@
 // Sprawy pod celą: stukanie w rurę, kipisz (przechowanie grypsu), piłowanie kraty i ucieczka; po wyjściu doręczenie grypsu.
 import * as W from './world.js';
 import * as C from './core.js';
-import { ask, toast, mini, CV } from './ui.js';
+import { ask, toast, mini, CV, PAS, pasek } from './ui.js';
 import { S } from './audio.js';
 import { Z, town } from './zycie.js';
 const { G, lvl, xp, cash, give } = C,
@@ -88,8 +88,8 @@ export const stuk = (um = 0) =>
   mini(
     'Rura',
     'Posłuchaj sąsiada, potem powtórz: krótko albo przytrzymaj. Gdy w judaszu jest światło, cisza.',
-    CV(560, 230) + '<button class="go">Stukaj (spacja)</button>',
-    (q, end, act, loop) => {
+    PAS + '<button class="go">Stukaj<small> (spacja)</small></button>',
+    (q, end, act, loop, sc) => {
       const x = cx(q);
       let ru = 0,
         P,
@@ -164,47 +164,19 @@ export const stuk = (um = 0) =>
             }
           }
         }
-        mur(x, 560, 230, oko);
-        x.strokeStyle = '#6d6a60';
-        x.lineWidth = 20;
-        x.beginPath();
-        x.moveTo(0, 150);
-        x.lineTo(330, 150);
-        x.lineTo(330, 0);
-        x.stroke();
-        x.strokeStyle = 'rgba(255,255,255,.12)';
-        x.lineWidth = 4;
-        x.beginPath();
-        x.moveTo(0, 145);
-        x.lineTo(325, 145);
-        x.stroke();
-        if (mig > 0)
-          for (let k = 1; k < 4; k++) {
-            x.strokeStyle = `rgba(233,217,160,${0.7 / k})`;
-            x.lineWidth = 3;
-            x.beginPath();
-            x.arc(20, 150, 22 * k, -1, 1);
-            x.stroke();
-          }
-        const X = 210 - (h() ? 0 : 14);
-        x.fillStyle = '#a57a62';
-        x.beginPath();
-        x.ellipse(X, 186 - (h() ? 14 : 0), 24, 17, -0.4, 0, 7);
-        x.fill();
-        x.fillStyle = '#6a675c';
-        x.fillRect(X - 14, 196, 32, 40);
-        x.fillStyle = '#c9c4b4';
-        x.fillRect(X + 12, 162 - (h() ? 8 : 0), 7, 24);
+        Object.assign(sc, { on: h() > 0, mig, oko });
+        pasek(x, {
+          txt: `${oko > 0.3 ? 'Klawisz patrzy. Cisza!' : nast < 0.9 ? 'Kroki…' : faza ? 'Teraz ty' : 'Słuchaj'}   ${ru}/3 ${'✕'.repeat(bl)}`,
+          kol: oko > 0.3 ? '#ff6a4a' : faza ? '#8fd06a' : '#d9cfb6'
+        });
         for (let k = 0; k < P.length; k++) {
-          const on = k < wz.length,
-            D = faza === 0 ? k < i : on;
+          const D = faza === 0 ? k < i : k < wz.length;
           x.fillStyle = D ? (faza ? '#8fd06a' : '#e9d9a0') : 'rgba(217,207,182,.22)';
-          x.fillRect(34 + k * 46, 34, D ? (P[k] ? 34 : 12) : 12, 12);
+          x.fillRect(12 + k * 76, 40, D ? (P[k] ? 60 : 20) : 20, 20);
         }
-        pis(x, oko > 0.3 ? 'Klawisz patrzy' : nast < 0.9 ? 'Kroki…' : faza ? 'Teraz ty' : 'Słuchaj', 120, 78, oko > 0.3 ? '#ff6a4a' : '#d9cfb6');
-        pis(x, `${ru}/3   ${'✕'.repeat(bl)}`, 120, 106, '#c9b88a', 16);
       });
-    }
+    },
+    ['stuk', {}]
   );
 /* kipisz: przekładaj gryps tam, gdzie klawisz nie zagląda */
 const SCH = ['siennik', 'but', 'chleb', 'pod kranem'];
@@ -352,8 +324,8 @@ export const krata = (um = 0) =>
   mini(
     'Krata',
     'Przytrzymaj, żeby piłować. Zgrzyt ściąga klawisza. Puść, gdy usłyszysz kroki.',
-    CV(560, 240) + '<button class="go">Piłuj (spacja)</button>',
-    (q, end, act, loop) => {
+    PAS + '<button class="go">Piłuj<small> (spacja)</small></button>',
+    (q, end, act, loop, sc) => {
       const x = cx(q);
       let p = 0,
         ha = 0,
@@ -419,58 +391,18 @@ export const krata = (um = 0) =>
           }
         }
         oko += ((st === 2 ? 1 : 0) - oko) * Math.min(1, dt * 9);
-        mur(x, 560, 240, oko);
-        x.fillStyle = '#0f1520';
-        x.fillRect(70, 26, 230, 150);
-        x.fillStyle = '#cfd8e0';
-        x.beginPath();
-        x.arc(250, 62, 15, 0, 7);
-        x.fill();
-        x.fillStyle = '#080b10';
-        x.fillRect(70, 138, 230, 38);
-        x.fillRect(110, 100, 26, 40);
-        x.fillStyle = '#33302a';
-        x.fillRect(58, 176, 254, 12);
-        for (let i = 0; i < 5; i++) {
-          const X = 96 + i * 44;
-          x.fillStyle = i === 2 ? '#7a766a' : '#5c594f';
-          x.fillRect(X - 6, 26, 12, 150);
-          if (i === 2) {
-            x.fillStyle = '#0f1520';
-            x.fillRect(X - 6, 118, 12 * p, 4);
-          }
-        }
-        if (on) {
-          x.fillStyle = '#ffce7a';
-          for (let i = 0; i < 4; i++) x.fillRect(184 + R() * 16, 122 + R() * 20, 2, 2);
-        }
-        const X = 170 + (on ? Math.sin(T * 26) * 13 : -16);
-        x.fillStyle = '#b5b2a6';
-        x.fillRect(X - 24, 117, 86, 5);
-        x.fillStyle = '#a57a62';
-        x.beginPath();
-        x.ellipse(X - 32, 124, 19, 14, 0.2, 0, 7);
-        x.fill();
-        x.strokeStyle = '#6a675c';
-        x.lineWidth = 26;
-        x.lineCap = 'round';
-        x.beginPath();
-        x.moveTo(X - 48, 134);
-        x.lineTo(20, 236);
-        x.stroke();
-        for (const [n, v, Y, c] of [
-          ['pręt', p, 206, '#c9b88a'],
-          ['zgrzyt', ha, 226, ha > 0.6 ? '#c8281e' : '#8a8674']
-        ]) {
-          pis(x, n, 200, Y + 6, '#d9cfb6', 14);
-          x.fillStyle = '#1b1a16';
-          x.fillRect(240, Y - 5, 180, 9);
-          x.fillStyle = c;
-          x.fillRect(240, Y - 5, 180 * v, 9);
-        }
-        if (st) pis(x, st === 1 ? 'Kroki…' : 'Patrzy', 372, 100, st === 2 ? '#ff6a4a' : '#e9d9a0', 20);
+        Object.assign(sc, { on, p, oko });
+        pasek(x, {
+          txt: st === 2 ? 'Klawisz zagląda. Puść!' : st === 1 ? 'Kroki…' : 'Cicho. Piłuj.',
+          kol: st === 2 ? '#ff6a4a' : st ? '#e9b44c' : '#8fd06a',
+          m: [
+            ['pręt', p, '#c9b88a'],
+            ['zgrzyt', ha, ha > 0.6 ? '#c8281e' : '#8a8674']
+          ]
+        });
       });
-    }
+    },
+    ['krata', {}]
   );
 const SAS = 'Sąsiad zza ściany';
 /* zwraca: 0 = nic, 1 = zużyta siła, 'karcer' = dzień stracony, 'wolny' = ucieczka */

@@ -272,7 +272,7 @@ const KS = [
   [
     'Dzwonnik zachorował, na święty nigdy. Trzeba uderzyć w dzwon osiem razy, równo. Bóg wybaczy, parafianie nie.',
     async (f, a) => {
-      const r = await takt('Dzwon świętego Karola', 'Pociągnij linę, gdy wahadło jest w jasnym polu.', 8, 0.15, 1.5, 'dzwon');
+      const r = await takt('Dzwon świętego Karola', 'Pociągnij linę, gdy wahadło jest w jasnym polu.', 8, 0.15, 1.5, ['dzwon']);
       if (!r.ok) fail(f, 'Parafia wzięła to za alarm przeciwlotniczy');
     }
   ],
@@ -713,7 +713,7 @@ export function setupZycie() {
         await robota(
           'szewc',
           40,
-          async u => (await takt('Ćwieki', 'Uderz młotkiem, gdy wskaźnik jest w jasnym polu.', 9, 0.12 + u * 0.012, 1.7 + stop('szewc') * 0.25)).ok,
+          async u => (await takt('Ćwieki', 'Uderz młotkiem, gdy wskaźnik jest w jasnym polu.', 9, 0.12 + u * 0.012, 1.7 + stop('szewc') * 0.25, ['cwieki'])).ok,
           'wlam',
           10
         );

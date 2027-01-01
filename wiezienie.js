@@ -37,7 +37,7 @@ const LUDZ = {
         return -1;
       }
       if (r === 1) return los(0.45 + lvl('gadka') * 0.08) ? 1 : 0;
-      return (await takt('Trzysta ziemniaków', 'Tnij, gdy obierka jest w jasnym polu.', 9, 0.14, 1.7)).ok ? 1 : 0;
+      return (await takt('Trzysta ziemniaków', 'Tnij, gdy obierka jest w jasnym polu.', 9, 0.14, 1.7, ['ziemniaki'])).ok ? 1 : 0;
     },
     () => {
       s().fl.p_klawisze = 1;

@@ -306,7 +306,7 @@ async function napad(a) {
         G.cine = null;
         G.god = 0;
       }
-      const g = await takt('Skok z pociągu', 'Skacz, gdy znacznik jest w jasnym polu: trawa, nie słup.', 3, 0.16, 2);
+      const g = await takt('Skok z pociągu', 'Skacz, gdy znacznik jest w jasnym polu: trawa, nie słup.', 3, 0.16, 2, ['pociag']);
       const q = wagon();
       p.m.visible = true;
       T.w = 0;
@@ -518,7 +518,7 @@ async function teczka() {
         C.setStars(3);
         fail(f, 'Zapaliło się wszystko, nawet choinka');
       }
-      if (!(await kieszen(lvl('skr'), 10, 'klucz do szafy', 'Dyżurny śpi'))) {
+      if (!(await kieszen(lvl('skr'), 10, 'klucz do szafy', 'Dyżurny śpi', C.MO))) {
         C.setStars(3);
         fail(f, 'Dyżurny śnił o tobie i obudził się w samą porę');
       }

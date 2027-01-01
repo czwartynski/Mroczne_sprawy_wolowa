@@ -239,7 +239,7 @@ async function stol() {
     toast('Cicho było przez cztery minuty. U nich to znaczy „smakowało”');
   }
   if (r === 2) {
-    const g = await takt('Wojna na zapałki', 'Rzuć kartę, gdy znacznik jest w jasnym polu.', 7, 0.14, 1.7);
+    const g = await takt('Wojna na zapałki', 'Rzuć kartę, gdy znacznik jest w jasnym polu.', 7, 0.14, 1.7, ['zapalki']);
     await minie(60);
     xp('gadka', 6);
     toast(g.ok ? 'Masz wszystkie zapałki. Ekipa nie ma czym zapalić i patrzy z szacunkiem' : 'Przegrałeś zapałki. Zmywasz do niedzieli');
@@ -357,7 +357,10 @@ async function warsztat() {
   ]);
   if (r === 5) return;
   if (r === 0) {
-    const g = await takt('Składanie składaka', 'Dokręć, gdy znacznik jest w jasnym polu. Części pochodzą z sześciu aut i jednej pralki.', 10, 0.14, 1.7);
+    const g = await takt('Składanie składaka', 'Dokręć, gdy znacznik jest w jasnym polu. Części pochodzą z sześciu aut i jednej pralki.', 10, 0.14, 1.7, [
+      'kolo',
+      { typ: 'syrena', kolor: '#7a2a1a' }
+    ]);
     await minie(150);
     if (!g.ok) {
       cash(-60, 'śruby');
@@ -375,7 +378,7 @@ async function warsztat() {
   if (!a) return;
   if (r === 1) {
     if (a.tun >= 3) return toast('Mocniej się nie da. Maska już prosi o litość');
-    const g = await takt('Gaźnik', 'Przekręć śrubę, gdy znacznik jest w jasnym polu.', 8, 0.13, 1.9);
+    const g = await takt('Gaźnik', 'Przekręć śrubę, gdy znacznik jest w jasnym polu.', 8, 0.13, 1.9, ['gaznik']);
     await minie(90);
     cash(-140, 'części');
     if (g.ok) {
@@ -901,7 +904,7 @@ async function dom(a) {
     );
   }
   if (r === 2) {
-    const t = await takt('Fokstrot w melinie', 'Krok, gdy znacznik jest w jasnym polu. Uwaga na zderzak.', 7, 0.16, 1.7);
+    const t = await takt('Fokstrot w melinie', 'Krok, gdy znacznik jest w jasnym polu. Uwaga na zderzak.', 7, 0.16, 1.7, ['taniec', { sala: 1, kto: a.o }]);
     w.serce = (w.serce || 0) + (t.ok ? 1 : 0);
     await ask(a.name, t.ok ? 'Radio gra gorzej niż ty tańczysz. To komplement dla obu.' : 'Zderzak. Drugi raz ten sam zderzak.', ['Jeszcze raz jutro'], a);
   }

@@ -1196,7 +1196,7 @@ export const CLIPS = [
   [
     'liceum',
     'Chłopak, który patrzył w górę',
-    'Mirosław Hermaszewski dorastał w Wołowie i zaczynał od szybowców. W listopadzie 1961 r. wstąpił do szkoły lotniczej w Dęblinie. W 1978 r. poleciał w kosmos jako pierwszy Polak, a w 2011 r. został Honorowym Obywatelem Wołowa.'
+    'Mirosław Hermaszewski dorastał w Wołowie i zaczynał od szybowców. W listopadzie 1961 r. wstąpił do szkoły lotniczej w Dęblinie. W 1978 r. poleciał w kosmos jako pierwszy Polak, a w 2011 r. został Honorowym Obywatelem Wołowa. Rozmowy z Mirkiem w grze są zmyślone.'
   ],
   [
     'szpital',

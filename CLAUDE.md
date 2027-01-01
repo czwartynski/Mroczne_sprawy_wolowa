@@ -23,6 +23,8 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | pamiec.js | pamięć miasta: `zapamietaj(a, czyn)`, `s.mem`, donos, krycie przed MO, ceny `G.cenaMiasta`, rozpoznanie po ubraniu i fryzurze `szansa` | misje-poboczne |
 | zaloga.js | ludzie w autach z dachem (`G.zaloga(c, dt)` z `Car.sync`): kierowca, towarzysze, `c.pas` = pasażer z tyłu (wygląd albo tablica), też motor, rower, traktor, furmanka, autobus; test `zaloga` | grafika |
 | kabina.js | wnętrza aut z kabiny: deska, zegary, drzwi, działające lusterko; test `lusterko` | grafika |
+| scenki.js | sceny 3D pod minigry: pokoje `sc_*` (x 1350 i 1420), klasa `Scena`, ręce sięgające celu, `SCENA.start`; `mini(tytuł, pomoc, html, setup, ['nazwa', opcje])` i `takt(..., ['nazwa', opcje])` włączają scenę, a minigra podaje jej stan w `st` (`p`, `v`, `traf`, `koniec`) | testy `sceny1`–`sceny4` (też mierzą, czy dłonie dosięgają) |
+| obrazki.js | 20 scen `O.*`: kolo, gaznik, zapalki, cwieki, klask, ziemniaki, dzwon, pociag, taniec, zamek, sejf, lewar, ciemnia, kieszen, piwo, pojedynek, reka, rzutki, stuk, krata | `sceny1`–`sceny4` |
 | podkop.js | `dig(umiejętność, etap, 'bank'/'wiezienie'/'kaplica')`: kopanie w przekroju 3D (pokoje `tunel_*`), testy `podkop`, `podkopw`, `podkopk`, `podkop2` | zagadki |
 | zamurem.js | wyjście z dziedzińca więzienia poza misją (znacznik przy furtce, potem klawisz); test `zamurem` | więzienie |
 | o-grze.html, robots.txt, sitemap.xml, obrazy/ | strona „O grze” i pliki dla wyszukiwarek; opis, obrazek i JSON-LD w `index.html` | publikacja |
@@ -37,7 +39,7 @@ Gra 3D noir w przeglądarce, Wołów 1962. three.js 0.170 (importmap, moduły ES
 | melina.js | melina `s.mel` (pokój `melina` w rooms.js), garaż, skrytka, ekipa, pies `s.pies`, Lidia `G.lidiaDalej` | akcje |
 | akcje.js | pociąg, wyścigi, przemyt i `blokada`, dzielnice `s.dz`, kapitan `s.kap` | akcje |
 | wiezienie.js | odsiadka `G.odsiadka(dni)`, znajomości `s.znaj` | fabula |
-| watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta, skrzynka; `scena(kadry)` | misje-poboczne |
+| watki.js | protest, kibice, Lidia (romans), lokal, mleko, kosmonauta, Mirek (Hermaszewski: prawdziwa postać, tylko życzliwie, rozmowy oznaczone jako zmyślone; test `mirek`), skrzynka; `scena(kadry)` | misje-poboczne |
 | gry.js | minigry ręczne, karty, kubki, pojedynek | zagadki |
 | zapis.js, sw.js, manifest.webmanifest | zapisy, kod przenoszenia, PWA | wydajnosc |
 | ui.js | okna, dialog `ask`, minigry | zagadki |

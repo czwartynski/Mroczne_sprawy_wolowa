@@ -1,5 +1,5 @@
 // Minigry życia codziennego i targowiska: kieszeń, takt (ćwieki, dzwon), szew, rozlew, kubki, poker, pojedynek.
-import { mini, modal, toast, GO, CV } from './ui.js';
+import { mini, modal, toast, GO, CV, PAS, pasek } from './ui.js';
 import { S } from './audio.js';
 const cx = s => s.querySelector('canvas').getContext('2d'),
   R = Math.random,
@@ -34,12 +34,12 @@ function trzym(s, act) {
 }
 
 /* kieszonkowiec: przytrzymaj, gdy ofiara nie patrzy. Ćwiczenie: manekin z dzwonkami */
-export const kieszen = (um = 0, T = 11, cel = 'portfel', tyt = 'Cudza kieszeń') =>
+export const kieszen = (um = 0, T = 11, cel = 'portfel', tyt = 'Cudza kieszeń', kto) =>
   mini(
     tyt,
     `Przytrzymaj, żeby sięgać po ${cel}. Puść, zanim ofiara się obejrzy.`,
-    CV(560, 200) + '<button class="go">Sięgaj (spacja)</button>',
-    (s, end, act, loop) => {
+    PAS + '<button class="go">Sięgaj<small> (spacja)</small></button>',
+    (s, end, act, loop, sc) => {
       const x = cx(s),
         h = trzym(s, act);
       let p = 0,
@@ -72,102 +72,58 @@ export const kieszen = (um = 0, T = 11, cel = 'portfel', tyt = 'Cudza kieszeń')
         }
         if (p >= 1) end(true);
         if (l < 0) end(false);
-        tlo(x, 560, 200);
-        x.fillStyle = '#4a4038';
-        x.beginPath();
-        x.ellipse(440, 175, 95, 120, 0, 0, 7);
-        x.fill();
-        x.fillStyle = '#2b241f';
-        x.fillRect(395, 130, 62, 46);
-        x.fillStyle = '#a5742e';
-        x.fillRect(405, 118, 40, 24);
-        x.fillStyle = '#a9806a';
-        x.beginPath();
-        x.arc(440, 45, 30, 0, 7);
-        x.fill();
-        x.fillStyle = '#26211c';
-        x.fillRect(402, 12, 76, 14);
-        x.fillRect(416, -6, 48, 22);
-        if (st) {
-          x.fillStyle = st === 2 ? '#c8281e' : '#e9b44c';
-          pis(x, st === 2 ? 'PATRZY!' : '…hm?', 300, 48, x.fillStyle, 24);
-          x.beginPath();
-          x.arc(424, 44, st === 2 ? 5 : 3, 0, 7);
-          x.fill();
-        }
-        const X = 60 + p * 335;
-        x.strokeStyle = '#1f1d22';
-        x.lineWidth = 26;
-        x.beginPath();
-        x.moveTo(-10, 190);
-        x.lineTo(X - 20, 140);
-        x.stroke();
-        x.fillStyle = '#a9806a';
-        x.beginPath();
-        x.ellipse(X, 134, 20, 11, -0.2, 0, 7);
-        x.fill();
-        x.fillStyle = '#3a352b';
-        x.fillRect(20, 14, 180, 10);
-        x.fillStyle = '#c8281e';
-        x.fillRect(20, 14, 180 * Math.max(0, l / T), 10);
+        sc.p = p;
+        sc.s = st;
+        pasek(x, {
+          txt: st === 2 ? 'PATRZY! Puść!' : st === 1 ? '…hm?' : 'Nie patrzy. Sięgaj.',
+          kol: st === 2 ? '#ff5a4a' : st === 1 ? '#e9b44c' : '#8fd06a',
+          m: [
+            ['ręka', p, '#8fd06a'],
+            ['czas', l / T, '#c8281e']
+          ]
+        });
       });
-    }
+    },
+    ['kieszen', { kto }]
   );
 /* n trafień w pole; zwraca wynik 0..1 przez out */
-export const takt = (tyt, help, n = 8, tol = 0.12, tempo = 1.6, rys = 'gwozdz') => {
+export const takt = (tyt, help, n = 8, tol = 0.12, tempo = 1.6, scena = null) => {
   let traf = 0;
-  return mini(tyt, help, CV(560, 180) + GO, (s, end, act, loop) => {
-    const x = cx(s);
-    let i = 0,
-      t = 0,
-      f = 0,
-      c = 0.5;
-    const L = [],
-      F = () => {
-        if (i >= n) return;
-        const p = 0.5 + 0.5 * Math.sin(t),
-          ok = Math.abs(p - c) < tol / 2 + 0.02;
-        L.push(ok);
-        ok ? (traf++, S.thud()) : S.bad();
-        f = ok ? 0.25 : -0.25;
-        i++;
-        c = 0.2 + R() * 0.6;
-        if (i === n) end(traf >= Math.ceil(n * 0.6));
-      };
-    act(F);
-    s.querySelector('.go').onclick = F;
-    loop(dt => {
-      t += dt * tempo * (1 + i * 0.05);
-      f *= 1 - dt * 5;
-      tlo(x, 560, 180);
-      x.fillStyle = '#3a352b';
-      x.fillRect(30, 120, 500, 26);
-      x.fillStyle = '#d9cfb6';
-      x.fillRect(30 + 500 * (c - tol / 2), 120, 500 * tol, 26);
-      x.fillStyle = '#c8281e';
-      x.fillRect(27 + 500 * (0.5 + 0.5 * Math.sin(t)), 112, 6, 42);
-      for (let k = 0; k < n; k++) {
-        const X = 280 + (k - n / 2 + 0.5) * 46,
-          o = L[k];
-        if (rys === 'dzwon') {
-          x.fillStyle = o === undefined ? '#4a4030' : o ? '#c79a3c' : '#5a2a24';
-          x.beginPath();
-          x.moveTo(X - 14, 74);
-          x.quadraticCurveTo(X - 10, 30, X, 28);
-          x.quadraticCurveTo(X + 10, 30, X + 14, 74);
-          x.fill();
-        } else {
-          x.fillStyle = o === undefined ? '#8a8a88' : o ? '#c9c4b4' : '#8a3a2a';
-          const h = o === undefined ? 34 : 8;
-          x.fillRect(X - 2, 74 - h, 4, h);
-          x.fillRect(X - 7, 74 - h, 14, 4);
-        }
-      }
-      x.fillStyle = '#5a3a24';
-      x.fillRect(40, 74, 480, 14);
-      if (Math.abs(f) > 0.03) pis(x, f > 0 ? 'Dobrze!' : 'Pudło', 280, 20, f > 0 ? '#8fd06a' : '#ff5a4a', 18);
-    });
-  }).then(r => ({ ok: r, q: window.__win ? 1 : traf / n }));
+  return mini(
+    tyt,
+    help,
+    PAS + GO,
+    (s, end, act, loop, sc) => {
+      const x = cx(s);
+      let i = 0,
+        t = 0,
+        f = 0,
+        c = 0.5;
+      const L = [],
+        F = () => {
+          if (i >= n) return;
+          const p = 0.5 + 0.5 * Math.sin(t),
+            ok = Math.abs(p - c) < tol / 2 + 0.02;
+          L.push(ok);
+          ok ? (traf++, S.thud()) : S.bad();
+          sc.traf(ok);
+          f = ok ? 0.25 : -0.25;
+          i++;
+          c = 0.2 + R() * 0.6;
+          if (i === n) end(traf >= Math.ceil(n * 0.6));
+        };
+      act(F);
+      s.querySelector('.go').onclick = F;
+      loop(dt => {
+        t += dt * tempo * (1 + i * 0.05);
+        f *= 1 - dt * 5;
+        const v = (sc.v = 0.5 + 0.5 * Math.sin(t));
+        sc.p = i / n;
+        pasek(x, { v, c, w: tol, L, n, txt: f > 0.03 ? 'Dobrze!' : f < -0.03 ? 'Pudło' : '', kol: f > 0 ? '#8fd06a' : '#ff5a4a' });
+      });
+    },
+    scena
+  ).then(r => ({ ok: r, q: window.__win ? 1 : traf / n, traf: window.__win ? n : traf }));
 };
 /* szycie: prowadź igłę po linii kredy (mysz, palec, strzałki) */
 export const szew = (um = 0) =>
@@ -236,19 +192,28 @@ export const szew = (um = 0) =>
 export const nalej = (n = 4, um = 0) =>
   mini(
     'Rozlewnia',
-    'Przytrzymaj, żeby lać. Puść na kresce, piana jeszcze podejdzie.',
-    CV(420, 260) + '<button class="go">Lej (spacja)</button>',
-    (s, end, act, loop) => {
+    'Przytrzymaj, żeby lać. Puść przed czerwoną kreską, piana jeszcze podejdzie.',
+    PAS + '<button class="go">Lej<small> (spacja)</small></button>',
+    (s, end, act, loop, sc) => {
       const x = cx(s),
-        h = trzym(s, act);
+        h = trzym(s, act),
+        L = [];
       let i = 0,
         v = 0,
         p = 0,
         b = 0,
         c = 0.78,
         lal = 0,
-        t = 0;
+        t = 0,
+        kon = 0;
+      const konc = r => ((kon = 1), end(r)),
+        zle = () => {
+          S.bad();
+          L.push(false);
+          if (++b > 2) konc(false);
+        };
       loop(dt => {
+        if (kon) return;
         if (h()) {
           v += dt * (0.42 + i * 0.06);
           p += dt * 0.12;
@@ -257,44 +222,25 @@ export const nalej = (n = 4, um = 0) =>
           t += dt;
           p = Math.max(0, p - dt * 0.06);
           if (t > 0.55) {
-            Math.abs(v + p - c) < 0.055 + um * 0.008 ? (S.good(), i++) : (S.bad(), b++);
+            if (Math.abs(v + p - c) < 0.055 + um * 0.008) {
+              S.good();
+              L.push(true);
+              i++;
+            } else zle();
             v = p = t = lal = 0;
             c = 0.6 + R() * 0.28;
-            if (i >= n) end(true);
-            if (b > 2) end(false);
+            if (i >= n) konc(true);
           }
         }
         if (v + p > 1.05) {
-          S.bad();
-          b++;
+          zle();
           v = p = lal = t = 0;
-          if (b > 2) end(false);
         }
-        tlo(x, 420, 260);
-        x.fillStyle = '#5a5a60';
-        x.fillRect(190, 0, 40, 34);
-        if (h()) {
-          x.fillStyle = '#c98a2a';
-          x.fillRect(205, 34, 10, 200 - v * 180);
-        }
-        const H = 190;
-        x.fillStyle = '#b87318';
-        x.fillRect(150, 240 - v * H, 120, v * H);
-        x.fillStyle = '#f0e6cc';
-        x.fillRect(150, 240 - (v + p) * H, 120, p * H);
-        x.strokeStyle = '#8fb0a0';
-        x.lineWidth = 5;
-        x.strokeRect(150, 50, 120, 190);
-        x.strokeStyle = '#c8281e';
-        x.lineWidth = 3;
-        x.beginPath();
-        x.moveTo(135, 240 - c * H);
-        x.lineTo(285, 240 - c * H);
-        x.stroke();
-        pis(x, `${i}/${n}`, 60, 130);
-        pis(x, '✕'.repeat(b), 350, 130, '#c8281e');
+        Object.assign(sc, { v, pi: p, c, i, leje: h() && !kon });
+        pasek(x, { v: Math.min(1, v + p), c, w: 0.11 + um * 0.016, txt: `Kufle ${i}/${n}   ${'✕'.repeat(b)}` });
       });
-    }
+    },
+    ['piwo', {}]
   );
 /* trzy kubki; um pozwala zauważyć kulkę w rękawie */
 export const kubki = (sp = 1, szw = false) => {
@@ -380,49 +326,48 @@ export const kubki = (sp = 1, szw = false) => {
 export const pojedynek = (um = 0, zac = 0.3, wrog = 1) =>
   mini(
     'Pojedynek',
-    'Czekaj, aż spadnie butelka. Potem strzelaj, gdy celownik mija ramię przeciwnika. Zacięcie: klikaj, aż puści.',
-    CV(560, 260) + '<button class="go">Strzał (spacja)</button>',
-    (s, end, act, loop) => {
-      const x = cx(s);
+    'Czekaj, aż spadnie butelka. Potem strzelaj, gdy celownik mija ramię z bronią. Zacięcie: klikaj, aż puści.',
+    PAS + '<button class="go">Strzał<small> (spacja)</small></button>',
+    (s, end, act, loop, sc) => {
+      const x = cx(s),
+        SR = 0.153;
       let t = 0,
         st = 0,
         W_ = 1.4 + R() * 2.6,
         z = R() < zac,
         k = 0,
-        fl = 0,
         T = 3.6 - wrog * 0.35 + um * 0.18,
         a = R() * 6;
-      const F = () => {
-        if (st === 0) {
-          st = 3;
-          S.bad();
-          pis(x, 'Falstart. Honor zostaje na bruku.', 280, 130, '#ff5a4a');
-          return end(false);
-        }
-        if (st !== 1) return;
-        if (z) {
-          if (++k > 5) {
-            z = 0;
-            S.tick();
-          } else S.tick(0.3);
-          return;
-        }
-        const X = 280 + 170 * Math.sin(a),
-          ok = Math.abs(X - 306) < 20 + um * 5;
-        fl = 0.15;
-        S.crash(0.5);
-        if (ok) {
-          st = 2;
-          end(true);
-        } else ((z = R() < zac * 0.7), (k = 0));
-      };
+      const tol = (20 + um * 5) / 170,
+        F = () => {
+          if (st === 0) {
+            st = 3;
+            S.bad();
+            pasek(x, { txt: 'Falstart. Honor zostaje na bruku.', kol: '#ff5a4a' });
+            return end(false);
+          }
+          if (st !== 1) return;
+          if (z) {
+            if (++k > 5) {
+              z = 0;
+              S.tick();
+            } else S.tick(0.3);
+            return;
+          }
+          const ok = Math.abs(Math.sin(a) - SR) < tol;
+          S.crash(0.5);
+          sc.traf(ok);
+          if (ok) {
+            st = sc.s = 2;
+            end(true);
+          } else ((z = R() < zac * 0.7), (k = 0));
+        };
       act(F);
       s.querySelector('.go').onclick = F;
       loop(dt => {
         if (st > 1) return;
         t += dt;
         a += dt * (2.3 + wrog * 0.35);
-        fl -= dt;
         if (!st && t > W_) {
           st = 1;
           t = 0;
@@ -430,49 +375,25 @@ export const pojedynek = (um = 0, zac = 0.3, wrog = 1) =>
         }
         if (st === 1 && t > T) {
           st = 3;
+          sc.pada = 0.12;
           S.crash(0.6);
           end(false);
         }
-        tlo(x, 560, 260);
-        x.fillStyle = '#23262e';
-        x.fillRect(0, 0, 560, 190);
-        x.fillStyle = '#e9d9a0';
-        x.beginPath();
-        x.arc(450, 50, 22, 0, 7);
-        x.fill();
-        x.fillStyle = '#0b0b0d';
-        x.fillRect(262, 92, 36, 100);
-        x.fillRect(250, 84, 60, 8);
-        x.fillRect(264, 62, 32, 22);
-        x.fillRect(296, 112, 34, 9);
-        x.fillStyle = '#c8281e';
-        x.fillRect(298, 112, 16, 9);
-        x.fillStyle = '#2f7a4a';
-        const by = st ? 190 : 150;
-        x.fillRect(120, by - (st ? 8 : 24), st ? 26 : 9, st ? 8 : 24);
-        pis(x, st ? (z ? `ZACIĘCIE ${k}/6` : 'TERAZ!') : 'Czekaj…', 280, 36, z && st ? '#e9b44c' : '#d9cfb6', 24);
+        sc.s = st;
+        sc.x = Math.sin(a);
+        pasek(x, {
+          txt: st ? (z ? `ZACIĘCIE! Klikaj ${k}/6` : 'TERAZ!') : 'Czekaj na butelkę…',
+          kol: st ? (z ? '#e9b44c' : '#8fd06a') : '#d9cfb6',
+          ...(st ? { v: 0.5 + 0.5 * Math.sin(a), c: 0.5 + SR / 2, w: tol } : {})
+        });
         if (st) {
-          const X = 280 + 170 * Math.sin(a);
-          x.strokeStyle = '#ece4d2';
-          x.lineWidth = 2;
-          x.beginPath();
-          x.arc(X, 118, 18, 0, 7);
-          x.moveTo(X - 26, 118);
-          x.lineTo(X + 26, 118);
-          x.moveTo(X, 92);
-          x.lineTo(X, 144);
-          x.stroke();
           x.fillStyle = '#c8281e';
-          x.fillRect(30, 236, 500 * Math.max(0, 1 - t / T), 8);
-        }
-        if (fl > 0) {
-          x.fillStyle = 'rgba(255,230,170,.5)';
-          x.fillRect(0, 0, 560, 260);
+          x.fillRect(8, 70, 544 * Math.max(0, 1 - t / T), 5);
         }
       });
-    }
+    },
+    ['pojedynek', {}]
   );
-
 /* ---------- poker pięciokartowy, trzy osoby ---------- */
 const KOL = '♠♥♦♣',
   WAR = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'W', 'D', 'K', 'A'];

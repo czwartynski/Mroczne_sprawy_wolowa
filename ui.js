@@ -255,10 +255,38 @@ export function comicPage(P) {
   });
 }
 /* ---- minigry: zwracają true/false ---- */
-export function mini(title, help, body, setup) {
-  if (window.__win) return ((window.__minis ||= []).push(title), Promise.resolve(true));
+/* scena 3D pod minigrą (scenki.js wpisuje start); sc = [nazwa, opcje] */
+export const SCENA = { start: null };
+const PUSTY = () => ({ p: 0, v: 0, traf() {}, koniec: null });
+export async function mini(title, help, body, setup, sc) {
+  if (window.__win) return ((window.__minis ||= []).push(title), true);
+  let z = null;
+  if (sc && SCENA.start) {
+    ui.open++;
+    try {
+      z = await SCENA.start(sc);
+    } catch (e) {
+      console.error(e);
+      document.body.classList.remove('kopanie');
+    } finally {
+      ui.open--;
+    }
+  }
+  const r = await gra(title, help, body, setup, z?.st || PUSTY(), !!sc);
+  if (z) {
+    ui.open++;
+    try {
+      await z.koniec();
+    } finally {
+      ui.open--;
+    }
+  }
+  return r;
+}
+function gra(title, help, body, setup, st, sc) {
   return new Promise(res => {
     const o = modal(`<button class="x">Przerwij</button><h2>${title}</h2><p>${help}</p>${body}`, 'mini');
+    if (sc) o.m.classList.add('kopmod');
     let r = false,
       raf,
       over = 0;
@@ -272,8 +300,9 @@ export function mini(title, help, body, setup) {
       if (over) return;
       over = 1;
       r = v;
+      st.koniec = v ? 1 : -1;
       v ? S.good() : S.bad();
-      setTimeout(() => o.close(), 500);
+      setTimeout(() => o.close(), sc ? 1100 : 500);
     };
     let act = () => {};
     const kd = e => {
@@ -298,49 +327,90 @@ export function mini(title, help, body, setup) {
           raf = requestAnimationFrame(L);
         };
         raf = requestAnimationFrame(L);
-      }
+      },
+      st
     );
   });
 }
-export const GO = '<button class="go">Teraz (spacja)</button>',
+/* pasek pod sceną 3D (płótno PAS): v znacznik 0–1, c i w jasne pole, L trafienia, m mierniki [nazwa, 0–1, kolor], txt i kol */
+export const PAS = '<canvas class="pas" width="560" height="76"></canvas>';
+export function pasek(x, { v, c, w = 0.12, L, n = 0, m, txt, kol }) {
+  x.fillStyle = '#17140f';
+  x.fillRect(0, 0, 560, 76);
+  x.textAlign = 'left';
+  x.font = 'bold 19px "Courier Prime",monospace';
+  if (txt) {
+    x.fillStyle = kol || '#d9cfb6';
+    x.fillText(txt, 8, 21);
+  }
+  if (L || n)
+    for (let k = 0; k < n; k++) {
+      x.fillStyle = L[k] === undefined ? '#4a4438' : L[k] ? '#8fd06a' : '#c8281e';
+      x.beginPath();
+      x.arc(548 - (n - 1 - k) * 21, 15, 7, 0, 7);
+      x.fill();
+    }
+  if (c !== undefined) {
+    x.fillStyle = '#3a352b';
+    x.fillRect(8, 36, 544, 30);
+    x.fillStyle = '#d9cfb6';
+    x.fillRect(8 + 544 * Math.max(0, c - w / 2), 36, 544 * (Math.min(1, c + w / 2) - Math.max(0, c - w / 2)), 30);
+    x.fillStyle = '#c8281e';
+    x.fillRect(5 + 544 * v, 30, 7, 42);
+  }
+  if (m)
+    m.forEach(([t, q, k], i) => {
+      const y = 31 + i * 23;
+      x.fillStyle = '#d9cfb6';
+      x.fillText(t, 8, y + 14);
+      x.fillStyle = '#3a352b';
+      x.fillRect(150, y, 402, 16);
+      x.fillStyle = k || '#c9b88a';
+      x.fillRect(150, y, 402 * Math.max(0, Math.min(1, q)), 16);
+    });
+}
+export const GO = '<button class="go">Teraz<small> (spacja)</small></button>',
   CV = (w, h) => `<canvas width="${w}" height="${h}"></canvas>`;
 export const picklock = (skill = 1, pins = 4) =>
-  mini('Zamek', 'Zatrzymaj sprężynę, gdy zapadka jest w jasnym polu. Trzy pomyłki i drut pęka.', CV(560, 170) + GO, (s, end, act, loop) => {
-    const x = s.querySelector('canvas').getContext('2d');
-    let i = 0,
-      t = 0,
-      miss = 0;
-    const w = 0.13 + skill * 0.035,
-      C = Array.from({ length: pins }, () => 0.2 + Math.random() * 0.6),
-      F = () => {
-        const p = 0.5 + 0.5 * Math.sin(t * (2.1 + i * 0.45));
-        if (Math.abs(p - C[i]) < w / 2) {
-          S.tick();
-          if (++i === pins) end(true);
-        } else {
-          S.bad();
-          if (++miss > 2) end(false);
-        }
-      };
-    act(F);
-    s.querySelector('.go').onclick = F;
-    loop(dt => {
-      t += dt;
-      x.fillStyle = '#17140f';
-      x.fillRect(0, 0, 560, 170);
-      for (let k = 0; k < pins; k++) {
-        const X = 40 + (k * 480) / pins,
-          W = 440 / pins - 14;
-        x.fillStyle = '#3a352b';
-        x.fillRect(X, 20, W, 130);
-        x.fillStyle = k < i ? '#5d8a4a' : '#d9cfb6';
-        x.fillRect(X, 20 + 130 * (C[k] - w / 2), W, 130 * w);
-        const p = k < i ? C[k] : k === i ? 0.5 + 0.5 * Math.sin(t * (2.1 + i * 0.45)) : 0.95;
-        x.fillStyle = '#c8281e';
-        x.fillRect(X - 4, 18 + 130 * p, W + 8, 5);
-      }
-    });
-  });
+  mini(
+    'Zamek',
+    'Zatrzymaj zapadkę, gdy czerwona kreska jest w jasnym polu. Trzy pomyłki i drut pęka.',
+    PAS + GO,
+    (s, end, act, loop, sc) => {
+      const x = s.querySelector('canvas').getContext('2d');
+      let i = 0,
+        t = 0,
+        miss = 0;
+      const w = 0.13 + skill * 0.035,
+        C = Array.from({ length: pins }, () => 0.2 + Math.random() * 0.6),
+        poz = () => 0.5 + 0.5 * Math.sin(t * (2.1 + i * 0.45)),
+        L = [],
+        F = () => {
+          if (i >= pins || miss > 2) return;
+          const ok = Math.abs(poz() - C[i]) < w / 2;
+          sc.traf(ok);
+          if (ok) {
+            S.tick();
+            L.push(true);
+            if (++i === pins) end(true);
+          } else {
+            S.bad();
+            if (++miss > 2) end(false);
+          }
+        },
+        stan = () => C.map((c, k) => ({ c, w, v: k < i ? c : k === i ? poz() : 0.95, on: k < i ? 2 : k === i ? 1 : 0 }));
+      sc.P = stan();
+      act(F);
+      s.querySelector('.go').onclick = F;
+      loop(dt => {
+        t += dt;
+        sc.P = stan();
+        sc.p = i / pins;
+        pasek(x, { v: poz(), c: C[i], w, L, n: pins, txt: `Zapadka ${Math.min(pins, i + 1)}   ${'✕'.repeat(miss)}` });
+      });
+    },
+    ['zamek', { ile: pins }]
+  );
 export const lightsOut = (title = 'Skrzynka alarmu') =>
   mini(
     title,
@@ -392,8 +462,8 @@ export const safe = (code, skill = 1, hint = '') =>
   mini(
     'Zamek szyfrowy',
     'Ustaw trzy liczby po kolei. ' + hint,
-    `${CV(360, 300)}<div><button class="op" style="display:inline-block;width:auto" data-d="-10">−10</button> <button class="op" style="display:inline-block;width:auto" data-d="-1">−1</button> <button class="op" style="display:inline-block;width:auto" data-d="1">+1</button> <button class="op" style="display:inline-block;width:auto" data-d="10">+10</button></div><button class="go">Zapadka (spacja)</button>`,
-    (s, end, act, loop) => {
+    `${PAS}<div class="kpr"><button class="op" data-d="-10">−10</button> <button class="op" data-d="-1">−1</button> <button class="op" data-d="1">+1</button> <button class="op" data-d="10">+10</button></div><button class="go">Zapadka<small> (spacja)</small></button>`,
+    (s, end, act, loop, sc) => {
       const x = s.querySelector('canvas').getContext('2d');
       let v = 0,
         sh = 0,
@@ -410,6 +480,7 @@ export const safe = (code, skill = 1, hint = '') =>
       const F = () => {
         if (v === code[i]) {
           S.thud();
+          sc.traf(1);
           if (++i === 3) end(true);
         } else {
           S.bad();
@@ -425,59 +496,30 @@ export const safe = (code, skill = 1, hint = '') =>
         if (d > 50) d -= 100;
         if (d < -50) d += 100;
         sh = (sh + d * Math.min(1, dt * 12) + 100) % 100;
-        x.fillStyle = '#17140f';
-        x.fillRect(0, 0, 360, 300);
-        x.save();
-        x.translate(180, 150);
-        x.rotate((-sh / 100) * 6.2832);
-        x.fillStyle = '#4a463e';
-        x.beginPath();
-        x.arc(0, 0, 125, 0, 7);
-        x.fill();
-        x.fillStyle = '#d9cfb6';
-        x.font = '18px monospace';
-        x.textAlign = 'center';
-        for (let k = 0; k < 100; k++) {
-          x.save();
-          x.rotate((k / 100) * 6.2832);
-          x.fillRect(-1, -122, 2, k % 10 ? 8 : 16);
-          if (k % 10 === 0) x.fillText(k, 0, -88);
-          x.restore();
-        }
-        x.fillStyle = '#17140f';
-        x.beginPath();
-        x.arc(0, 0, 42, 0, 7);
-        x.fill();
-        x.restore();
-        x.fillStyle = '#c8281e';
-        x.beginPath();
-        x.moveTo(180, 32);
-        x.lineTo(170, 8);
-        x.lineTo(190, 8);
-        x.fill();
-        x.fillStyle = '#ece4d2';
-        x.font = '20px monospace';
-        x.textAlign = 'left';
-        x.fillText('Zapadki ' + i + '/3', 8, 290);
-        x.textAlign = 'right';
-        x.fillText((T | 0) + ' s', 352, 290);
+        sc.v = sh;
+        const ost = ((Math.round(sh) % 100) + 100) % 100;
+        pasek(x, { txt: `Tarcza: ${String(ost).padStart(2, '0')}    Zapadki ${i}/3`, m: [['czas', T / (90 + skill * 20), T < 15 ? '#c8281e' : '#c9b88a']] });
       });
-    }
+    },
+    ['sejf', {}]
   );
 export const pump = (skill = 1) =>
   mini(
     'Lewar pod stropem',
-    'Pompuj, gdy wskazówka jest w jasnym polu. Za mocno: huk na całą ulicę. Pęknie za piątym razem.',
-    CV(520, 200) + '<button class="go">Pompuj (spacja)</button>',
-    (s, end, act, loop) => {
+    'Pompuj i trzymaj nacisk w jasnym polu. Za mocno: huk na całą ulicę. Pęknie za piątym razem.',
+    PAS + '<button class="go">Pompuj<small> (spacja)</small></button>',
+    (s, end, act, loop, sc) => {
       const x = s.querySelector('canvas').getContext('2d');
       let p = 0.1,
         n = 0,
         noise = 0,
         t = 0,
-        z = 0.55;
+        z = 0.55,
+        kon = 0;
       const F = () => {
+        if (kon) return;
         p += 0.17 + Math.random() * 0.05;
+        sc.traf(1);
         S.tick();
       };
       act(F);
@@ -485,6 +527,7 @@ export const pump = (skill = 1) =>
       const w = 0.16 + skill * 0.03;
       let hold = 0;
       loop(dt => {
+        if (kon) return;
         t += dt;
         p = Math.max(0, p - dt * (0.24 + n * 0.035));
         z = 0.55 + Math.sin(t * 0.6) * 0.14;
@@ -495,29 +538,30 @@ export const pump = (skill = 1) =>
             hold = 0;
             n++;
             S.thud();
-            if (n > 4) end(true);
+            if (n > 4) {
+              kon = 1;
+              end(true);
+            }
           }
         } else hold = Math.max(0, hold - dt);
         if (p > z + w / 2 + 0.08) noise += dt * 0.42;
-        if (noise > 1) end(false);
-        x.fillStyle = '#17140f';
-        x.fillRect(0, 0, 520, 200);
-        x.fillStyle = '#3a352b';
-        x.fillRect(30, 30, 460, 44);
-        x.fillStyle = '#d9cfb6';
-        x.fillRect(30 + 460 * (z - w / 2), 30, 460 * w, 44);
-        x.fillStyle = '#c8281e';
-        x.fillRect(26 + 460 * Math.min(1, p), 20, 8, 64);
-        x.fillStyle = '#ece4d2';
-        x.font = '18px monospace';
-        x.fillText('Pęknięcia: ' + n + '/5', 30, 118);
-        x.fillText('Hałas', 30, 160);
-        x.fillStyle = '#3a352b';
-        x.fillRect(110, 146, 380, 16);
-        x.fillStyle = '#c8281e';
-        x.fillRect(110, 146, 380 * noise, 16);
+        if (noise > 1 && !kon) {
+          kon = 1;
+          end(false);
+        }
+        Object.assign(sc, { v: p, n, p: n / 5, halas: noise });
+        pasek(x, {
+          v: Math.min(1, p),
+          c: z,
+          w,
+          L: Array(n).fill(true),
+          n: 5,
+          txt: noise > 0.05 ? `Hałas ${Math.min(100, Math.round(noise * 100))}%` : 'Cicho',
+          kol: noise > 0.5 ? '#ff5a4a' : '#d9cfb6'
+        });
       });
-    }
+    },
+    ['lewar', {}]
   );
 export const radio = () =>
   mini(
@@ -663,28 +707,45 @@ export const darkroom = () =>
   mini(
     'Ciemnia',
     'Wyjmij odbitkę z wywoływacza, kiedy obraz będzie wyraźny, ale jeszcze nie czarny.',
-    CV(420, 260) + '<button class="go">Wyjmij (spacja)</button>',
-    (s, end, act, loop) => {
-      const x = s.querySelector('canvas').getContext('2d');
-      let t = 0;
-      const F = () => end(t > 3.2 && t < 4.7);
+    PAS + '<button class="go">Wyjmij<small> (spacja)</small></button>',
+    (s, end, act, loop, sc) => {
+      const q = s.querySelector('canvas').getContext('2d');
+      let t = 0,
+        kon = 0;
+      const F = () => {
+        if (kon) return;
+        kon = 1;
+        end(t > 3.2 && t < 4.7);
+      };
       act(F);
       s.querySelector('.go').onclick = F;
-      loop(dt => {
-        t += dt;
-        const k = Math.min(1, t / 6.5);
-        x.fillStyle = '#5a0f0a';
-        x.fillRect(0, 0, 420, 260);
+      sc.rys = (x, w, h, k) => {
         x.fillStyle = `rgb(${240 - k * 200},${230 - k * 200},${210 - k * 195})`;
-        x.fillRect(70, 30, 280, 200);
+        x.fillRect(0, 0, w, h);
         x.fillStyle = `rgba(10,8,6,${Math.min(1, k * 1.6)})`;
-        x.fillRect(110, 90, 90, 140);
-        x.fillRect(220, 60, 100, 170);
+        x.fillRect(w * 0.14, h * 0.3, w * 0.32, h * 0.7);
+        x.fillRect(w * 0.54, h * 0.12, w * 0.36, h * 0.88);
+        x.beginPath();
+        x.moveTo(w * 0.1, h * 0.3);
+        x.lineTo(w * 0.3, h * 0.08);
+        x.lineTo(w * 0.5, h * 0.3);
+        x.fill();
         x.fillStyle = `rgba(240,225,190,${Math.max(0, 1 - Math.abs(k - 0.6) * 4)})`;
-        for (let i = 0; i < 6; i++) x.fillRect(125 + (i % 2) * 34, 105 + ((i / 2) | 0) * 34, 18, 20);
-        if (t > 6.5) end(false);
+        for (let i = 0; i < 6; i++) x.fillRect(w * (0.19 + (i % 2) * 0.13), h * (0.38 + ((i / 2) | 0) * 0.17), w * 0.07, h * 0.1);
+        for (let i = 0; i < 9; i++) x.fillRect(w * (0.59 + (i % 3) * 0.1), h * (0.2 + ((i / 3) | 0) * 0.2), w * 0.06, h * 0.11);
+      };
+      loop(dt => {
+        if (kon) return;
+        t += dt;
+        sc.p = Math.min(1, t / 6.5);
+        pasek(q, { txt: 'Patrz na odbitkę w kuwecie', m: [['zegar', t / 6.5, '#c8281e']] });
+        if (t > 6.5) {
+          kon = 1;
+          end(false);
+        }
       });
-    }
+    },
+    ['ciemnia', {}]
   );
 /* rytm: zwraca trafność 0..1 */
 export const rhythm = (name, bpm = 110, len = 24) => {

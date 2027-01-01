@@ -338,7 +338,7 @@ async function kibice(a) {
     }
     let ok = 1;
     if (r === 0) give('piwo', -4);
-    if (r === 1) ok = (await takt('Hymn Huraganu', 'Klaszcz, gdy znacznik jest w jasnym polu.', 10, 0.15, 1.9)).ok;
+    if (r === 1) ok = (await takt('Hymn Huraganu', 'Klaszcz, gdy znacznik jest w jasnym polu.', 10, 0.15, 1.9, ['klask'])).ok;
     if (r === 2) ok = los(g);
     if (!ok) return void (await ask(a.name, 'Nie czuję tego. Pan kibicuje oczami, a tu trzeba przeponą. Niech pan wróci z piwem.', ['Wrócę'], a));
     dalej('kibice');
@@ -469,7 +469,7 @@ async function lidia(a) {
         se(1);
       }
     } else await ask(a.name, 'Bez czekolady? Widzę, że pan nie notuje.', ['Zostaje taniec'], a);
-    const t = await takt('Fokstrot przed kinem', 'Krok, gdy znacznik jest w jasnym polu. Nie depcz.', 9, 0.15, 1.8);
+    const t = await takt('Fokstrot przed kinem', 'Krok, gdy znacznik jest w jasnym polu. Nie depcz.', 9, 0.15, 1.8, ['taniec', {}]);
     if (t.ok) {
       se(1);
       await ask(a.name, 'Pan tańczy jak ktoś, kto dużo chodził w kółko. Po dziedzińcu?', ['Po różnych parkietach'], a);
@@ -510,7 +510,7 @@ async function lidia(a) {
       a
     );
     if (r === 0) {
-      if (!(await kieszen(lvl('skr'), 10, 'klucz', 'Torebka Lidii'))) {
+      if (!(await kieszen(lvl('skr'), 10, 'klucz', 'Torebka Lidii', O.lidia))) {
         w.serce = 0;
         w.lidia = 3;
         C.setStars(1);
@@ -723,6 +723,118 @@ async function aniela(a) {
     ['Dobra robota'],
     a
   );
+}
+
+/* ---------- Mirek z liceum, podchorąży z Dęblina: trzy rozmowy o niebie. Postać prawdziwa, rozmowy zmyślone; nic wspólnego z napadem ---------- */
+let przeciera = 0;
+async function mirek(a) {
+  const e = etap('mirek');
+  przeciera = 1;
+  G.pogoda = 0.05;
+  if (e && e < 3 && w_().mirek_d === s().day) return void (await ask(a.name, 'Jutro też tu będę. Urlop krótki, niebo duże.', ['Do jutra'], a));
+  if (e === 0) {
+    const r = await ask(
+      a.name,
+      'Dobry wieczór. Pan też patrzy? W tym miesiącu było ich tam dwóch naraz. Dwa statki, a w każdym człowiek.',
+      ['Ja patrzę, czy nie będzie padać', 'I co tam robią?', { t: 'Milicja patrzy na mnie. Dla równowagi patrzę w górę' }],
+      a
+    );
+    await ask(
+      a.name,
+      [
+        'Nie będzie. Cumulusy siadają, noc przyjdzie czysta. Na szybowcu człowiek uczy się czytać chmury szybciej niż gazetę.',
+        'Krążą. Cztery doby wokół Ziemi. Ja na razie krążę nad lotniskiem, ale zasada jest ta sama: nie spaść.',
+        'Z góry nie widać, kto kogo pilnuje. Sprawdzałem z szybowca.'
+      ][r],
+      ['Pan lata?'],
+      a
+    );
+    await ask(
+      a.name,
+      'Mirek Hermaszewski. Chodziłem tu do liceum, teraz jestem w szkole lotniczej w Dęblinie. Najpierw były szybowce. W szybowcu jest tak cicho, że słychać własne serce.',
+      ['U mnie serce słychać tylko na schodach'],
+      a
+    );
+    dalej('mirek');
+    xp('gadka', 10);
+    await ask(a.name, 'Niech pan przyjdzie jutro, jak się ściemni. Pokażę panu, gdzie jest północ. Przydaje się w każdym zawodzie.', ['Przyjdę'], a);
+    return;
+  }
+  if (e === 1) {
+    if (!inH(20, 4)) return void (await ask(a.name, 'Za jasno. Gwiazdy są, tylko się nie chwalą. Po dwudziestej.', ['Wrócę po zmroku'], a));
+    await ask(a.name, 'Siada pan na trawie, głowa do góry i nic nie mówi. To najtrudniejsza część.', ['Usiądź'], a);
+    const w = G.p;
+    await scena([
+      {
+        od: [w.x, 1.2, w.z],
+        do: [w.x, 2.4, w.z],
+        na: [w.x - 60, 46, w.z - 52],
+        t: 5,
+        txt: 'Pokazał mi Gwiazdę Polarną. Całe życie miałem ją nad głową i nikt mi jej nie przedstawił.'
+      }
+    ]);
+    const r = await ask(
+      a.name,
+      'Kiedyś bym tam poleciał. Nie mówię tego głośno, bo w koszarach mają poczucie humoru.',
+      ['Polecisz. Masz to w oczach', 'A jak się nie uda?', 'Stąd? Z Wołowa?'],
+      a
+    );
+    await ask(
+      a.name,
+      [
+        'W oczach to ja mam piasek z lądowiska. Ale dziękuję. Zapamiętam, że ktoś powiedział to pierwszy.',
+        'To będę latał niżej. Niebo zaczyna się tuż nad trawą, resztę się dokłada.',
+        'Wszędzie jest tak samo daleko. Ze sto kilometrów, tylko prosto w górę. Do Warszawy jest dalej.'
+      ][r],
+      ['Sto kilometrów. Autem dwie godziny'],
+      a
+    );
+    dalej('mirek');
+    town(2);
+    xp('foto', 15);
+    await ask(a.name, 'Jutro wieczorem pociąg. Niech pan zajrzy, mam coś dla pana.', ['Zajrzę'], a);
+    return;
+  }
+  if (e === 2) {
+    const r = await ask(
+      a.name,
+      'Wracam do Dęblina. To dla pana: szybowiec z balsy. Skleiłem go w szkole, w ławce pod oknem. Lata prosto, jeśli się go nie popycha.',
+      ['Przywieź mi coś z góry', 'Trzymaj się nieba, Mirek', 'Ludzie też tak mają'],
+      a
+    );
+    await ask(
+      a.name,
+      ['Przywiozę widok. Więcej do kieszeni nie wejdzie.', 'Nieba się nie da trzymać. Ono trzyma.', 'Właśnie. Dlatego wolę tych, co nie popychają.'][r],
+      ['Dobrej drogi'],
+      a
+    );
+    await C.fade(() => dalej('mirek'));
+    town(3);
+    xp('gadka', 20);
+    odkryj('liceum', 1);
+    const D = W.places.liceum;
+    await C.comic([
+      {
+        s: {
+          p: [D.door.x, D.door.z],
+          e: [D.door.nx * 7 + 2, 1.5, D.door.nz * 7 + 2],
+          l: [0, 2.6, 0],
+          a: [{ o: { ...C.LOOKS.plaszcz, age: 1, hair: '#c9c4b6' }, x: D.door.nx * 2.5, z: D.door.nz * 2.5, r: Math.atan2(D.door.nx, D.door.nz), pose: {} }]
+        },
+        cap: 'Czerwiec 1978. W radiu powiedzieli, że Polak jest w kosmosie. Podali nazwisko. Znałem je, zanim znało je radio.'
+      },
+      {
+        s: {
+          p: [D.door.x, D.door.z],
+          e: [D.door.nx * 1.2 + 0.9, 0.35, D.door.nz * 1.2 + 0.9],
+          l: [D.door.nx * 4, 1.75, D.door.nz * 4],
+          a: [{ o: { ...C.LOOKS.plaszcz, age: 1, hair: '#c9c4b6' }, x: D.door.nx * 4, z: D.door.nz * 4, r: Math.atan2(-D.door.nx, -D.door.nz), pose: {} }]
+        },
+        cap: 'Spojrzałem w górę i pomachałem. Na wszelki wypadek.'
+      }
+    ]).catch(() => {});
+    toast('Mirosław Hermaszewski naprawdę wychował się w Wołowie i w 1978 r. poleciał w kosmos jako pierwszy Polak. Te rozmowy są zmyślone.', 9000);
+  }
 }
 
 /* ---------- przyszły kosmonauta ---------- */
@@ -960,6 +1072,26 @@ export function setupWatki() {
     when: () => inH(6, 21) && !G.job,
     fn: aniela
   });
+  const mi = osoba(
+    'Mirek Hermaszewski',
+    { coat: '#4a5668', pants: '#2c3644', hat: 'none', hair: '#3a2a1c', long: 0, age: 0, fat: 0.95 },
+    at({ x: W.places.wieza.cx, z: W.places.wieza.cz }, -9, 7),
+    { icon: '✦', name: 'Mirek, podchorąży: rozmowa o niebie', ic: '#a8d0ff', when: () => !G.hold && !G.job && etap('mirek') < 3 && inH(18, 2), fn: mirek }
+  );
+  /* przy Mirku niebo się przeciera: o gwiazdach nie rozmawia się w ulewie */
+  const kazdy = G.each;
+  G.each = dt => {
+    kazdy?.(dt);
+    const blisko = G.on && !G.p.room && etap('mirek') < 3 && inH(18, 2) && dist(G.p, mi) < 70;
+    if (!blisko && !przeciera) return;
+    if (!przeciera) G.pogoda = G.rain ?? 1;
+    przeciera = 1;
+    G.pogoda = clamp((G.pogoda ?? 1) + (blisko ? -dt * 0.35 : dt * 0.2), 0.05, 1);
+    if (!blisko && G.pogoda >= 1) {
+      przeciera = 0;
+      delete G.pogoda;
+    }
+  };
   A.leon = osoba(
     'Leon Gwiazdowski',
     { coat: '#3a4a5c', pants: '#2c3848', hat: 'none', hair: '#5a4028', long: 0, age: 0, fat: 0.95 },
